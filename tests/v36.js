@@ -13,7 +13,7 @@ const G=(p,n)=>(p+'00000000').slice(0,8)+'-0000-4000-8000-'+String(n).padStart(1
 const REPO=process.env.ACL_REPO||path.join(__dirname,'../../CONTRACT_SEND'), V=DOC.V36;
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.3(?:6(?:\.1)?|7|8|9)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.3(?:6(?:\.1)?|7|8|9)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.36 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:40|3(?:4\.1|5|6|6\.1|7|8|9))<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:40|3(?:4\.1|5|6|6\.1|7|8|9))'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.36 · 푸터');
 
 console.log('L1 인식 (1 頁目の文字 · 11/23 の語) · 제외');
 { const K=(n,t)=>DOC.lcKind(n,t).kind;
@@ -37,7 +37,7 @@ console.log('L3 이름 · 문지기 (古紙/LC/2026 새 파일만 · _READ = 그
   const g=(p,o)=>{ try{ return DOC.guardOut(p,o); }catch(e){ return e.message; } };
   eq([g(V.LC_DIR+'/LRS-2699ZZ1_ILC0009.pdf',{lc:'pdf',contract:'LRS-2699ZZ1'}),g(V.READ_DIR+'/LRS-2699ZZ1.json',{lc:'read',contract:'LRS-2699ZZ1'}),g(V.READ_DIR+'/_text/LRS-2699ZZ1.txt',{lc:'read',contract:'LRS-2699ZZ1'}),g(V.READ_DIR+'/_index.json',{lc:'read',contract:'LRS-2699ZZ1'}),g(V.READ_DIR+'/_old/LRS-2699ZZ1_v2.json',{lc:'read',contract:'LRS-2699ZZ1'})],[true,true,true,true,true],'문지기 OK — PDF · json · _text · _index · _old');
   ok([g(V.LC_DIR+'/LRS-2699ZZ2_ILC0009.pdf',{lc:'pdf',contract:'LRS-2699ZZ1'}),g(V.LC_DIR+'/sub/LRS-2699ZZ1_ILC0009.pdf',{lc:'pdf',contract:'LRS-2699ZZ1'}),g('古紙/LC/2025/LRS-2699ZZ1_ILC0009.pdf',{lc:'pdf',contract:'LRS-2699ZZ1'}),g(V.READ_DIR+'/LRS-2699ZZ2.json',{lc:'read',contract:'LRS-2699ZZ1'}),g('古紙/-. 古紙書類/★LC/LRS-2699ZZ1_ILC0009.pdf',{lc:'pdf',contract:'LRS-2699ZZ1'}),g(V.LC_DIR+'/LRS-2699ZZ1_ILC0009.pdf',{lc:'read',contract:'LRS-2699ZZ1'})].every(x=>/書き込み禁止/.test(x)),'문지기 막음 — 다른 계약 · 하위 폴더 · 2025 · 다른 계약 _READ · ★LC · 종류 다름');
-  ok(/const pt=!!\(save&&\(save\.portal\|\|\(save\.lc==='read'&&save\.ifMatch\)\)\);/.test(HTML),'_READ 덮어쓰기 = eTag 조건만 (없으면 새 파일만)'); }
+  ok(/const pt=!!\(save&&\(save\.portal\|\|\(save\.lc==='read'&&save\.ifMatch\)(?:\|\|\(save\.chain&&save\.ifMatch\))?\)\);/.test(HTML),'_READ 덮어쓰기 = eTag 조건만 (없으면 새 파일만)'); }
 
 console.log('L2 계약 찾기 ① 이름 ② L/C 번호 ③ 中身 (N67-a) · 0 · 여럿');
 { const C=[{no:'LRS-2699ZZ1', pay:'LC', buyer:['DELTA','DELTA PAPER CORPORATION'], latest:'2026-12-15', lines:[{price:185,qty:500}], lcNos:[], hasLc:false},
@@ -138,7 +138,7 @@ console.log('B ★ 같은 판독 — 브라우저 (書類ツール) ↔ lc_read_
   const r2={no, image:false, retried:[false,false], extract:[j[0],j[1]], checks:A1C.r2Check(j[0],j[1],text,false)};
   const want=got&&LIB.buildRecord(r2, lcText, {A1:A1C, ACL:ACLN, run:got.source.run, now:got.created_at}); if(want) want.source.lc_text=V.READ_DIR+'/_text/'+no+'.txt';
   ok(got&&got.schema==='lc_read/1'&&JSON.stringify(got,null,1)===JSON.stringify(want,null,1),'_READ/{契約}.json = Node lc_read_lib buildRecord 와 문자 단위 같음 (lc_read/1)',got&&{got:Object.keys(got),v:got.version});
-  ok(/^書類ツール v0\.3(?:6(?:\.1)?|7|8|9) \d{4}-\d{2}-\d{2} \(claude-opus-5-5 · high · 2 回\)$/.test(got&&got.source.run||''),'source.run = 書類ツール v0.36 (모델 · high · 2 回)',got&&got.source.run);
+  ok(/^書類ツール v0\.(?:3(?:6(?:\.1)?|7|8|9)|40) \d{4}-\d{2}-\d{2} \(claude-opus-5-5 · high · 2 回\)$/.test(got&&got.source.run||''),'source.run = 書類ツール v0.36 (모델 · high · 2 回)',got&&got.source.run);
   const md=put(no+'.md'), tx=put('_text/'+no+'.txt'), ix=put('_index.json'); const bt=async x=>typeof x.b==='string'?x.b:Buffer.from(await x.b.arrayBuffer()).toString('utf8');   // Blob.text() は BOM を落とすので バイトで
   const mdT=md&&await bt(md), txT=tx&&await bt(tx), ixT=ix&&await bt(ix);
   ok(mdT===LIB.renderMd(got)&&txT===lcText&&ixT&&JSON.parse(ixT).items.some(r=>r.contract===no),'.md = renderMd · _text = lc_text · _index 한 줄',{md:!!md,mdSame:mdT===LIB.renderMd(got),tx:!!tx,txSame:txT===lcText,txLen:[txT&&txT.length,lcText.length],ix:!!ix});

@@ -92,7 +92,7 @@ async function engineText(){
   const op0=W.opened.length; $('dtAclOutlook').click(); await X.until(()=>!!w.document.getElementById('dtMdBody'));
   const subj=w.document.getElementById('dtMdSubj').value, bodyT=w.document.getElementById('dtMdBody').value;
   ok(W.opened.length===op0&&/^\[ACL訂正依頼\] Re: /.test(subj),'메일 = 下書き 화면만 (창 · mailto 안 열림) · 제목 태그 [ACL訂正依頼] 자동',subj);
-  ok(/SL999999/.test(bodyT)&&/→/.test(bodyT)&&/赤字部分へご訂正をお願いできますでしょうか/.test(bodyT)&&/いつもお世話になっております/.test(bodyT),'본문 = 정정 A (訂正前 → 訂正後 · 토르_2 템플릿)',bodyT.slice(0,300));
+  ok(/SL999999/.test(bodyT)&&/（現在）/.test(bodyT)&&/（訂正）/.test(bodyT)&&/赤字部分へご訂正をお願いできますでしょうか/.test(bodyT)&&/いつもお世話になっております/.test(bodyT),'본문 = 정정 A (訂正前 → 訂正後 · 토르_2 템플릿)',bodyT.slice(0,300));
   w.document.getElementById('dtMdCopy').click(); await X.sleep(10);
   ok(W.copied&&/SL999999/.test(W.copied)&&/✦ Powered by LEENAI Automation System/.test(W.copied),'복사 = 확인 창 안 (서명 · 꼬리말까지)');
   w.document.querySelector('#dtModal [data-close]').click();

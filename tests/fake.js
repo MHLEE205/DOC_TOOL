@@ -167,6 +167,8 @@ async function page(W, opt){
     const L=Object.assign({},opt.ls||{}); if(!opt.first&&L.doc_tool_board_v7===undefined) L.doc_tool_board_v7=L.doc_tool_board||'iv';
     if(!opt.first&&L.doc_tool_iv_mode_v16===undefined) L.doc_tool_iv_mode_v16='etd';
     if(L.doc_tool_autosave_v34===undefined) L.doc_tool_autosave_v34=opt.autosave?'1':'0';
+    if(L.doc_tool_blchk_auto_v40===undefined) L.doc_tool_blchk_auto_v40=opt.blchk?'1':'0';   /* v0.40: B/L チェックの自動 (開いた時 · 読み込みの後) = 前の試験は切 (opt.blchk で入) */
+    if(L.doc_tool_acl_autodraft_v40===undefined) L.doc_tool_acl_autodraft_v40=opt.acldraft?'1':'0';   /* v0.40: ACL の自動の下書き = 前の試験は切 (opt.acldraft で入) */
     if(L.doc_tool_pt_auto_v34===undefined) L.doc_tool_pt_auto_v34=opt.ptauto?'1':'0';   /* v0.34.1: 앱 기본 = 入 · 앞의 시험은 切 (opt.ptauto 로 入) */   /* v0.34 (N55): 保存の入口 の自動保存 = 前の試験は切 (opt.autosave で入) */
     /* v0.28: 新しい画面 (表 1 つ) は doc_tool_board_v28 = 'main' (既定) — v0.27 までの試験は 旧画面 (同じ値を v28 の鍵に · opt.first は v0.28 の最初の画面) */
     if(!opt.first&&L.doc_tool_board_v28===undefined) L.doc_tool_board_v28=L.doc_tool_board_v7;   // v0.16: v0.15 までの試験は 「ETD 範囲で見る」 の表

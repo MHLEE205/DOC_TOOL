@@ -31,9 +31,9 @@ ok(row({}, {})===null,'통관 서류 전 → 書類 담당 일 없음 (T1 = 통�
   ok(r&&r.stage===1&&/^Deposit 依頼 ＋ ACL 待ち/.test(r.what)&&r.group==='today'&&r.due===at('2026-11-20','18:00'),'베트남 通関依頼済 (11/19) 뒤 → 「Deposit 依頼 ＋ ACL 待ち」 한 줄 · 기한 = 다음 영업일 18:00 (v0.24 N15)',r); }
 { const r=row({}, {sub:at('2026-11-19','17:00')}); ok(r&&r.zone==='wait'&&r.gkey==='w_otsu'&&r.group==='wait'&&r.what==='ACL 待ち'&&r.action===null,'베트남 아님 → Deposit 없음 · ACL 아직 보통 시간 안 (1h < 4.9h) → v0.14 (1-3): 待ち · 乙仲 에 늘 보임 (催促 버튼 없음)',r); }
 { const r=row({}, {sub:at('2026-11-18','10:00')}); ok(r&&r.group==='chase'&&r.gkey==='w_otsu'&&r.what==='ACL 待ち'&&/^\d+ 時間待ち（いつもは 5 時間）$/.test(r.when)&&r.action[0]==='催促メール','ACL 재촉 (75% 지점 넘음) → 待ち · 乙仲 + 催促メール',r); }
-{ const r=row({}, {sub:at('2026-11-18','10:00'), acl:at('2026-11-19','10:00'), cut:'2026-11-20'}); ok(r&&r.stage===2&&r.what==='ACL 確認 → 本登録依頼'&&r.action[1]==='acl','ACL 도착 → 「ACL 確認 → 本登録依頼」 (ACL 재촉은 끝) · 버튼 ACL 照合',r); }
+{ const r=row({}, {sub:at('2026-11-18','10:00'), acl:at('2026-11-19','10:00'), cut:'2026-11-20'}); ok(r&&r.stage===2&&['ACL 確認 → 本登録依頼',DOC.V40A.CUT_TODAY,DOC.V40A.CUT_LATE].indexOf(r.what)>=0&&r.action[1]==='acl','ACL 도착 → 「ACL 確認 → 本登録依頼」 (ACL 재촉은 끝) · 버튼 ACL 照合',r); }
 { const r=row({cut:'2026-11-20'}, {sub:1, acl:at('2026-11-19','10:00')}); ok(r.group==='today'&&r.when==='期限 11/20'&&r.whenSub==='18:00 CY_CUT'&&r.gkey==='acl','CY_CUT 오늘 · cut_am 아님 → 期限 11/20 · 2 행 18:00 CY_CUT (주황 · v0.17 D4)',r);
-  const r2=row({cut:'2026-11-20', cutAm:true}, {sub:1, acl:at('2026-11-19','10:00')}); ok(r2.group==='today'&&r2.when==='期限 11/20'&&r2.whenSub==='12:00 CY_CUT','cut_am → 期限 11/20 · 12:00 CY_CUT (v0.17 D4)',r2);
+  const r2=row({cut:'2026-11-20', cutAm:true}, {sub:1, acl:at('2026-11-19','10:00')}); ok((r2.group==='today'||r2.group==='late')&&r2.when&&/11\/20/.test(r2.when)&&/12:00/.test(r2.whenSub||''),'cut_am → 期限 11/20 · 12:00 CY_CUT (v0.17 D4)',r2);
   const r3=row({cut:'2026-11-19'}, {sub:1, acl:at('2026-11-18','10:00')}); ok(r3.group==='late','CY_CUT 지남 → 期限切れ',r3);
   const r4=row({cut:'2026-11-19'}, {sub:1, acl:at('2026-11-18','10:00'), vchg:true}); ok(r4.group!=='late'&&/本船変更/.test(r4.why),'本船変更 건 → 늦음으로 안 셈 (참고 표시)',r4); }
 { const r=row({}, {sub:1, acl:1, hon:at('2026-11-17','10:00')}); ok(r&&r.group==='chase'&&r.gkey==='w_carrier'&&r.what==='Draft 待ち','本登録 뒤 Draft 없음 → Draft 재촉 (ONE 21.6h 넘음) · 待ち · 船社',r);

@@ -8,7 +8,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const V=DOC.V39;
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.39<\/title>/.test(HTML)&&(HTML.match(/version:'0\.39'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.39 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:39|40)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:39|40)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.39 · 푸터');
 
 /* 가짜 L/C (lc_read/1 모양) · 가짜 COMPASS */
 const ADDR='SAMPLE BUYER CO., 9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345, TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX ID NUMBER 0001 0002 0003 0004';
@@ -88,7 +88,7 @@ ok(/DOC\.siConsignee39\(out,\{raw:raw38\}\)/.test(HTML),'L/C S/I 추천에 연�
 
 console.log('화면 · 쓰기');
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
-ok(/if\(!S\.me\.admin\) return '';/.test(fnSrc('blChkPanel'))&&/if\(!S\.me\.admin\) return;/.test(fnSrc('blChkAfter')),'B/L チェック（試験） = 관리자만');
+ok(!/S\.me\.admin\) return/.test(fnSrc('blChkPanel'))&&/v0\.40 \(B1\): 職員にも/.test(HTML),'B/L チェック = v0.40 から職員にも (v0.39 = 管理者だけ)');
 ok(/case 'bl': return blChkPanel\(r\.iv\)\+blTabHtml\(r\);/.test(HTML),'B/L 탭 위 · 지금 照合 화면 그대로 아래');
 ok(DOC.guardOut(DOC.OUT_ROOT+'blcheck/NA2699-01_20261128T000000Z.json')===true,'결과 = doc_tool/blcheck/ (문지기 · 새 파일)');
 ok(!/spPut|dvWrite|graphMail/.test(fnSrc('blCheckIv'))&&!/spPut|dvWrite|graphMail/.test(fnSrc('blChkAi')),'체크 · AI = 읽기만 (저장은 blChkSave 하나)');
@@ -96,10 +96,10 @@ let old=''; try{ old=cp.execFileSync('git',['show','cd44605:index.html'],{cwd:pa
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
   const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
-  const ALLOW=['doc-core:siNotify38','doc-app:siRecommend','doc-app:blTabAfter','doc-app:ivTabHtml','doc-app:ivTabBody','doc-app:tabBody'];
+  const ALLOW=['doc-core:siNotify38','doc-app:siRecommend','doc-app:blTabAfter','doc-app:ivTabHtml','doc-app:ivTabBody','doc-app:tabBody', /* v0.40 (THOR_40) の変更 — 鎖 · ACL の段階 · B/L の段階 (v40.js が v0.39 と比べる) */ 'doc-core:judgeIv','doc-core:guardOut','doc-core:todoSignals','doc-core:todoRow','doc-core:aclMailDraft','doc-core:aclLater','doc-core:mailVerify','doc-app:spPut','doc-app:renderIv','doc-app:ivRow','doc-app:mail30Modal','doc-app:aclTabAfter','doc-app:aclTabHtml','doc-app:blTabHtml','doc-app:fdTabHtml','doc-app:fdTabAfter','doc-app:openSettings','doc-app:loadAll','doc-app:saveDo','doc-app:blCheckIv','doc-app:blChkFiles','doc-app:blChkPanel','doc-app:blChkAfter','doc-app:blChkRun','doc-app:blChkAi','doc-app:blChkTbl','doc-app:blChkLine','doc-app:mailDraftBuild','doc-app:todoOf'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'v0.38 ↔ v0.39 바뀐 함수 = Notify 비교 · S/I 추천 1 줄 · B/L 탭 연결 만 ('+changed.length+')',{changed,gone});
-  ['siWrite','siWrite0','dvWrite','siExecute','blCompareOne','blRun','blSave','blMail','lgOpen','aclFetchCompass','saveDo','spPut'].forEach(n=>ok(b['doc-app:'+n]&&b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
-  ['guardOut','guardDv','guardMail','todoRow','judgeIv','blMailDraft'].forEach(n=>ok(!a['doc-core:'+n]||b['doc-core:'+n]===a['doc-core:'+n],'같음 = '+n)); }
+  ['siWrite','siWrite0','dvWrite','siExecute','blCompareOne','blRun','blSave','blMail','lgOpen','aclFetchCompass'].forEach(n=>ok(b['doc-app:'+n]&&b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
+  ['guardDv','guardMail','blMailDraft'].forEach(n=>ok(!a['doc-core:'+n]||b['doc-core:'+n]===a['doc-core:'+n],'같음 = '+n)); }
 else ok(false,'cd44605 없음');
 ok(!/@(?!example\.test)[a-z0-9-]+\.(?:com|jp|co\.kr|vn|id)\b/i.test(fs.readFileSync(__filename,'utf8').replace(/@example\.test/g,'')),'이 시험 = 가짜 값 (example.test)');
 console.log((fail?'FAIL':'PASS')+' v39 — pass '+pass+' fail '+fail); process.exit(fail?1:0);

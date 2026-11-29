@@ -10,7 +10,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const at=DOC.at, V=DOC.V30, T=X.todayIso(), D=n=>X.addDays(T,n)+'T00:00:00Z';
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.3[0-9](?:\.1)?<\/title>/.test(HTML)&&/version:'0\.3[0-9](?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.30 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[0-9]|40)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[0-9]|40)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.30 · 푸터');
 
 console.log('E1 · E2 · E3 ETD = 늦은 쪽');
 const B=(e,b)=>({cr49f_etd:e, crcf9_bl_etd:b});
@@ -70,7 +70,7 @@ const fi=DOC.fdInputRow({portal:{fd_date:''}},{fd:at('2026-11-10','18:00'), fdSr
 ok(fi&&fi.what==='FD送付日を入力'&&fi.zone==='do'&&fi.due==null&&DOC.todoGroup(fi,NOW)==='today'&&DOC.reqRow(fi)&&/フォルダ FD 11\/10/.test(fi.why),'F-1 FD 끝 · FD送付日 빈칸 = 「FD送付日を入力」 (要対応 · 🟡 · 기한 없음)',fi);
 ok(/const mailKindOf = r => r&&!r\.fdIn&&/.test(HTML),'「FD送付日を入力」 = 下書き 버튼 없음 (「提案」 으로 입력)');
 ok(DOC.fdInputRow({portal:{fd_date:'2026-11-10'}},{fd:at('2026-11-10','18:00')})==null&&DOC.fdInputRow({portal:{fd_date:''}},{fd:null})==null,'FD送付日 있음 · FD 아직 = 없음');
-ok(/row=DOC\.todoRow\(x,Sg,now,TODO\.ext\)\|\|DOC\.swbRow\(x,Sg,now,TODO\.ext\)\|\|DOC\.fdInputRow\(x,Sg\)/.test(HTML),'순서 = 단계 → N35 SWB → FD送付日を入力 (SWB 끝난 뒤)');
+ok(/row=(?:todoRow40\(iv, )?DOC\.todoRow\(x,Sg,now,TODO\.ext\)\)?\|\|DOC\.swbRow\(x,Sg,now,TODO\.ext\)\|\|DOC\.fdInputRow\(x,Sg\)/.test(HTML),'순서 = 단계 → N35 SWB → FD送付日を入力 (SWB 끝난 뒤)');
 
 console.log('화면 (가짜 세계)');
 const W=X.world();

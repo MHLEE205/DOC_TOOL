@@ -20,7 +20,7 @@ console.log('6 메일 초안');
   const f=DOC.aclMailDraft({invoice:'TEST2699-01', items:[it({key:'consignee', label:'Consignee', status:'DIFF', expected:'TO ORDER OF SAMPLE BANK', actual:'TO ORDER OF SAMPLE BNK'}),it({key:'set:TSTU0000001', label:'セット', group:'コンテナ', status:'DIFF', expected:'シール SL1', actual:'シール SL9'}),
     it({key:'disp:agentSign', label:'Agent Signature Request Identifier', group:'NACCS 表示欄', status:'DIFF', expected:'1', actual:'(空欄)'}),it({key:'lc:pod', label:'揚地 (S/I ↔ L/C)', group:'L/C', status:'DIFF', expected:'X', actual:'Y'})]}, ctx);
   ok(f.type==='fix'&&/^\[ACL訂正依頼\] Re: /.test(f.subject)&&f.blocks===3,'相違 → 정정 · 제목 [ACL訂正依頼] · 블록 3 (S/I ↔ L/C 는 빼고)',f);
-  ok(/ACL Consignee欄\nTO ORDER OF SAMPLE BNK\n→TO ORDER OF SAMPLE BANK/.test(f.body)&&/ACL コンテナ TSTU0000001欄\nシール SL9\n→シール SL1/.test(f.body),'정정 A — 칸마다 {訂正欄}欄 · {訂正前 (ACL)} → {訂正後 (S/I)} 블록',f.body);
+  ok(/ACL Consignee欄\n（現在）TO ORDER OF SAMPLE BNK\n\n（訂正）TO ORDER OF SAMPLE ⟦BANK⟧/.test(f.body)&&/ACL コンテナ TSTU0000001欄/.test(f.body)&&/（訂正）シール ⟦SL1⟧/.test(f.body),'정정 A — 칸마다 {訂正欄}欄 · {訂正前 (ACL)} → {訂正後 (S/I)} 블록',f.body);
   ok(/ACL Agent Signature Request Identifier欄へ 1 のご入力をお願いできますでしょうか。/.test(f.body),'표시 칸 → 정정 B 「欄へ {値} のご入力」',f.body);
   ok(/赤字部分へご訂正をお願いできますでしょうか。/.test(f.body)&&/何卒よろしくお願い申し上げます。/.test(f.body)&&f.skipped.join()==='揚地 (S/I ↔ L/C)','끝 문구 · S/I ↔ L/C 차이는 메일에 넣지 않고 따로 표시',f.skipped);
   const v=DOC.aclMailDraft({invoice:'TEST2699-01', items:[it({key:'vessel', label:'Ocean Vessel + Voy.No.', group:'本船・港', status:'DIFF', expected:'NEW STAR 102W', actual:'OLD STAR 101W', action:'本船変更依頼'})]}, ctx);

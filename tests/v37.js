@@ -7,7 +7,7 @@ const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/s
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.3[789]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.3[789]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.37 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[789]|40)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:3[789]|40)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.37 · 푸터');
 
 /* 가짜 L/C (통지서 인쇄 모양) */
 const LC=o=>[' DOCUMENTARY CREDIT NUMBER     :20  TESTLC0001',' APPLICANT                     :50',' SAMPLE BUYER CO., LTD.',' 1 TEST ROAD, SAMPLE DISTRICT','  SAMPLE CITY, VIETNAM',' DRAFTS AT ...                 :42C',
@@ -57,7 +57,7 @@ ok(/t0=DOC\.lc42\(L&&L\.lc\), t=DOC\.payDeadline37\(t0\)\|\|t0;/.test(HTML),'siD
 const fn=(h,n)=>{ const i=h.indexOf('async function '+n+'('); return i<0?'':h.slice(i,h.indexOf('\n}\n',i)); };
 let old=''; try{ old=cp.execFileSync('git',['show','8eba72a:index.html'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:64e6}); }catch(e){}
 if(old){ ['siWrite','dvWrite','siWrite0'].forEach(n=>ok(fn(HTML,n)===fn(old,n),'바꾸지 않음 = '+n+' (v0.36.1 과 같음)'));
-  ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ const re=new RegExp('const '+k+' *= *\\{[\\s\\S]*?\\n  \\};'); const x=(HTML.match(re)||[''])[0], y=(old.match(re)||[''])[0]; ok(x&&x===y,'문구 '+k+' 같음'); }); }
+  ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.40: 括弧単位でその表だけ (v31 · v32 と同じ) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(HTML), y=obj(old); ok(x&&x===y,'문구 '+k+' 같음'); }); }
 
 console.log('a1 엔진 v0.13 (커밋 고정 · sha256)');
 const m=HTML.match(/const A1_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'0\.1[34]'\}/); ok(!!m,'A1_ENGINE = v0.13 이상 (v0.38 = v0.14) · 40 자리 커밋 · sha256');

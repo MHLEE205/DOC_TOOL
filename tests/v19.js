@@ -32,7 +32,7 @@ console.log('1 틀');
 { const res={invoice:'NAA2699-01', items:[{group:'当事者',key:'consignee',label:'Consignee',status:'MATCH'}]}, h=DOC.mailDraft19('acl', Object.assign({}, base, {aclRes:res, srcSubj:'【通関書類送付_NAA2699-01】Re: 新規通関依頼', srcId:'m1', toSrc:'thread'}));
   ok(h.type==='hon'&&h.subject==='[本登録依頼] Re: 【通関書類送付_NAA2699-01】Re: 新規通関依頼'&&/許可書とACLのご送付ありがとうございます。\n内容相違ございませんので、こちらで本登録をお願いいたします。/.test(h.body),'本登録依頼 — [本登録依頼] Re: {원 스레드} · 大場 원문 2 줄',h);
   const res2={invoice:'NAA2699-01', items:[{group:'当事者',key:'notify',label:'Notify Party',status:'DIFF',actual:'SAMPLE PARER',expected:'SAMPLE PAPER'}]}, f=DOC.mailDraft19('acl', Object.assign({}, base, {aclRes:res2, srcSubj:'RE: [本登録依頼] Re: X', srcId:'m1', toSrc:'thread'}));
-  ok(f.type==='fix'&&f.subject==='[ACL訂正依頼] Re: X'&&/ACL Notify Party欄\nSAMPLE PARER\n→SAMPLE PAPER/.test(f.body),'ACL訂正依頼 — 相違 목록 (칸 · ACL 글자 → 맞는 글자)',f); }
+  ok(f.type==='fix'&&f.subject==='[ACL訂正依頼] Re: X'&&/ACL Notify Party欄\n（現在）SAMPLE PARER\n\n（訂正）SAMPLE ⟦PAPER⟧/.test(f.body),'ACL訂正依頼 — 相違 목록 (칸 · ACL 글자 → 맞는 글자)',f); }
 
 console.log('2 받는 사람');
 { const m=DOC.mailDraft19('ship', Object.assign({}, base, {lang:'en', files:F('NAA2699-01_FD.pdf'), to:['A@x.test'], cc:['c@x.test','rcp@example.test'], toSrc:'master'}));
