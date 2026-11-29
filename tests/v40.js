@@ -8,7 +8,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[01]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[01]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.40 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[012]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[012]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.40 · 푸터');
 
 /* 가짜 L/C · COMPASS */
 const ADDR='SAMPLE BUYER CO., 9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345, TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX ID NUMBER 0001 0002 0003 0004';
@@ -125,7 +125,7 @@ console.log('v0.39 ↔ v0.40 — 쓰기 함수 같음');
 let old=''; try{ old=cp.execFileSync('git',['show','2dcb345:index.html'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:64e6}); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','52f8ed3:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })())   /* v0.42: この版の commit と比べる (後の版の変化は 後の版の試験) */;
   ['siWrite','siWrite0','dvWrite','siExecute','siEditField','siRecommend','siTtRecommend','saveDo','ptSave','lgOpen','blCompareOne','blSave','graphMail','mail30Create','aclFetchCompass'].forEach(n=>ok(b['doc-app:'+n]&&b['doc-app:'+n].split('DOC.V41.READ_OK.test(j.schema)').join("j.schema==='lc_read/1'").split('!DOC.V41.READ_OK.test(j.schema)').join("j.schema!=='lc_read/1'")===a['doc-app:'+n],'같음 = '+n+' (v0.41 lc_read/2 를 읽는 1 곳 빼고)'));
   ['guardDv','guardMail','guardSave','guardPortal','siPlan','ttRecommend','saveKind','autoOk'].forEach(n=>ok(!a['doc-core:'+n]||b['doc-core:'+n]===a['doc-core:'+n],'같음 = '+n));
   ok(Object.keys(a).every(k=>b[k]!==undefined),'없어진 함수 0 (bl 엔진 코드 삭제 0)'); }

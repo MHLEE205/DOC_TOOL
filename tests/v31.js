@@ -12,7 +12,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const at=DOC.at, V=DOC.V31;
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[1-9]|40|41)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[1-9]|40|41)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.31 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[1-9]|40|41|42)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[1-9]|40|41|42)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.31 · 푸터');
 
 console.log('W1 ~ W4 B/L 待ち 催促 = ETD 당일부터');
 const S0=o=>Object.assign({sub:null, subKnown:false, acl:null, hon:null, vchg:false, depoReq:null, depoRep:null, bmail:null, drafts:[], cmail:null, pay:null, payPlan:false, bl:null, ins:null, rr:null, fd:null},o||{});
@@ -87,9 +87,9 @@ function graph(opt){ opt=opt||{}; const log=[]; const f=async(url)=>{ const u=de
     return resp({},404); }; return {f, log}; }
 async function runHon(src, opt){ const g=graph(opt), store=opt.store||{};
   const env={S:{range:{from:'2026-10-27'}, today:'2026-11-26', honRaw:[], honErr:''}, LEENAI:{user:{email:'me@'+DOM}}, GRAPH:'https://graph.microsoft.com/v1.0/', graphFetch:g.f,
-    DOC:{addDays:X.addDays, V31:{HON_CACHE:'k'}}, PERF:{mark(){}}, lsGet:(k,d)=>store[k]==null?d:store[k], lsSet:(k,v)=>{ store[k]=v; },
+    DOC:{addDays:X.addDays, V31:{HON_CACHE:'k'}, honRcp:X.honRcp||(()=>true)}, PERF:{mark(){}}, lsGet:(k,d)=>store[k]==null?d:store[k], lsSet:(k,v)=>{ store[k]=v; },
     mapLimit:async(arr,n,fn)=>{ let i=0; await Promise.all(Array.from({length:Math.min(n,arr.length)},async()=>{ while(i<arr.length){ const k=i++; await fn(arr[k],k); } })); }};
-  const names=Object.keys(env); const fn=new Function(...names, src+'\nreturn loadHon;')(...names.map(k=>env[k])); await fn(); return {raw:env.S.honRaw, err:env.S.honErr, log:g.log, store}; }
+  const names=Object.keys(env); const fn=new Function(...names, src+'\nreturn loadHon;')(...names.map(k=>env[k])); await fn(); return {raw:env.S.honRaw.map(m=>{ const o=Object.assign({}, m); delete o.noRcp; return o; }), err:env.S.honErr, log:g.log, store}; }   /* v0.42 (N105): noRcp (rcp@ CC) の印は 比べない */
 const a=await runHon(fnOf(old),{}), b=await runHon(fnOf(HTML),{});
 ok(a.raw.length>0&&a.raw.length<275,'가짜 메일함 = 회사 · 기간 안만 (v0.30)',a.raw.length);
 eq(b.raw,a.raw,'H1 v0.31 = v0.30 (메일 · 본문 · 순서)'); ok(!a.err&&!b.err,'오류 없음');
@@ -106,7 +106,7 @@ const cache2={}; keepIds.slice(2).forEach(id=>{ const m=BOX.find(x=>x.id===id); 
 const f2=await runHon(fnOf(HTML),{store:{k:JSON.stringify({day:'2026-11-26',dom:DOM,b:cache2})}}); eq(f2.raw,a.raw,'H2 (d) 새 메일 2 통만 = 1 통씩 읽어 같은 결과');
 ok(f2.log.filter(u=>/\$search=".*from:/.test(u)).length===0&&f2.log.filter(u=>/messages\/M\d+\?\$select=uniqueBody/.test(u)).length===2,'H2 (d) 새 메일 2 통 = 회사 검색 없이 2 통만',f2.log.filter(u=>/uniqueBody/.test(u)));
 const sf=await runHon(fnOf(HTML),{compFail:true, singleFail:['M0']}); ok(/メール本文を読めない 1 通/.test(sf.err)&&sf.raw.length===a.raw.length&&sf.raw[0].body==='本登録 preview 0','H4 본문 1 통 실패 = 그 메일은 앞부분으로 · S.honErr 표시',{err:sf.err, b0:sf.raw[0]});
-ok(/S\.aclE\.mailKind\(m\.body\)!=='本登録'/.test(HTML)&&HTML.indexOf(old.slice(old.indexOf('function buildHon(){'),old.indexOf('const honNote')))>=0,'H1 buildHon = 그대로 (판정 · CSV 本登録 경로)');
+ok(/S\.aclE\.mailKind\(m\.body\)!=='本登録'/.test(HTML)&&HTML.replace(/, noRcp:!!m\.noRcp, mine:[^\n]*?\.toLowerCase\(\)\}\); \}\);/,'}); });').indexOf(old.slice(old.indexOf('function buildHon(){'),old.indexOf('const honNote')))>=0,'H1 buildHon = 그대로 (판정 · CSV 本登録 경로 · v0.42 は rcp@ の印 2 つだけ足す)');
 
 console.log('쓰기 · 문구');
 ok(!/\$search=[^']*'\s*,\s*\{\s*method\s*:\s*'(?:POST|PUT|PATCH|DELETE)/.test(HTML),'本登録 읽기 = GET 만');

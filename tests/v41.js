@@ -8,7 +8,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터 · 부품 고정');
-ok(/<title>LEENAI D-00 書類ツール v0\.41<\/title>/.test(HTML)&&(HTML.match(/version:'0\.41'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.41 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[12]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[12]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.41 · 푸터');
 const pin=HTML.match(/const LC_REQ = \{commit:'([0-9a-f]{40})', path:'([^']+)', sha256:'([0-9a-f]{64})'/); ok(!!pin,'書類別の要件の部品 = commit + sha256 固定');
 const CS=path.join(__dirname,process.env.ACL_REPO||'../../CONTRACT_SEND'); let LIB=null, libSrc='';
 try{ libSrc=cp.execFileSync('git',['-C',CS,'show',pin[1]+':'+pin[2]],{maxBuffer:1<<24}).toString(); }catch(e){}
@@ -91,7 +91,7 @@ if(req){
 console.log('화면 연결');
 ok(/case 'ins': return insTabHtml\(r\)/.test(HTML)&&/if\(S\.curTab==='ins'\) insTabAfter\(r\);/.test(HTML),'保険タブ = 新しい画面 (下に 前の状態 · D-04 への近道)');
 ok(/reqAfter\(r\.id\)/.test(HTML)&&/function reqHtml\(/.test(HTML)&&/data-reqok/.test(fnSrc('reqHtml'))&&/data-reqfix/.test(fnSrc('reqHtml')),'S/I タブ = 「書類別の要件」 · OK / 直す');
-ok(/reqBuildFor\(c, fin, lcText, say\)/.test(fnSrc('lcReadNow')),'新しい L/C を読んだ時 = 要件も作る (試験の置き場)');
+ok(/reqBuildFor\(c, fin, lcText, say\)|reqMake\(fin, lcText, say\)/.test(fnSrc('lcReadNow')),'新しい L/C を読んだ時 = 要件も作る (v0.41 試験の置き場 → v0.42 _READ)');
 ok(!/sendMail|\/send\b/.test(fnSrc('reqNoteSave')+fnSrc('insRender')+fnSrc('insTabAfter')),'メール 0');
 ok(!/dvWrite|dvPatch|dvPost/.test(fnSrc('insTabAfter')+fnSrc('insRender')+fnSrc('reqNoteSave')+fnSrc('reqBuildFor')),'COMPASS 書き込み 0');
 
@@ -99,7 +99,7 @@ console.log('v0.40 ↔ v0.41 — 쓰기 함수 같음');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','52f8ed3:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','06482b1:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })())   /* v0.42: この版の commit と比べる (後の版の変化は 後の版の試験) */, changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:guardOut','doc-app:renderIv','doc-app:ivTabHtml','doc-app:renderCt','doc-app:readLcJson','doc-app:aclFetchCompass','doc-app:flowTabAfter','doc-app:blCheckIv','doc-app:lcReadNow'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = 門番 1 줄 · タブ連結 · lc_read/2 を読む · L/C 読み取り後の要件 만 ('+changed.length+')',{changed,gone});
   ['siWrite','siWrite0','dvWrite','siExecute','siEditField','siRecommend','saveDo','ptSave','lgOpen','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun'].forEach(n=>ok(b['doc-app:'+n]&&b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
