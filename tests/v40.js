@@ -86,6 +86,11 @@ ok(DOC.V40A.REQ_SUBJ.test('Re: [本登録依頼] Re: 【通関書類送付_TEST0
 { const r=DOC.noReplyDrop(['website-noreply@carrier.example.test','person@carrier.example.test','do-not-reply@x.example.test']); ok(r.list.length===1&&r.dropped.length===2&&/NOREPLY_RE\.test\(String\(info\.src\.from/.test(fnSrc('mail30Modal')),'B 送信専用アドレス = 宛先 · あいさつ 0',r); }
 ok(/r\.box=bc\.box/.test(HTML)&&/r\.box&&r\.miss/.test(fnSrc("blChkMailBody")),'B 訂正依頼 （現在） = 欄の全文 (切れた near でない)');
 { const f=DOC.blFixParts('PT TEST CO\nTEST TOWER 11TH FL JL. M.T\nCITY 12780,\nTAX ID NUMBER 0010 6013 8309\nTEL: 1-2-3 ***',['TEST TOWER 11TH FLOOR','TAX ID NUMBER 0010 6013 8309 2000']); ok(f.length===2&&f[0].fix==='TEST TOWER 11TH ⟦FLOOR⟧ JL. M.T'&&f[1].fix==='TAX ID NUMBER 0010 6013 8309 ⟦2000⟧','B 船社 訂正 = 足りない部分ごとに 一番近い行だけ (行の残りはそのまま)',f); }
+{ const V=DOC.V40B; ok(V.NTF_APPL.test('NOTIFY THE APPLICANT WITH FULL NAME AND ADDRESS')&&V.NTF_APPL.test('NOTIFYING APPLICANT IN FULL NAME AND ADDRESS')&&!V.NTF_APPL.test('APPLICANT AS FOLLOWING FORMAT')&&!V.NTF_APPL.test('PT TEST CO, JL. TEST'),'B 헛 ✗ — Notify 지시문 (APPLICANT WITH FULL NAME) = :50 의 이름 · 주소로');
+  ok('ADD.: LOT 1'.replace(V.ADD_HEAD,'')==='LOT 1'&&'ADDRESS: X'.replace(V.ADD_HEAD,'')==='X','B 「ADD.:」 머리말은 떼고 찾음');
+  ok(V.PLACEHOLDER.test('SECURITY DEPOSIT NUMBER')&&V.PLACEHOLDER.test('DEPOSIT NO.')&&!V.PLACEHOLDER.test('DEPOSIT 123'),'B 헛 ✗ — L/C 자리표 (SECURITY DEPOSIT NUMBER) 는 찾지 않음');
+  ok(DOC.abbr('TO THE ORDER OF TEST BANK')===DOC.abbr('TO ORDER OF TEST BANK'),'B TO THE ORDER OF = TO ORDER OF (△ 표현만)');
+  ok(V.FC_LABEL.test('TOTAL ')&&V.FC_LABEL.test('FREIGHT PREPAID ')&&!V.FC_LABEL.test('MARKED '),'B 용지 칸 이름 「Total Freight Collect」 = 금지 문구 아님'); }
 ok(/noReqModal/.test(HTML)&&/NOREQ_TITLE/.test(fnSrc('noReqModal'))&&/S\.docStaff/.test(fnSrc('noReqModal')),'A7 관리자 「担当別 · 本登録依頼なしで本登録」');
 ok(/lateOrder=V40A\.LATE_ORDER/.test(HTML),'A5 일관성 — 뒤 서류가 먼저 = 「後の書類が先に来ています」');
 
@@ -122,7 +127,7 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
   const a=fns(old), b=fns(HTML);
   ['siWrite','siWrite0','dvWrite','siExecute','siEditField','siRecommend','siTtRecommend','saveDo','ptSave','lgOpen','blCompareOne','blSave','graphMail','mail30Create','aclFetchCompass'].forEach(n=>ok(b['doc-app:'+n]&&b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
-  ['guardDv','guardMail','guardSave','guardPortal','siPlan','ttRecommend','blkList','saveKind','autoOk'].forEach(n=>ok(!a['doc-core:'+n]||b['doc-core:'+n]===a['doc-core:'+n],'같음 = '+n));
+  ['guardDv','guardMail','guardSave','guardPortal','siPlan','ttRecommend','saveKind','autoOk'].forEach(n=>ok(!a['doc-core:'+n]||b['doc-core:'+n]===a['doc-core:'+n],'같음 = '+n));
   ok(Object.keys(a).every(k=>b[k]!==undefined),'없어진 함수 0 (bl 엔진 코드 삭제 0)'); }
 else ok(false,'2dcb345 없음');
 ok(!/@(?!example\.test)[a-z0-9-]+\.(?:com|jp|co\.kr|vn|id)\b/i.test(fs.readFileSync(__filename,'utf8').replace(/@example\.test/g,'')),'가짜 값 (example.test)');

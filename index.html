@@ -1062,9 +1062,9 @@ const DOC = (()=>{
         for(let j=i+1;j<L.length&&j<i+10;j++){ if(/^\s*(?:\*{2,}|\*\d\s*$|[A-Z]{2}>|-{5,})/.test(L[j].t)||boxKind(L[j].t)) break; cont.push(L[j].t); idx.add(j); } out.push(cont.join('\n')); } }
     D._box[pos].cont=out.length>D._box[pos].main; return out.join('\n'); }
   /* L/C の文を 部分 (「,」 · TEL · FAX · TAX ID の前) に分けて 欄の中に全部あるか (順は問わない · 語はそのまま) */
-  const blkParts = s => String(s||'').split(/,\s*|\s{2,}|\s+(?=\b(?:TEL|FAX|TAX\s+ID|EMAIL|E-MAIL|NPWP|ATTN)\b)/i).map(x=>x.trim()).filter(x=>bkAN(x).length>=3);
+  const blkParts = s => String(s||'').split(/,\s*|#|\s{2,}|\s+(?=\b(?:TEL|FAX|TAX\s+ID|EMAIL|E-MAIL|NPWP|ATTN)\b)/i).map(x=>x.trim().replace(V40B.ADD_HEAD,'')).filter(x=>bkAN(x).length>=3&&!V40B.PLACEHOLDER.test(x));
   /* v0.40 (B2): 表現だけの違い (略語) — 両方を同じ形にして比べる · FL ↔ FLOOR は S/I も FL のときだけ 経微 (N89) */
-  const ABBR = [[/\bFLOOR\b/g,'FL'],[/\bNUMBER\b/g,'NO'],[/\bNO\.\s*/g,'NO '],[/\bDATED\b/g,'DATE'],[/\bSTREET\b/g,'ST'],[/\bROAD\b/g,'RD'],[/\bAVENUE\b/g,'AVE'],[/\bBUILDING\b/g,'BLDG'],[/\bCOMPANY\b/g,'CO'],[/\bLIMITED\b/g,'LTD'],[/\bCORPORATION\b/g,'CORP'],[/\bJALAN\b/g,'JL']];
+  const ABBR = [[/\bTO THE ORDER OF\b/g,'TO ORDER OF'],[/\bFLOOR\b/g,'FL'],[/\bNUMBER\b/g,'NO'],[/\bNO\.\s*/g,'NO '],[/\bDATED\b/g,'DATE'],[/\bSTREET\b/g,'ST'],[/\bROAD\b/g,'RD'],[/\bAVENUE\b/g,'AVE'],[/\bBUILDING\b/g,'BLDG'],[/\bCOMPANY\b/g,'CO'],[/\bLIMITED\b/g,'LTD'],[/\bCORPORATION\b/g,'CORP'],[/\bJALAN\b/g,'JL']];
   const abbr = s => { let x=bkU(s); ABBR.forEach(([re,w])=>{ x=x.replace(re,w); }); return x; };
   const hasFL = s => /\bFL\b/.test(bkU(s))&&!/\bFLOOR\b/.test(bkU(s));
   /* 経微か — 足りない部分が 略語をそろえると 欄 (または全文) にある · FL が関わるときは opt.siFL (S/I も FL) のときだけ */
@@ -1085,7 +1085,7 @@ const DOC = (()=>{
     const g=blkFindAll(B, rest[0]); let near=''; if(g.best&&g.best.n>=1){ near=blkNear(B, g.best.s, g.best.e+30); } else near=box.replace(/\s+/g,' ').slice(0,V39.NEAR_MAX);
     const P=blkParts(it.want), mi=P.map(pt=>rest.indexOf(pt)>=0), f0=mi.indexOf(true), cut=f0>0&&mi.slice(f0).every(Boolean)&&!rest.some(pt=>/\bFLOOR\b/.test(bkU(pt))&&hasFL(box));   // 後ろの部分だけが無い = 途中で切れて続きがない (FL ↔ FLOOR は切れではない)
     return {ok:false, box, miss:cut?rest.slice().sort((x,y)=>P.indexOf(x)-P.indexOf(y)):rest, near, cut}; }
-  const V40B = {CONT_FOUND:'続き: Description 欄 · 別紙 · 次の頁にあり', CUT:'途中で切れて続きがない（「{p}」 以降）', MINOR:'表現だけ違う（{p}）'};
+  const V40B = {NTF_APPL:/^\s*(?:NOTIFY(?:ING)?\s+(?:PARTY\s*:?\s*)?)?(?:THE\s+)?APPLICANT\b(?!\s+AS\s+FOLLOWING)/i, ADD_HEAD:/^(?:ADD(?:RESS)?\.?\s*:\s*)/i, PLACEHOLDER:/^(?:SECURITY\s+)?DEPOSIT\s+(?:NUMBER|NO\.?)$/i, FC_LABEL:/\b(?:TOTAL|PREPAID|OR)\s*$/, CONT_FOUND:'続き: Description 欄 · 別紙 · 次の頁にあり', CUT:'途中で切れて続きがない（「{p}」 以降）', MINOR:'表現だけ違う（{p}）'};
   /* 欄の持ち主 — その行の上 (同じ頁) で いちばん近い 欄の題 (CONSIGNEE · NOTIFY · SHIPPER) · 列が重なるものだけ */
   function blkOwner(D, ch){ const l=blkLineAt(D, ch); if(!l) return ''; let best=null;
     D.lines.forEach(h=>{ if(h.p!==l.p||h.y>l.y||h===l&&false) return; const U=bkU(h.t); let k=''; for(const n of ['ntf','con','shp']) if(V39.LABEL[n].test(U)&&U.length<60){ k=n; break; } if(!k) return;
@@ -1106,7 +1106,9 @@ const DOC = (()=>{
     if(/ON\s+BOARD/i.test(q46)&&c.kind!=='draft') add({id:'onboard', cls:'C1', label:'SHIPPED ON BOARD', want:'ON BOARD', src:'L/C '+(((L.docs_46A||[]).find(d=>d.quote===q46)||{}).loc||'46A'), quote:q46.slice(0,160)});
     if(/PREPAID/i.test(bl.freight||'')||/FREIGHT\s+PREPAID/i.test(q46)) add({id:'prepaid', cls:'C1', label:'FREIGHT PREPAID', want:'FREIGHT PREPAID', src:'L/C 46A', quote:'MARKED FREIGHT PREPAID'});
     const con=bl.consignee_bank?('TO THE ORDER OF '+bl.consignee_bank):bl.consignee_text; if(con) add({id:'consignee', cls:'C1', label:'Consignee', want:con, src:'L/C 46A', quote:con, pos:'con'});
-    if(bl.notify_text) add({id:'notify', cls:'C1', label:'Notify', want:bl.notify_text, src:'L/C 46A', quote:bl.notify_text, pos:'ntf'});
+    /* v0.40: 「NOTIFY (THE) APPLICANT WITH FULL NAME AND ADDRESS」 = 指示の文 → :50 の名前 + 住所 (読めなければ 項目にしない) */
+    if(bl.notify_text){ if(V40B.NTF_APPL.test(bl.notify_text)){ const N=c.lcText?notify46(c.lcText):null; if(N&&N.name) add({id:'notify', cls:'C1', label:'Notify', want:[N.name].concat(String(N.address||'').split('\n').filter(Boolean)).join(', '), src:'L/C 46A → :50', quote:bl.notify_text, pos:'ntf'}); }
+      else add({id:'notify', cls:'C1', label:'Notify', want:bl.notify_text, src:'L/C 46A', quote:bl.notify_text, pos:'ntf'}); }
     /* C1 — 47A 「全部の書類 / B/L に …」 */
     const goods=bkU(c.goods||''), hsCls=String(c.hs6||'').replace(/[^0-9]/g,'');
     c47.forEach(k=>{ const s=bkU(k.quote), toBl=/BILL\s+OF\s+LADING|\bB\/L\b|ALL\s+DOCUMENTS|SHIPPING\s+DOCUMENTS/.test(s)&&/MUST|SHOULD|TO\s+(?:BE\s+)?(?:SHOW|MENTION|INDICATE)/.test(s), src='L/C '+k.no;
@@ -1149,6 +1151,8 @@ const DOC = (()=>{
   function blkRun(items, D, opt){ const o=opt||{}, out=items.map(it=>{ const r=Object.assign({}, it, {ok:null, near:'', why:''});
       if(!D||!D.toks.length){ r.ok=null; r.why=V39.WHY.NOTEXT; return r; }
       if(it.cls==='C3'){ const re=it.re||new RegExp(it.want); const m=D.U.match(new RegExp(re.source,'g'))||[]; let hits=m;
+        /* v0.40: 用紙の欄名 (Total Freight Collect · Freight Prepaid / Collect) は除く */
+        if(it.id==='fb0'){ hits=[]; let x; const g=new RegExp(re.source,'g'); while((x=g.exec(D.U))){ if(!V40B.FC_LABEL.test(D.U.slice(Math.max(0,x.index-30), x.index))) hits.push(x[0]); } }
         if(it.id==='fb1'){ hits=[]; let x; const g=new RegExp(re.source,'g'); while((x=g.exec(D.U))){ const ctx=D.U.slice(Math.max(0,x.index-120), x.index+80); if(!V39.DECK_OK.test(ctx)) hits.push(ctx); } }
         r.ok=!hits.length; if(!r.ok){ r.why=V39.WHY.FORBID; const i=D.U.search(re); r.near=blkNear(D, Math.max(0,i-30), i+30); } return r; }
       if(it.num!=null){ r.ok=blkNum(D, it); if(!r.ok) r.why=V39.WHY.NUM.replace('{b}','—'); return r; }
