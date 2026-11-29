@@ -9,7 +9,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const V=DOC.V38;
 
 console.log('버전 · 푸터 · 엔진');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[89]|40|41|42)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:3[89]|40|41|42)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.38 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[89]|40|41|42|43)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:3[89]|40|41|42|43)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.38 · 푸터');
 const m1=HTML.match(/const A1_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'0\.14'\}/); ok(!!m1,'A1_ENGINE = a1 v0.14 · 40 자리 커밋 · sha256');
 let ENG=''; try{ ENG=cp.execFileSync('git',['-C',process.env.ACL_REPO||path.join(__dirname,'../../CONTRACT_SEND'),'show',m1[1]+':a1_bench.html'],{maxBuffer:1<<25}); }catch(e){}
 if(ENG.length){ ok(crypto.createHash('sha256').update(ENG).digest('hex')===m1[2],'a1 원문 sha256 = 도구에 적은 값'); const T=ENG.toString('utf8');

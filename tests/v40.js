@@ -8,7 +8,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[012]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[012]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.40 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[0123]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[0123]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.40 · 푸터');
 
 /* 가짜 L/C · COMPASS */
 const ADDR='SAMPLE BUYER CO., 9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345, TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX ID NUMBER 0001 0002 0003 0004';
@@ -119,7 +119,7 @@ ok(/data-obl/.test(fnSrc('oblHtml'))&&/oblHtml\(iv\)/.test(fnSrc('blChkPanel'))&
 ok(/TO\[ _\]\?BANK/.test(fnSrc('blChkFiles'))&&/_FD/.test(fnSrc('blChkFiles'))&&/blChkAi\(rec,i,key\)/.test(fnSrc('oblRun')),'O1 대상 = TO BANK · FD 안 B/L (스캔 = AI)');
 ok(/pkgs\|gw\|ncnt/.test(fnSrc('oblRun'))&&/最終 Draft と違う/.test(fnSrc('oblRun')),'O2 최종 Draft 와 비교 · 수량 빼기');
 ok(/stage==='obl'/.test(fnSrc('oblRun'))&&/OBL_CHG/.test(fnSrc('oblHtml')),'O3 chain obl 칸 · 「Draft から変わった所 n」');
-ok((HTML.match(/oblRun\(/g)||[]).length===3&&(HTML.match(/oblRun\(b\.dataset\.obl\)/g)||[]).length===2,'O1 자동 0 (버튼만 · 부르는 곳 = B/L 탭 · FD 탭 버튼)');
+ok((HTML.match(/oblRun\(/g)||[]).length-((HTML.match(/await oblRun\(iv\)/g)||[]).length)===3&&   /* v0.43: FD チェック (ボタン) からも 1 つ */ (HTML.match(/oblRun\(b\.dataset\.obl\)/g)||[]).length===2,'O1 자동 0 (버튼만 · 부르는 곳 = B/L 탭 · FD 탭 버튼)');
 
 console.log('v0.39 ↔ v0.40 — 쓰기 함수 같음');
 let old=''; try{ old=cp.execFileSync('git',['show','2dcb345:index.html'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:64e6}); }catch(e){}

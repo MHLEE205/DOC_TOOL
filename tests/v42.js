@@ -8,7 +8,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터 · 부품 고정 (lc_req_lib v1.1)');
-ok(/<title>LEENAI D-00 書類ツール v0\.42<\/title>/.test(HTML)&&(HTML.match(/version:'0\.42'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.42 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[23]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[23]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.42 · 푸터');
 const pin=HTML.match(/const LC_REQ = \{commit:'([0-9a-f]{40})', path:'([^']+)', sha256:'([0-9a-f]{64})', ver:'([^']+)'/); ok(!!pin&&pin[4]==='1.1','部品 = lc_req_lib v1.1 · commit + sha256');
 const CS=path.join(__dirname,process.env.ACL_REPO||'../../CONTRACT_SEND'); let LIB=null, libSrc='';
 try{ libSrc=cp.execFileSync('git',['-C',CS,'show',pin[1]+':'+pin[2]],{maxBuffer:1<<24}).toString(); }catch(e){}
@@ -96,7 +96,7 @@ console.log('v0.41 ↔ v0.42 — 쓰기 함수 · 판정 같음');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','06482b1:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','88be71f:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })()),   /* v0.43: この版の commit と比べる */ changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:judgeIv','doc-core:blkBoxCheck','doc-core:blkList','doc-core:blkRun','doc-core:insPlan','doc-app:loadHon','doc-app:buildHon','doc-app:readLcJson','doc-app:aclFetchCompass','doc-app:blTabHtml','doc-app:oblHtml','doc-app:noReqModal','doc-app:flowTabHtml','doc-app:blCheckIv','doc-app:renderTodo','doc-app:lcReadNow','doc-app:reqHtml','doc-app:lcReqEval'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&gone.join()==='doc-app:reqBuildFor','바뀐 함수 = 形の表示 · 本登録 rcp@ · 空白 · 通数 · 保険 Goods · エンジンへの形 · L/C 読み取り後の要件 만 ('+changed.length+') · 消えた = reqBuildFor (→ reqMake)',{changed,gone});
   ['siWrite','siWrite0','dvWrite','siExecute','siEditField','siRecommend','saveDo','ptSave','lgOpen','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','spPut'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
