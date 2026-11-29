@@ -39,7 +39,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 
 ## 4. 지켜야 할 규칙
 
-1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 = 2026-11-29)
+1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 = 2026-11-29)
 2. **푸터** 「✦ Powered by LEENAI Automation System」 유지.
 3. 고칠 때마다 **전체 문법 · 앞뒤 흐름을 다시 검토** (`node tests/check.js` + 해당 화면 흐름 시험).
 4. **기존 TOOL 은 건드리지 않는다** — D-01 · D-02 · D-03 · D-04 · C-01 · `CONTRACT_SEND` (acl_bench · a1_bench · compass_write_test) 는 새 창으로 여는 것만.
@@ -64,6 +64,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 | ACL 대조 (acl_bench v0.22 · v0.27 — N28 S/I 「**」 이어쓰기 = 그 칸 안에서만 · ACL 에만 있는 연락처 줄 = 表記差 · 주요 칸 못 비교 = 読取確認 / N29 D-03 기본값 = D-03 원문 · 기본값 글 = 一致) | `CONTRACT_SEND/acl_bench.html` `<script id="acl-core">` | `249317df8aaa5b48b63b75c59570168a57f9a923` | `a7eb06ce5b5db3f6dbe9d838c2d0e331dba5434fa75d2bdc9f78ab8272f99e90` |
 | B/L Draft 대조 (bl_bench v0.7 · v0.27 = ACL 엔진 고정만 바꿈 · bl-core 판정 = v0.6 과 같음) | `CONTRACT_SEND/bl_bench.html` `<script id="bl-core">` (+ ACL 엔진을 `BL.useEngine`) | `d733fb51bbf7500fce1c1e6aecbf774233025481` | `a0d1e940e1dd0288c36f80a65adaf8699c51a6a078722771e4c049c2ab224790` |
 | FD 확인 (fd_bench v0.3 · v0.24 = 같은 커밋 · 내용 변화 없음) | `CONTRACT_SEND/fd_bench.html` `<script id="fd-core">` | `cedc44849b025aef88f78de71552ae7c65cf391f` | `463bc7bbb44e9a8cbba4041ad1c79a7e11dfd966fb810950cedaa3357b7de846` |
+| L/C 書類別の要件 (lc_req_lib v1.0 · v0.41 — `lc_req/1` · 配分率 · 47A 풀기 · AI 2 회 · `noteCheck`) | `CONTRACT_SEND/tools/lc_req_lib.mjs` (import 0 · `export` 만 떼고 실행) | `1fa5ecddbaea5f3ccfed0052c6bb829783c29342` (index.html `LC_REQ`) | `5be8da8361f14ffa1162223ab1c0abb4b13676de92a6561f830a470a4fb4db4c` |
 | S/I 추천 (a1_bench v0.14 · v0.38 — R6 Notify = 46A (N76) · R2 受益者証明 CONTRACT NUMBER (N78) · 45A 줄 자리 = 같은 바이어 S/I (37-Q1) · 번호 = 같은 바이어만 (37-Q3) · 過去の修正 (L4) · 画像 L/C 書き写し `transcribeImageLc` (37-Q6)) | `CONTRACT_SEND/a1_bench.html` (a1-core · a1-d01 · a1-master · a1-app) | `a1d01c3` (전체 해시 = index.html `A1_ENGINE`) | `4b8a0c6ff52e140cb1578f074f80fcd4f10c66a19ef9953800b648217161c5de` |
 
 - 엔진을 못 읽으면 (raw 막힘 · sha256 다름) 직원 화면은 「今は使えません。社長に連絡してください」 만, 이유와 시험 페이지 버튼은 관리자에게만.
@@ -303,6 +304,14 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
   - ③ B/L 체크 = 직원 화면 (B/L 탭 위 · Draft 저장 / 새로 고침 때 자동 `blChkAutoRun` · 1 번에 10 · 스위치 `doc_tool_blchk_auto_v40`) · ✗ 빨강 / △ 표현만 (`blkMinor` · FL ↔ FLOOR 는 S/I 도 FL 일 때만 · N89) · 칸의 이어짐 (印 ** · *2 · CN> · NP> · 印 없이 다른 곳 = `blkOutside` · N90) · ✗ → 선사 訂正依頼 下書き (`blChkMailBody` · 빠진 부분마다 가장 가까운 줄만 `blFixParts`) · Maersk = 표시만 · 옛 엔진 = 「参考（旧照合）」 접기.
   - ④ OBL チェック 버튼 (B/L 탭 · FD 탭 · `oblRun`) = TO BANK / FD 의 B/L 쪽 (AI) ↔ 최종 Draft · 수량 (포장 수 · 중량 · 컨테이너 수) 제외 · 鎖 obl 열.
   - 시험 `fake.js` = 자동 기능 두 스위치 기본 切 (`opt.blchk` · `opt.acldraft`).
+
+- **v0.41 (지시서 `THOR_41_지시서_D00_書類ツールv0.41` · N94 · N96 ~ N100)** — 낱말 · 표 = doc-core `DOC.V41` (+ `V41_DOCS`). **S/I · ACL · B/L · OBL 판정 · 쓰기 함수 · 자동 저장 · 기한 변화 0** (`tests/v41.js` 가 v0.40 `52f8ed3` 와 함수 단위 비교 · 바뀐 함수 9 = 門番 1 줄 · 탭 연결 · lc_read/2 읽기 · L/C 읽은 뒤 요건).
+  - ★ L/C 「書類別の要件」 (`doc_requirements` · `lc_req/1`) = CONTRACT_SEND `tools/lc_req_lib.mjs` (커밋 + sha256 고정 `LC_REQ` · `loadLcReq`) — 判読의 머리 (lc_text 의 모든 태그) + 보관소 46A/47A (Amend 반영) → 조항 전부 → 요건 줄 (규칙 = 11/23 fd_full `req_build` 이식 · 45A · 태그 표 · 남은 것만 AI 2 회 · 2 회 서류가 다르면 不明) → 서류별 (47A 「全書類」 = 그 L/C 의 서류로 펼치고 예외 제외) → **配分率 100 % (未配分 0) 이어야 끝**.
+  - 읽는 곳 `reqLoad` = `_READ/{契約}.json` 의 `doc_requirements` (lc_read/2) → 없으면 **試験 置き場 `doc_tool/lc_req/{契約}_{UTC}.json`** (가장 새 것 · 「試験（_READ にはまだ入れていません）」). `_READ` 의 schema 는 `V41.READ_OK` (lc_read/1 · /2 둘 다 읽음). **`_READ` 에 doc_requirements 를 쓰는 코드 0 (형님 확인 전)** — 새 L/C 를 읽으면 (`lcReadNow`) 요건도 만들어 試験 置き場에 (`reqBuildFor` · 새 파일만).
+  - R4 직원 확인 = S/I 탭 아래 「書類別の要件」 (`reqHtml` · `reqBind`) — 행마다 OK / 直す (이유 · 값) → `doc_tool/lc_req_notes/{契約}_{UTC}_{rand}.json` (`reqNoteSave` · 1 회 = 1 파일 · 판독 덮어쓰기 0) · `DOC.reqNoteCheck` = 직원의 값이 L/C 글자 (또는 그 행의 인용) 에 없으면 「L/C 原文と違う（反映しません）」 · 같은 L/C 의 모든 Invoice 에 1 번. 문지기 `guardReq` (정해진 이름만).
+  - R7 「チェックの流れ」 = 첫 열 「L/C 要件」 (`flowReqAdd` · 화면의 鎖에 더하기만 · `DOC.chainReqItems`).
+  - 보험 탭 (`insTabHtml` · `insTabAfter` · `insRender` · `DOC.insPlan`) = D-04 保険入力支援 (SI_COMPASS) **v1.8 (`024a738` · 8/7)** 의 나라 자동 판별 (`insCountry`) · 나라 기본값 (`insDefaults` — 한국 ICC C · A 면 LAND · 베트남 / 인니 A · LAND · 태국 C · Thence = POD) · 대리점 VIETNAM · THAILAND · INDONESIA · ICC(C) 제외 조건 없음 · JPY (`insFmt`) · L/C/PO/VO 중복 방지 + **v2.2 · v2.3** (다품목 TOTAL · POD 후보 `insPodPick` · 품명 없음 목印 · L/C 없음 안내 · 다시 검색 = Invoice 마다 새로). L/C 보험 조항 → 신청 화면 칸 대응표 (`INS_FIELD` · Conditions = 固定文 + L/C 원문 차이 · 付保率 · Claim payable at · 申請時に依頼 (대리점 = Goods 에 주소 0) · 書類で対応 (통수 · BLANK ENDORSED)) · Goods = 품목 + 요건 표가 보험증에 요구하는 값 (L/C 글자 · AI 설명문 아님 · 「保険証は除く」 = 안 넣음) + 전용 칸 없는 L/C 문언 + **46A 보험 조항에서 어느 행에도 안 된 문언 = Goods 에 원문 그대로 + 確認** (L/C 문언을 떨어뜨리지 않음) · 1 字씩 떨어진 판독 (`I N S U R …`) = 경고.
+  - 상태 = 確定 / 不明 (이유) 둘 · 콧피 버튼 · 鎖 `ins` 열 (B/L 자동 스위치가 켜져 있을 때).
 
 ## 6. 시작 · 끝 순서 (어느 PC 든)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.40</title>
+<title>LEENAI D-00 書類ツール v0.41</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -45,6 +45,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',system-ui
 .v33-fac .dt-btn{height:auto;min-height:30px;padding:5px 10px;white-space:normal;text-align:left;line-height:1.35;font-size:12px;color:var(--text)}
 .v40-flow td.v40-c{text-align:center;min-width:64px}.v40-flow td.v40-ng{background:var(--st-diff-bg);color:var(--st-diff-fg);font-weight:700}.v40-flow td.v40-minor{background:var(--st-todo-bg);color:var(--st-todo-fg);font-weight:700}.v40-flow td.v40-ok{color:var(--text2)}.v40-flow td.v40-na{color:var(--text3)}.v40-tag{font-size:11px;font-weight:600}.v40-tag.v40-fixed{color:var(--st-done-fg)}.v40-tag.v40-broke{color:var(--st-diff-fg)}.v40-flow tr.v40-r{cursor:pointer}   /* v0.40 チェックの流れ */
 .v40-old>summary{cursor:pointer;color:var(--text3);font-size:13px}.v40-mrow td:last-child{color:var(--st-todo-fg)}.v40-nrow td:last-child{color:var(--st-diff-fg)}   /* v0.40 */
+.v41-q td,.v41-q th{background:var(--st-todo-bg)}.v41-t td,.v41-t th{vertical-align:top}.v41-req summary{list-style:none}
 .md-prev{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);max-height:520px;min-height:24em;overflow:auto;flex:0 0 auto}.dt-modal #dtMdBody{flex:0 0 auto}   /* v0.40 下書きの見本 */
 .si38 .si-why{color:var(--st-todo-fg)}.si38 tr.si38-r>td{vertical-align:top}.si38 textarea.si38-in{min-height:34px;line-height:1.45}   /* v0.38 (N74 · N75): C 안 · 不明 の理由 = 黄 */
 .si-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.si-pick.on{outline:2px solid var(--accent,currentColor)}.si-pick-bkg b{font-weight:700;margin-left:4px}   /* v0.37 (N73): 港の候補 */
@@ -1240,8 +1241,8 @@ const DOC = (()=>{
   /* ══════════ v0.40 (指示書 THOR_40 · N95 ③) — Invoice 1 つ = 「つながったチェックリスト」 1 ファイル (doc_tool/chain/{IV}.json) ══════════
      行 = 項目 (L/C 要求 · S/I 文言 · COMPASS の値 · ACL 固有の欄 — ID は段階が変わっても同じ) · 列 = 段階 (si · acl · draft@{版} · obl · ins · fd) · 段階が回ると その列だけ */
   const V40 = {
-    DIR:'chain/', OLD:'chain/_old/', TAB:'チェックの流れ', ORDER:['si','acl','draft','obl','ins','fd'],
-    STAGE_JA:{si:'S/I', acl:'ACL', draft:'B/L Draft', obl:'OBL', ins:'保険', fd:'FD'}, ST_JA:{ok:'✓', ng:'✗', minor:'△', na:'—'},
+    DIR:'chain/', OLD:'chain/_old/', TAB:'チェックの流れ', ORDER:['req','si','acl','draft','obl','ins','fd'],
+    STAGE_JA:{req:'L/C 要件', si:'S/I', acl:'ACL', draft:'B/L Draft', obl:'OBL', ins:'保険', fd:'FD'}, ST_JA:{ok:'✓', ng:'✗', minor:'△', na:'—'},
     FIXED:'直った', BROKE:'また違う', PREVIEW:'実際に作られる下書きの形（あいさつ · 本文 · 署名 · 末尾 · 赤字）', ALLOWED:'許容（このまま本登録 · 2 回）', NONE:'まだチェックがありません（ACL · B/L Draft のタブを開くと 作られます）', NOTE:'左から右へ: S/I → ACL → B/L Draft（版ごと）→ OBL。✗ 赤 = L/C と違う · △ 黄 = 表現だけ違う · ✓ = 合う · — = その段階では見ない。行を押すと 根拠。',
     CLS:{C1:'必須の文言', C2:'同じ値', C3:'あってはならない文言', C4:'位置', C5:'原本だけ', ACL:'ACL の欄'}
   };
@@ -1383,6 +1384,7 @@ const DOC = (()=>{
   function guardOut(p, save){ if(save&&save.portal) return guardPortal(p, save);
     if(save&&save.chain) return guardChain(p, save);   // v0.40: 鎖のファイル (chain/{IV}.json · eTag)
     if(save&&save.lc) return guardLc(p, save);   // v0.36 (N67): L/C の PDF (古紙/LC/2026 · 新規だけ) · 読み取り (古紙/LC/_READ のその契約)   // v0.16: PORTAL clearance_status.json (本番 · 試験の写し) だけ · eTag 条件
+    if(!save&&guardReq(p)) return true;   // v0.41: doc_tool/lc_req/ · lc_req_notes/ = 決まった名前の新規だけ
     if(save) return guardSave(p, save);   // v0.9: ACL の保存 (保存の入口) だけ Invoice フォルダ / 試験フォルダの 決まった名前
     const s=String(p||'');
     if(s.indexOf(V21.FD_AI_DIR)===0){ if(V22.FD_AI_RE.test(s.slice(V21.FD_AI_DIR.length))) return true;   // v0.22: 保険証券 AI の保存本 {sha256}.ins.json も
@@ -3215,7 +3217,133 @@ const DOC = (()=>{
     return {stage:12, gkey:'fd', zone:'do', what:V30.FD_IN, why:V30.FD_IN_WHY.replace('{src}',Sg.fdSrc||'FD').replace('{d}',md(Sg.fd)), due:null, dueText:'—', soon:true, group:null, action:null, nudge:null, fdIn:true}; }   // 下書き なし (「提案」 ボタンで入れる)
   function ctEtd(bks, today){ const L=(bks||[]).map(b=>String(b.etd||'').slice(0,10)).filter(Boolean).sort(), n=L.find(e=>e>=today); return n||L[L.length-1]||''; }
 
-  return {ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  /* ─── v0.41 (THOR_41 · N94 · N96 ~ N99): L/C 「書類別の要件」 · 職員の確認 (フィードバック) · 保険の段階 (D-04 v1.8 を戻す) ─── */
+  const V41 = {
+    REQ_DIR:'lc_req/', NOTE_DIR:'lc_req_notes/', READ_OK:/^lc_read\/[12]$/, REQ_SCHEMA:'lc_req/1',
+    REQ_TAB:'書類別の要件', REQ_NOTE:'L/C を 1 回だけ読んで 書類ごとに 必要な文言 · 値 · 通数 を まとめた表です。行を確かめて 「OK」 か 「直す」（理由）。あなたの確認は 判読を書き換えず 「確認の記録」 に残ります（L/C 原文と違う直しは 反映しません）。この確認は L/C 1 件に 1 回（同じ L/C の Invoice 全部に使います）。',
+    REQ_TRIAL:'試験（_READ にはまだ入れていません）', REQ_NONE:'この契約の 書類別の要件 はまだありません（L/C を読み直すと作られます）', COVER:'配分率', UNASSIGNED:'未配分', UNCLEAR:'不明',
+    OK:'OK', FIX:'直す', NOT_LC:'L/C 原文と違う（反映しません）', DONE_N:'確認 {n} / {m} 行', REASONS:['L/C の読み違い','書類が違う','値が違う','いらない（参考）','その他'],
+    NOTE_RE:/^[A-Z0-9][A-Z0-9_\-]{2,40}_\d{8}T\d{6}Z_[a-z0-9]{4}\.json$/, REQ_RE:/^[A-Z0-9][A-Z0-9_\-]{2,40}_\d{8}T\d{6}Z\.json$/,
+    /* 保険 (D-04 保険入力支援 v1.8 · 2026-08-07 · commit 024a738 の 固定値 · 国別 · 代理店) */
+    INS:{ OPEN_POLICY:'NOP-117206', ASSURED:'LEENEAR CORPORATION', RATIO:110, KIND:'輸出', FROM:'INTERIOR PLACE IN JAPAN', THENCE:'INTERIOR PLACE BY ANY CONVEYANCE', CLAIM:'DESTINATION',
+      ICC:{A:'INSTITUTE CARGO CLAUSES (A)\nEXCLUDING THE RISKS FROM RAIN &/OR FRESH WATER DAMAGE /\nTHEFT, PILFERAGE & NON-DELIVERY /\nBREAKAGE, BENDING, DENTING & SCRATCHING.', C:'INSTITUTE CARGO CLAUSES (C)'},
+      AGENTS:{ INDONESIA:{name:'P.T. ASURANSI MSIG INDONESIA', address:'SUMMITMAS 11, 15TH FLOOR, JALAN JEND. SUDIRMAN, KAV. 61-62, JAKARTA 12190, INDONESIA'},
+        VIETNAM:{name:'MSIG INSURANCE (VIETNAM) COMPANY LIMITED', address:'15TH FLOOR, THE HALLMARK BUILDING, NO. 15 TRAN BACH DANG STREET, AN KHANH WARD, HO CHI MINH'},
+        THAILAND:{name:'MSIG SERVICE & ADJUSTING (THAILAND) CO., LTD.', address:'175 SATHORN CITY TOWER 12TH FLOOR, SOUTH SATHORN ROAD, THUNGMAHAMEK, SATHORN, BANGKOK 10120, THAILAND'} },
+      TAB:'保険', NO_REQ:'この L/C は 保険書類を求めていません（国の既定の値だけ）', NO_LC:'L/C の 書類別の要件 がありません — 国の既定の値と COMPASS だけで作りました（L/C の文言は入っていません）',
+      NAME_MISSING:'[PRODUCT NAME MISSING]', NAME_WARN:'COMPASS の S/I に品名がありません — S/I を確認してください', POD_WARN:'Booking の POD（{p}）が S/I の候補にありません — 選んでください', POD_NONE:'S/I に POD がありません — 手で入れてください',
+      AGENT_TODO:'申請時に 代理店の表示を依頼（L/C: {p} 所在 · 名称 · 住所）', DOC_TODO:'書類で対応（{w}）', ASK_TODO:'申請時に依頼（{w}）',
+      FIELD:{kind:'保険種目', policy:'Open Policy No.', assured:'Assured(s)', iv:'Invoice No.', claim:'Claim, if any, payable at/in', cond:'Conditions', local:'Local Vessel or Conveyance', ratio:'付保率',
+        from:'From (interior port)', ship:'Ship or Vessel', sail:'Sailing on or about', at:'Voyage at and from', to:'Voyage to/via', thence:'Thence to', goods:'Goods and Merchandises', amount:'保険金額'},
+      ST_OK:'確定', ST_Q:'不明', SPACED:'L/C の字が 1 字ずつ離れて読まれています（I N S U R …）— 保険の条件を読めません · L/C の判読をやり直してください' }
+  };
+  const V41_DOCS = {IV:'Commercial Invoice', PL:'Packing List', BL:'B/L · SWB', INS:'Insurance', CO:'Certificate of Origin', QQ:'Quantity & Quality Certificate', BENE:"Beneficiary's Certificate", CERT:'Free Time / Shipping Line Certificate', DRAFT:'Draft (手形)', LABEL:'その他の書類', MAIL:'メール · 送付 (行動)', BOOKING:'ブッキング', SET:'銀行提出セット', NONE:'参考 · 該当なし'};
+  const reqPath = (c, utc) => OUT_ROOT+V41.REQ_DIR+safeKey(up(c))+'_'+utc+'.json';
+  const reqNotePath = (c, utc, rnd) => OUT_ROOT+V41.NOTE_DIR+safeKey(up(c))+'_'+utc+'_'+rnd+'.json';
+  /* 職員の確認 = 新しいファイルだけ (1 回 = 1 ファイル · 書き換え 0) */
+  function guardReq(p){ const s=String(p||'');
+    for(const d of [V41.NOTE_DIR, V41.REQ_DIR]){ const dd=OUT_ROOT+d; if(s.indexOf(dd)===0){ const b=s.slice(dd.length); if((d===V41.NOTE_DIR?V41.NOTE_RE:V41.REQ_RE).test(b)) return true; throw new Error('書き込み禁止の名前: '+s); } }
+    return false; }
+  /* 書類別の要件 → 画面の行 (書類ごと · 例外 · 許容 · 不明) */
+  function reqGroups(req){ if(!req||!req.rows) return []; const R={}; req.rows.forEach(r=>{ R[r.id]=r; });
+    const order=['IV','PL','BL','INS','CO','QQ','BENE','CERT','DRAFT','LABEL','MAIL','BOOKING','SET','NONE'];
+    return order.filter(k=>(req.by_doc||{})[k]&&req.by_doc[k].length).map(k=>({doc:k, rows:req.by_doc[k].map(x=>{ const [id,how]=String(x).split(':'); return Object.assign({how:how||''}, R[id]); }).filter(r=>r.id)})); }
+  /* 職員の直し ↔ L/C 原文 — 直した値が L/C の字 (またはその行の引用) に無い = L/C 原文と違う · 反映 0 (lc_req_lib noteCheck と同じ) */
+  const reqCompact = s => String(s||'').toUpperCase().replace(/(?<![A-Z0-9])HEX(?![A-Z0-9])/g,'#').replace(/\(AT\)/g,'@').replace(/[^A-Z0-9#@/]/g,'');
+  function reqNoteCheck(row, lcText, note){ if(!row) return {ok:false, why:'row'}; if(note.kind!=='fix') return {ok:true, apply:false};
+    const v=String(note.value||'').trim(); if(!v) return {ok:true, apply:false};
+    const c=reqCompact(v), inLc=(c&&reqCompact(lcText).indexOf(c)>=0)||(c&&reqCompact(row.quote).indexOf(c)>=0);
+    return inLc?{ok:true, apply:true}:{ok:false, apply:false, why:V41.NOT_LC}; }
+  /* 行ごとの 一番新しい確認 (同じ行に何回でも · 新しいもの) */
+  function reqNoteState(notes){ const st={}; (notes||[]).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at))).forEach(n=>{ (n.items||[]).forEach(it=>{ st[it.row]=Object.assign({by:n.by, at:n.at}, it); }); }); return st; }
+  /* 鎖 (チェックの流れ) の 「L/C 要件」 列 — 項目 = 要件の行 (B/L · 保険 · 当社書類) */
+  function chainReqItems(req){ return (req&&req.rows||[]).filter(r=>r.severity!=='参考').map(r=>({id:'req:'+r.id, cls:'REQ', label:(r.ja||r.topic||'').slice(0,60), want:typeof r.expect==='string'?r.expect:JSON.stringify(r.expect||''), ok:r.status?null:true, src:r.source, why:r.status||''})); }
+
+  /* ─── 保険 (D-04 v1.8 · v2.2 · v2.3 を 書類ツール へ) ─── */
+  /* v1.8 detectCountryFromPod */
+  function insCountry(pod, country){ const c=up(country||''); if(/KOREA|VIETNAM|INDONESIA|THAILAND|MALAYSIA/.test(c)) return c.match(/KOREA|VIETNAM|INDONESIA|THAILAND|MALAYSIA/)[0];
+    const p=up(pod||''); if(/KOREA|PUSAN|BUSAN|KWANGYANG|INCHEON/.test(p)) return 'KOREA'; if(/VIETNAM|CAT LAI|HAIPHONG|HOCHIMINH|HO CHI MINH|CAI MEP/.test(p)) return 'VIETNAM';
+    if(/INDONESIA|JAKARTA|SURABAYA/.test(p)) return 'INDONESIA'; if(/THAILAND|BANGKOK|KRABANG/.test(p)) return 'THAILAND'; return ''; }
+  /* v1.8 applyCountryDefaults (ICC は L/C が無い時だけ 国の既定) · Local Vessel · Thence */
+  function insDefaults(country, icc){ const c=up(country||''); const I=icc||((c==='KOREA'||c==='THAILAND')?'C':'A');
+    const local=c==='KOREA'?(I==='A'?'LAND CONVEYANCE':'ANY CONVEYANCE'):(c==='VIETNAM'||c==='INDONESIA')?'LAND CONVEYANCE':c==='THAILAND'?'ANY CONVEYANCE':(I==='A'?'LAND CONVEYANCE':'ANY CONVEYANCE');
+    return {icc:I, local, thencePod:c==='THAILAND'}; }
+  /* v1.8 fmtCurrency (JPY) */
+  function insFmt(v, cur){ const n=Number(v); if(!isFinite(n)) return ''; if(cur==='JPY'||cur==='¥') return '¥'+Math.round(n).toLocaleString('ja-JP'); return (cur||'USD')+' '+n.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  const insMt = kg => (Math.round(kg/10)/100).toFixed(2);
+  /* v2.2 POD 候補 (S/I の pod_bl1~3 · place_of_delivery_1~3) · Booking の POD を語として含む候補を既定 */
+  function insPodPick(cands, bookingPod){ const c=(cands||[]).filter(Boolean), w=up(bookingPod||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const hit=w?c.findIndex(x=>new RegExp('(^|[^A-Z0-9])'+w+'([^A-Z0-9]|$)').test(up(x))):-1;
+    if(!c.length) return {pick:'', i:-1, warn:V41.INS.POD_NONE}; if(hit>=0) return {pick:c[hit], i:hit, warn:''};
+    return {pick:c[0], i:0, warn:bookingPod?V41.INS.POD_WARN.replace('{p}',bookingPod):V41.INS.POD_WARN.replace('{p}','—')}; }
+  /* v2.2 品目の行 (品名なし = 目印 · EX JAPAN · 複数品目 = TOTAL) */
+  function insGoodsHead(items){ const I=items||[]; let miss=false; const prod=it=>{ if(!it.productname){ miss=true; return V41.INS.NAME_MISSING; } const p=up(it.productname); return /EX\s+JAPAN/.test(p)?p:p+' EX JAPAN'; };
+    const one=it=>prod(it)+', '+(it.bales>0?it.bales:'XX')+'BALES, '+(it.nwKg>0?insMt(it.nwKg):'XX.XX')+'MT', L=I.map(one);
+    if(I.length>1){ const zb=I.some(x=>!(x.bales>0)), zk=I.some(x=>!(x.nwKg>0)); L.push('TOTAL '+(zb?'XX':I.reduce((a,x)=>a+(x.bales||0),0))+'BALES, '+(zk?'XX.XX':insMt(I.reduce((a,x)=>a+(x.nwKg||0),0)))+'MT'); }
+    return {lines:L, miss}; }
+  /* L/C の保険の要素 → 申請画面のどの欄 (I2) — topic ごと (lc_req_lib の行) */
+  const INS_FIELD = {ins_amount:'ratio', ins_claims:'claim', ins_clause:'cond', ins_currency:'goods', ins_iop:'goods', ins_route:'goods', ins_agent:'ask_agent', ins_endorse:'doc', ins_orig_count:'doc', ins_negotiable:'doc', ins_assured:'ask', ai:'goods'};
+  const ICC_MAIN = /^(?:ICC\s*\((A|B|C)\)|INSTITUTE CARGO CLAUSES\s*(?:\((A|B|C|ALL RISKS)\)|(A) \(ICC 2009\)|:?\s*ICC\s*\((A|B|C)\)))/;
+  /* ctx = {req, lcNo, lcDate, country, iv, vessel, voyage, etd, pol, pod, podCands, items:[{productname, bales, nwKg, hsCode}], po, vo, cif, currency}
+     → {s1, s2, goods, amount, map (要素 → 欄), todo, warn, st} · 欄 = {key, label, value, src, st, why} */
+  function insPlan(ctx){ const I=V41.INS, req=ctx.req, R={}; ctx=Object.assign({}, ctx, {lcNo:(req&&req.lc_no)||ctx.lcNo||''}); (req&&req.rows||[]).forEach(r=>{ R[r.id]=r; });
+    const insIds=(req&&req.by_doc&&req.by_doc.INS)||[], rows=insIds.map(x=>Object.assign({how:String(x).split(':')[1]||''}, R[String(x).split(':')[0]])).filter(r=>r.id);
+    const own=rows.filter(r=>/^46A/.test(r.source)&&r.how!=='all'), extra=rows.filter(r=>!(/^46A/.test(r.source)&&r.how!=='all'));
+    const country=insCountry(ctx.pod, ctx.country), F=(key, value, src, st, why)=>({key, label:I.FIELD[key]||key, value:value==null?'':String(value), src:src||'', st:st||I.ST_OK, why:why||''});
+    const map=[], todo=[], warn=[], goodsLc=[]; let restN=0;
+    /* Conditions: L/C の主な ICC (A / B / C / ALL RISKS) → 欄の固定文 · 原文との違いを表に */
+    let icc='', iccQ='';
+    own.filter(r=>r.topic==='ins_clause').forEach(r=>{ const m=String(r.quote).match(ICC_MAIN); if(m&&!icc){ icc=(m[1]||m[2]||m[3]||m[4]||'').replace('ALL RISKS','A'); iccQ=r.quote; map.push({elem:r.quote, field:'cond', row:r.id, note:'欄 「'+I.ICC[icc==='C'?'C':'A'].split('\n')[0]+'」 ↔ L/C 「'+r.quote+'」'}); } else { goodsLc.push(r); map.push({elem:r.quote, field:'goods', row:r.id}); } });
+    const D=insDefaults(country, icc==='B'?'A':icc);
+    let ratio=I.RATIO, ratioSrc='既定 110 %'; const ra=own.find(r=>r.topic==='ins_amount'); if(ra){ const q=String(ra.quote), pl=q.match(/PLUS\s*(\d{1,2})\s*(?:PCT|PER ?CENT|%)/), n=q.match(/(1\d{2})\s*(?:PCT|PER ?CENT|%)/); ratio=pl?100+(+pl[1]):n?+n[1]:I.RATIO; ratioSrc='L/C '+ra.source+' 「'+ra.quote+'」'; map.push({elem:ra.quote, field:'ratio', row:ra.id}); }
+    let claim=I.CLAIM, claimSrc='固定 (DESTINATION)'; const cl=own.find(r=>r.topic==='ins_claims'); if(cl){ const v=Array.isArray(cl.expect)?cl.expect[0]:cl.expect; if(v&&v!=='DESTINATION'){ claim=String(v); claimSrc='L/C '+cl.source+' 「'+cl.quote+'」'; } map.push({elem:cl.quote, field:'claim', row:cl.id}); }
+    own.forEach(r=>{ if(['ins_clause','ins_amount','ins_claims'].includes(r.topic)||/^count:/.test(r.topic)) return; const f=INS_FIELD[r.topic]||'goods';
+      if(f==='goods'){ goodsLc.push(r); map.push({elem:r.quote, field:'goods', row:r.id, st:r.status||''}); }
+      else if(f==='ask_agent'){ const p=Array.isArray(r.expect)?r.expect[0]:r.expect; todo.push({kind:'agent', text:I.AGENT_TODO.replace('{p}', String(p||'')), row:r.id}); map.push({elem:r.quote, field:'ask', row:r.id}); }
+      else if(f==='doc'){ todo.push({kind:'doc', text:I.DOC_TODO.replace('{w}', r.quote), row:r.id}); map.push({elem:r.quote, field:'doc', row:r.id}); }
+      else { todo.push({kind:'ask', text:I.ASK_TODO.replace('{w}', r.quote), row:r.id}); map.push({elem:r.quote, field:'ask', row:r.id}); } });
+    own.filter(r=>/^count:/.test(r.topic)).forEach(r=>{ todo.push({kind:'doc', text:I.DOC_TODO.replace('{w}', r.quote), row:r.id}); map.push({elem:r.quote, field:'doc', row:r.id}); });
+    /* Goods (I3): 品目 (v2.2) + 要件表が保険証に求める値 (47A 等 · 保険を除く指定なら入らない = by_doc) + 専用の欄が無い L/C の文言 (原文のまま · 同じ文は 1 回) */
+    const head=insGoodsHead(ctx.items); if(head.miss) warn.push(I.NAME_WARN);
+    const lines=head.lines.slice(), seen=new Set(lines.map(x=>reqCompact(x)));
+    const add=(t, src)=>{ const k=reqCompact(t); if(!k||[...seen].some(s=>s.indexOf(k)>=0)) return false; seen.add(k); lines.push(t); return true; };
+    /* 要件表が保険証に求める値 (47A 等) — L/C の字そのもの (AI の説明文は使わない) · L/C 番号 = 「L/C NO. 番号 (DATED ON 日)」 */
+    const headHs=/H\.?S\.? ?CODE/.test(head.lines.join(' ')), LCPH=/\b(?:L\/C|LC|CREDIT)\s*(?:NUMBER|NO\.?)\b|ISSU(?:E|ING|ANCE)\s+DATE/;
+    extra.filter(r=>!/^:/.test(r.source)&&(r.check==='has_text'||r.check==='value')&&r.severity!=='参考'&&/\d{4}|L\/C|\bLC\b|LICEN|H\.?S\.? ?CODE|ORDER|CONTRACT|TAX/.test(r.quote)&&!/PRESENT|PERIOD|VALIDITY|EXPIR/.test(r.quote)).forEach(r=>{
+      const ex=Array.isArray(r.expect)?r.expect.filter(Boolean).join(' '):(typeof r.expect==='string'?r.expect:''), lit=ex&&(r.by!=='ai'&&Array.isArray(r.expect)||reqCompact(r.quote).indexOf(reqCompact(ex))>=0);
+      let v=lit?ex:String(r.quote).replace(/^.*?\bMUST\s+(?:BE\s+)?(?:MENTION(?:ED)?|SHOW(?:N)?|INDICATE(?:D)?|BEAR|STATE(?:D)?)\s+(?:THE\s+)?/,'').replace(/^PLEASE\s+USE\s+/,'').replace(/\.$/,'');
+      if(ctx.lcNo&&(reqCompact(v)===reqCompact(ctx.lcNo)||(LCPH.test(up(v))&&!/\d{4}/.test(v)))) v='L/C NO. '+ctx.lcNo+(/DATE/.test(up(r.quote))&&ctx.lcDate?' DATED ON '+ctx.lcDate:'');
+      if(headHs&&/H\.?S\.? ?CODE/.test(up(v))) return;
+      if(v&&add(v)) map.push({elem:r.quote, field:'goods', row:r.id, how:r.how}); });
+    if(!rows.length&&ctx.lcNo) add('L/C NO. '+ctx.lcNo);
+    /* v1.8: L/C · PO · VO の番号が もう Goods にあれば 足さない */
+    const has=n=>reqCompact(lines.join(' ')).indexOf(reqCompact(n))>=0;
+    if(ctx.po&&!has(ctx.po)) add('PURCHASE ORDER '+ctx.po); if(ctx.vo&&!has(ctx.vo)) add('VO NUMBER '+ctx.vo);
+    goodsLc.forEach(r=>add(r.quote));
+    /* 46A の保険の条項で どの行にもならなかった文言 (MARINE RISK · 区間 …) = Goods に L/C 原文のまま · 確認 (L/C の文言を落とさない) */
+    const used=rows.filter(r=>/^46A/.test(r.source)), byKey={}; used.forEach(r=>{ (byKey[r.source]=byKey[r.source]||[]).push(r); });
+    Object.keys(byKey).forEach(k=>{ const cq=((req.clauses||[]).find(c=>c.key===k)||{}).quote||''; let rest=String(cq).replace(/^\s*\d{1,2}\s*[.)/]\s*/,'');
+      byKey[k].sort((a,b)=>String(b.quote).length-String(a.quote).length).forEach(r=>{ const rq=String(r.quote).replace(/^\s*\d{1,2}\s*[.)/]\s*/,'').trim(); if(rq) rest=rest.split(rq).join(' | '); });
+      rest.split(/\s*\|\s*|,\s+|\.\s+|\.$/).map(x=>x.replace(/\s+(?:AND|OR|COVERING|FOR|WITH)$/,'').replace(/^(?:AND|OR|COVERING|FOR|WITH)\s+$/,'').trim()).filter(x=>x.split(/\s+/).length>=2&&x.length>=8&&!/INSURANCE\s+(?:POLICY|CERTIFICATE)|FULL SET|\bIN (?:DUPLICATE|TRIPLICATE)\b|\bORIGINALS?\b|\bCOPIES\b|ENDORSED/.test(x)).forEach(x=>{
+        if(/AGENT|AGENCY|SURVEY|SETTLING/.test(x)){ if(!todo.some(t=>t.kind==='agent')) todo.push({kind:'agent', text:I.AGENT_TODO.replace('{p}', (x.match(/LOCATED (?:IN|AT) (.+)$/)||[])[1]||x), row:'rest:'+k}); map.push({elem:x, field:'ask', row:'rest:'+k}); return; }
+        if(/^SHOWING CLAIMS? PAYABLE$/.test(x)) return;
+        const seg=/^(?:MARINE|WAR|ALL|INSTITUTE|RISK)/.test(x)&&!/^COVERING/.test(x)?'COVERING '+x:x; if(add(seg)){ map.push({elem:x, field:'goods', row:'rest:'+k, st:'L/C の残りの文言 — 確認'}); restN++; } }); });
+    const st={ok:0, q:0}; const s1=[F('kind', I.KIND, '固定'), F('policy', I.OPEN_POLICY, '固定'), F('assured', I.ASSURED, '固定'), F('iv', ctx.iv, 'COMPASS'),
+      F('claim', claim, claimSrc), F('cond', I.ICC[D.icc==='C'?'C':'A'], icc?'L/C 「'+iccQ+'」':(country?'国の既定 ('+country+')':'既定'), icc||country?I.ST_OK:I.ST_Q, icc||country?'':'L/C に ICC なし · 国が分からない'),
+      F('local', D.local, country?'国の既定 ('+country+' · ICC '+D.icc+')':'既定'), F('ratio', ratio+' %', ratioSrc)];
+    const pp=insPodPick(ctx.podCands&&ctx.podCands.length?ctx.podCands:(ctx.pod?[ctx.pod]:[]), ctx.pod); if(pp.warn) warn.push(pp.warn);
+    const s2=[F('from', I.FROM, '固定'), F('ship', [ctx.vessel, ctx.voyage].filter(Boolean).join(' '), 'COMPASS', ctx.vessel?I.ST_OK:I.ST_Q, ctx.vessel?'':'本船なし'),
+      F('sail', ctx.etd||'', 'COMPASS (B/L date → ETD)', ctx.etd?I.ST_OK:I.ST_Q, ctx.etd?'':'ETD なし'), F('at', ctx.pol||'', 'COMPASS', ctx.pol?I.ST_OK:I.ST_Q, ctx.pol?'':'POL なし'),
+      F('to', pp.pick, 'S/I の POD 候補', pp.warn?I.ST_Q:I.ST_OK, pp.warn), F('thence', D.thencePod?pp.pick:I.THENCE, D.thencePod?'タイ = POD (v1.8)':'固定')];
+    const goods=F('goods', lines.join('\n'), rows.length?'品目 (COMPASS) + L/C の要件 (専用の欄が無いもの)':'品目 (COMPASS)', head.miss||restN||rows.some(r=>r.status)?I.ST_Q:I.ST_OK, head.miss?I.NAME_WARN:restN?'L/C の残りの文言 '+restN+' 行 — 確認':rows.some(r=>r.status)?'要件に 不明 の行':'' );
+    const amt=ctx.cif>0?F('amount', insFmt(ctx.cif*ratio/100, ctx.currency||'USD'), 'CIF '+insFmt(ctx.cif, ctx.currency||'USD')+' × '+ratio+' %'):F('amount', '', 'CIF なし', I.ST_Q, 'CIF (Invoice 金額) を入れてください');
+    if(!req) warn.push(I.NO_LC); else if(!rows.length) warn.push(I.NO_REQ);
+    /* L/C の字が 1 字ずつ離れて読まれた判読 (I N S U R …) = 規則が効かない → 判読のやり直し */
+    const spaced=rows.some(r=>/(?:\b[A-Z] ){10,}/.test(String(r.quote))); if(spaced){ warn.push(I.SPACED); s1.forEach(f=>{ if(f.key==='cond'&&!icc){ f.st=I.ST_Q; f.why=I.SPACED; } }); }
+    [].concat(s1, s2, [goods, amt]).forEach(f=>{ if(f.st===I.ST_OK) st.ok++; else st.q++; });
+    return {country, icc:D.icc, s1, s2, goods, amount:amt, map, todo, warn, st, rows:rows.length}; }
+
+  return {/* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -4194,6 +4322,7 @@ function renderIv(){
   if(S.curTab==='acl'&&typeof aclTabAfter==='function') aclTabAfter(r);
   if(S.curTab==='bl'&&typeof blTabAfter==='function') blTabAfter(r);   // v0.12
   if(S.curTab==='fd'){ fdTabAfter(r); document.querySelectorAll('#dtIvBody [data-obl]').forEach(b=>{ b.onclick=()=>oblRun(b.dataset.obl); }); }   // v0.21 · v0.40 OBL
+  if(S.curTab==='ins') insTabAfter(r);
   if(S.curTab==='flow') flowTabAfter(r);   // v0.40
   if(S.curTab==='depo'){ const lb=$('dtDepoLg'); if(lb) lb.onclick=()=>lgOpen(r.iv); }
   dvAfter(r, S.curTab); cropLoad($('dtIvBody'));   // v0.22 (V1 · V3)
@@ -4227,7 +4356,7 @@ function ivTabHtml(r, tab){
       '<div class="dt-pills"><span class="p st-'+(r.cells.bl.pick&&r.cells.bl.pick.file?'done':'wait')+'">① B/L Draft 受領</span><span style="color:var(--st-na-fg)">→</span><span class="p st-'+(c.s==='done'||/LG/.test(c.why)?'done':'wait')+'">② 番号の受け取り · LG</span><span style="color:var(--st-na-fg)">→</span><span class="p st-'+(c.s==='done'?'done':'wait')+'">③ 訂正版 (REV) 受領</span></div>'+
       statusLine(c)+'<div class="dt-note">番号がメールで届いたら 「LG を作る」 — 船社の LG 様式に Deposit 番号と訂正を入れ、訂正依頼の下書きも作ります。</div><div>'+folderLine(r.iv)+'</div>'+foot((lgCan(r)?'<button class="dt-btn" id="dtDepoLg">LG を作る</button>':'')+copyBtn(r.iv)+mailBtn(r.iv,'depo')));
     case 'bl': return blChkPanel(r.iv)+blTabHtml(r);   // v0.12: B/L Draft 照合 · v0.39: 上に B/L チェック（試験 · 管理者だけ）
-    case 'ins': return box('<div class="dt-h">保険</div>'+(c.s==='not'?'<div class="dt-pills"><span class="st st-not">'+esc(DOC.V17.INS_NOT)+'</span></div>':statusLine(c))+foot(copyBtn(r.iv)+toolBtn('d04',V17UI.INS_BTN)));
+    case 'ins': return insTabHtml(r)+box((c.s==='not'?'<div class="dt-pills"><span class="st st-not">'+esc(DOC.V17.INS_NOT)+'</span></div>':statusLine(c))+foot(copyBtn(r.iv)+toolBtn('d04',V17UI.INS_BTN)));   // v0.41: 保険の段階 (D-04 v1.8 を戻す) · 下に 前の状態と D-04 への近道
     case 'rr': return box('<div class="dt-h">RR（韓国向け）</div><div class="dt-p">B/L 日付が出てから作る書類です。今あるツールへの近道だけ置きます。</div>'+statusLine(c)+'<div>'+folderLine(r.iv)+'</div>'+foot(copyBtn(r.iv)+toolBtn('rr')));
     case 'fd': return fdTabHtml(r);   // v0.21: FD 確認 (fd_bench · 試験)
     case 'flow': return flowTabHtml(r);   // v0.40 (N95): つながったチェックリスト
@@ -4460,7 +4589,7 @@ function renderCt(){
   $('dtCtBody').innerHTML=h; bindCommon($('dtCtBody')); bindCommon($('dtCtSum'));
   if(isNew()) v8HashSet(DOC.hashOf('ct', r.id, S.curTab));
   if(S.curTab==='log') renderLog(r.ct,'dtCtLog');
-  if(S.curTab==='si'&&typeof siTabAfter==='function') siTabAfter(r);
+  if(S.curTab==='si'&&typeof siTabAfter==='function'){ siTabAfter(r); if(!$('dtReqBox')){ const d=document.createElement('div'); d.id='dtReqBox'; d.className='dt-box'; $('dtCtBody').appendChild(d); } reqAfter(r.id); }   // v0.41: 書類別の要件
   if(S.curTab==='lc'&&r.cells.lc.s==='done'&&S.lcJ[r.id]===undefined) lcSumLoad(r.id);   // v0.17 (F6)
   $('dtCtShips').innerHTML=r.bks.length?r.bks.map(b=>'<div class="dt-row" style="gap:12px;font-size:14px"><button class="dt-link" style="padding:4px 0" data-iv="'+esc(b.iv)+'">'+esc(b.iv)+'</button><span class="dt-note" style="font-size:13px">ETD '+esc(b.etd||'—')+'</span></div>').join(''):'<span class="dt-note">船積なし</span>';
   $('dtCtShips').querySelectorAll('button[data-iv]').forEach(b=>{ b.onclick=()=>openIv(b.dataset.iv).catch(e=>toast('開けません: '+e.message,'danger')); });
@@ -4481,7 +4610,7 @@ function bindCommon(root){
 }
 /* v0.10: 保管所の {契約}.json (lc_read/1) を 1 つ読む — 読むだけ */
 async function readLcJson(id){ const L=lcOfCt(id); if(!L.files.length) return null; const f=L.files[0];
-  const t=await spText(DOC.SRC.lc+'/'+f.name); if(!t) return null; const j=JSON.parse(t); if(!j||j.schema!=='lc_read/1') throw new Error('保管所の形が違う ('+(j&&j.schema)+')'); return {file:f, lc:j}; }
+  const t=await spText(DOC.SRC.lc+'/'+f.name); if(!t) return null; const j=JSON.parse(t); if(!j||!DOC.V41.READ_OK.test(j.schema)) throw new Error('保管所の形が違う ('+(j&&j.schema)+')'); return {file:f, lc:j}; }
 /* v0.10: 「LC 読み取り」 = 保管所の MD (人が読む判) */
 /* v0.17 (F7 · F4): 読み取り結果の MD — 職員には 作り方の行 (保管所 lc_read/1 · A1 R2 · モデル · 道) を出さない · 時刻 (ISO · UTC) は 日本時間 */
 function lcMdStaff(md){ let t=String(md||'').replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z/g, x=>jstHM(x));
@@ -4610,7 +4739,7 @@ async function aclFetchCompass(inv){
   /* v0.10: ETD = crcf9_bl_etd (B/L date) 優先 · なければ cr49f_etd (前 10 桁) — エンジン v0.10 の 船積期限 照合 (acl_bench fetchCompass と同じ) */
   meta.etd=String(b.crcf9_bl_etd||b.cr49f_etd||'').slice(0,10); meta.etdSrc=b.crcf9_bl_etd?'B/L date':b.cr49f_etd?'ETD':'';
   /* v0.10: L/C 取引 → 保管所の L/C 判読 (古紙/LC/_READ/{契約}.json 1 つ · lc_read/1) — エンジン v0.10 の L/C 照合に渡す (読むだけ · なければ 「保管所に未登録」) */
-  let lc=null; if(String(meta.pay||'').toUpperCase()==='LC'&&meta.contract){ if(!S.lcFiles) await loadLcFiles(); const f=((S.lcFiles&&S.lcFiles[DOC.up(meta.contract)])||[])[0]; if(f){ try{ const t=await spText(DOC.SRC.lc+'/'+f.name); const j=t?JSON.parse(t):null; if(j&&j.schema==='lc_read/1') lc=j; else meta.lcError='保管所の形が違う'; }catch(e){ meta.lcError=String(e.message||e); } } }
+  let lc=null; if(String(meta.pay||'').toUpperCase()==='LC'&&meta.contract){ if(!S.lcFiles) await loadLcFiles(); const f=((S.lcFiles&&S.lcFiles[DOC.up(meta.contract)])||[])[0]; if(f){ try{ const t=await spText(DOC.SRC.lc+'/'+f.name); const j=t?JSON.parse(t):null; if(j&&DOC.V41.READ_OK.test(j.schema)) lc=j; else meta.lcError='保管所の形が違う'; }catch(e){ meta.lcError=String(e.message||e); } } }
   return {ok:true, booking:b, bookings:bk.length, pol, pod, containers, sis, details, meta, lc};
 }
 const FWD = {};
@@ -5108,6 +5237,102 @@ async function chainUpdate(iv, stage, items, meta){ const at=new Date().toISOStr
       await spPut(DOC.chainPath(iv), JSON.stringify(c), 'application/json', L.eTag?{chain:true, ifMatch:L.eTag}:{chain:true, create:true}); S.chain[DOC.up(iv)]=c; return {saved:true, chain:c}; }
     catch(e){ if(!/412|409|nameAlreadyExists/.test(e.message)||k===1) throw e; } }
 }
+/* ─── v0.41 (THOR_41): L/C 書類別の要件 · 職員の確認 · 保険の段階 ─── */
+const LC_REQ = {commit:'1fa5ecddbaea5f3ccfed0052c6bb829783c29342', path:'tools/lc_req_lib.mjs', sha256:'5be8da8361f14ffa1162223ab1c0abb4b13676de92a6561f830a470a4fb4db4c', ver:'1.0'};
+LC_REQ.url='https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+LC_REQ.commit+'/'+LC_REQ.path;
+let LCQ=null;
+function lcReqEval(text){ const body=String(text).replace(/^export\s+/gm,'');
+  return new Function(body+'\n;return {REQ_SCHEMA, REQ_VER, buildRequirements, aiRequest, aiJudge, noteCheck, compareReads, reqMd, DOCS, quoteIn};')(); }
+async function loadLcReq(){ if(LCQ) return LCQ; const r=await fetch(LC_REQ.url); if(!r.ok) throw engineErr('書類別の要件の部品を読めません ('+r.status+')');
+  const buf=await r.arrayBuffer(); if(await sha256hex(buf)!==LC_REQ.sha256) throw engineErr('書類別の要件の部品が一致しません (sha256) — 使いません');
+  return LCQ=lcReqEval(new TextDecoder('utf-8').decode(buf)); }
+S.req={}; S.reqNotes={}; S.reqList=null; S.ins={};
+/* 要件 = _READ の doc_requirements (lc_read/2) → 無ければ 試験の置き場 doc_tool/lc_req/{契約}_{UTC}.json の一番新しいもの (_READ に入れる前) */
+async function reqLoad(no){ const c=DOC.up(no); if(S.req[c]!==undefined) return S.req[c];
+  let rec=null, req=null, src='';
+  try{ const t=await spText(DOC.V36.READ_DIR+'/'+c+'.json'); rec=t?JSON.parse(t):null; }catch(e){}
+  if(rec&&rec.doc_requirements){ req=rec.doc_requirements; src='read'; }
+  else { if(!S.reqList){ try{ S.reqList=((await spChildren((DOC.OUT_ROOT+DOC.V41.REQ_DIR).replace(/\/$/,'')))||[]).filter(f=>f.file).map(f=>f.name); }catch(e){ S.reqList=[]; } }
+    const f=S.reqList.filter(n=>n.indexOf(DOC.safeKey(c)+'_')===0).sort().pop(); if(f){ try{ req=JSON.parse(await spText(DOC.OUT_ROOT+DOC.V41.REQ_DIR+f)); src='trial'; }catch(e){} } }
+  return S.req[c]=req?{req, src, rec, text:rec?await lcTextOf(rec):''}:null; }
+async function reqNotesLoad(no){ const c=DOC.up(no); if(S.reqNotes[c]) return S.reqNotes[c];
+  let names=[]; try{ names=((await spChildren((DOC.OUT_ROOT+DOC.V41.NOTE_DIR).replace(/\/$/,'')))||[]).filter(f=>f.file&&f.name.indexOf(DOC.safeKey(c)+'_')===0).map(f=>f.name); }catch(e){}
+  const L=[]; for(const n of names){ try{ L.push(JSON.parse(await spText(DOC.OUT_ROOT+DOC.V41.NOTE_DIR+n))); }catch(e){} } return S.reqNotes[c]=L; }
+/* 職員の確認を 1 ファイル (新規だけ) — 判読は書き換えない · L/C 原文と違う直しは check.apply=false */
+async function reqNoteSave(no, items){ const c=DOC.up(no), R=S.req[c]; if(!R) return;
+  const rows={}; (R.req.rows||[]).forEach(r=>{ rows[r.id]=r; });
+  const it=items.map(x=>Object.assign({}, x, {check:DOC.reqNoteCheck(rows[x.row], R.text, x)}));
+  const d=new Date(), utc=DOC.utcStamp(d).replace(/^(\d{8})-?(\d{6}).*$/,'$1T$2Z'), rnd=Math.random().toString(36).slice(2,6).padEnd(4,'0');
+  const body={schema:'lc_req_note/1', contract:c, lc_no:R.req.lc_no||'', req_version:R.req.version||'', src:R.src, by:(LEENAI.user&&LEENAI.user.email)||'', at:d.toISOString(), items:it, version:'書類ツール v'+CFG.version};
+  await spPut(DOC.OUT_ROOT+DOC.V41.NOTE_DIR+DOC.safeKey(c)+'_'+utc+'_'+rnd+'.json', JSON.stringify(body,null,1));
+  (S.reqNotes[c]=S.reqNotes[c]||[]).push(body); return it; }
+const reqExp = e => e==null?'':(typeof e==='string'?e:Array.isArray(e)?e.filter(Boolean).join(' / '):JSON.stringify(e));
+function reqHtml(no){ const c=DOC.up(no), R=S.req[c], V=DOC.V41;
+  if(R===undefined) return '<div class="dt-note">'+esc(V.REQ_TAB)+' — 読み込み中…</div>';
+  if(!R) return '<div class="dt-note">'+esc(V.REQ_NONE)+'</div>';
+  const st=DOC.reqNoteState(S.reqNotes[c]||[]), q=R.req, cv=q.coverage||{}, G=DOC.reqGroups(q), all=new Set(); G.forEach(g=>g.rows.forEach(r=>all.add(r.id)));
+  const done=[...all].filter(id=>st[id]).length;
+  let h='<details class="v41-req" open><summary class="dt-h" style="cursor:pointer">'+esc(V.REQ_TAB)+' <span class="dt-note">'+esc(V.COVER)+' '+esc(String(cv.rate))+' % · '+esc(V.DONE_N.replace('{n}',done).replace('{m}',all.size))+(q.unclear&&q.unclear.length?' · '+esc(V.UNCLEAR)+' '+q.unclear.length:'')+(R.src==='trial'?' · '+esc(V.REQ_TRIAL):'')+'</span></summary>';
+  h+='<div class="dt-note">'+esc(V.REQ_NOTE)+'</div>'+((cv.unassigned||[]).length?'<div class="av-concl av-ng">'+esc(V.UNASSIGNED)+': '+esc(cv.unassigned.join(' · '))+'</div>':'');
+  h+='<div class="dt-actions"><button class="dt-btn ghost" id="dtReqAllOk">'+esc('まだの行を全部 OK')+'</button></div>';
+  G.forEach(g=>{ h+='<div class="dt-h" style="font-size:14px;margin-top:10px">'+esc((DOC.V41_DOCS[g.doc]||g.doc)+' ('+g.doc+')')+'</div><table class="dt-t v41-t"><tr><th>ID</th><th>条項</th><th>内容</th><th>期待</th><th></th></tr>';
+    g.rows.forEach(r=>{ const n=st[r.id], bad=n&&n.check&&n.check.ok===false;
+      h+='<tr class="'+(r.status?'v41-q':'')+'" data-reqrow="'+esc(r.id)+'"><td>'+esc(r.id)+(r.how==='all'?' <span class="dt-note">全書類</span>':r.how==='any'?' <span class="dt-note">いずれか</span>':'')+'</td><td title="'+esc(r.quote)+'">'+esc(r.source)+'</td><td>'+esc(r.ja||r.topic)+(r.status?' <b class="dt-c-todo">'+esc(r.status)+'</b>':'')+(r.except?' <span class="dt-note">除外 '+esc(r.except.join('/'))+'</span>':'')+(r.allow?' <span class="dt-note">許容 '+esc(r.allow.join('/'))+'</span>':'')+'<div class="dt-note" style="font-size:11px">'+esc(r.quote)+'</div></td><td>'+esc(reqExp(r.expect).slice(0,160))+'</td>'+
+        '<td style="white-space:nowrap">'+(n?(n.kind==='ok'?'<span class="st st-done">OK</span>':'<span class="st st-'+(bad?'diff':'todo')+'" title="'+esc(n.reason||'')+'">'+esc(bad?V.NOT_LC:'直す: '+(n.value||''))+'</span>'):'')+' <button class="dt-btn ghost" data-reqok="'+esc(r.id)+'">'+esc(V.OK)+'</button><button class="dt-btn ghost" data-reqfix="'+esc(r.id)+'">'+esc(V.FIX)+'</button></td></tr>'; });
+    h+='</table>'; });
+  return h+'</details>'; }
+function reqBind(no){ const box=$('dtReqBox'); if(!box) return; const c=DOC.up(no), R=S.req[c];
+  const redo=()=>{ box.innerHTML=reqHtml(no); reqBind(no); };
+  box.querySelectorAll('[data-reqok]').forEach(b=>{ b.onclick=async()=>{ try{ await reqNoteSave(no,[{row:b.dataset.reqok, kind:'ok'}]); redo(); }catch(e){ toast(e.message,'warn'); } }; });
+  box.querySelectorAll('[data-reqfix]').forEach(b=>{ b.onclick=()=>{ const id=b.dataset.reqfix, V=DOC.V41;
+    modal('<div class="dt-h">'+esc(V.FIX+' — '+id)+'</div><div class="dt-note">L/C の字にある直しだけ 反映の候補になります（違う時は 「'+esc(V.NOT_LC)+'」 と記録）。</div><div class="dt-note">理由</div><select class="dt-in" id="dtReqWhy">'+V.REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><div class="dt-note">正しい値（L/C の文言）</div><textarea class="dt-in" id="dtReqVal" rows="3"></textarea><div class="dt-actions"><button class="dt-btn" id="dtReqSave">記録する</button><button class="dt-btn ghost" data-close>閉じる</button></div>'); bindClose();
+    $('dtReqSave').onclick=async()=>{ try{ const it=await reqNoteSave(no,[{row:id, kind:'fix', reason:$('dtReqWhy').value, value:$('dtReqVal').value}]); closeModal(); if(it&&it[0].check.ok===false) toast(V.NOT_LC,'warn'); redo(); }catch(e){ toast(e.message,'warn'); } }; }; });
+  const all=$('dtReqAllOk'); if(all) all.onclick=async()=>{ const st=DOC.reqNoteState(S.reqNotes[c]||[]), ids=[]; DOC.reqGroups(R.req).forEach(g=>g.rows.forEach(r=>{ if(!st[r.id]&&ids.indexOf(r.id)<0) ids.push(r.id); }));
+    if(!ids.length) return; try{ await reqNoteSave(no, ids.map(row=>({row, kind:'ok'}))); redo(); }catch(e){ toast(e.message,'warn'); } }; }
+async function reqAfter(id){ const ct=S.ct[id]; if(!ct||!isLcCt(id)) return; const no=ct.cr49f_sale_contract_no; const box=$('dtReqBox'); if(!box) return;
+  box.innerHTML=reqHtml(no); await reqLoad(no).catch(()=>{ S.req[DOC.up(no)]=null; }); await reqNotesLoad(no).catch(()=>{});
+  if(S.cur&&S.cur.id===id&&S.curTab==='si'&&$('dtReqBox')){ $('dtReqBox').innerHTML=reqHtml(no); reqBind(no); } }
+/* 新しい L/C を読んだ時 — 要件も作る (規則 + 残りだけ AI 2 回) → 試験の置き場 doc_tool/lc_req/ (新規だけ · _READ には 形さんの確認まで入れない) */
+async function reqBuildFor(no, rec, lcText, say){ const Q=await loadLcReq(), key=lsGet(LS.apikey,''); let req=Q.buildRequirements(rec, lcText, {}), cost=0;
+  if(req.left.length&&key){ const ai={}; for(const l of req.left){ if(ai[l.dkey]) continue; (say||(()=>{}))('書類別の要件 — 残りの条項 '+l.key+' (AI 2 回)');
+      const one=async()=>{ const j=await aiPost(key, Q.aiRequest({key:l.key, quote:l.quote})); cost+=(j.usage.input_tokens*4+j.usage.output_tokens*20)/1e6; return JSON.parse(aiText(j)).requirements; };
+      ai[l.dkey]=Q.aiJudge({key:l.key, quote:l.quote}, await one(), await one()); }
+    req=Q.buildRequirements(rec, lcText, {ai}); }
+  req.built_at=new Date().toISOString(); req.ai_cost=cost; req.lib=LC_REQ.commit.slice(0,7);
+  const d=new Date(); await spPut(DOC.OUT_ROOT+DOC.V41.REQ_DIR+DOC.safeKey(DOC.up(no))+'_'+DOC.utcStamp(d).replace(/^(\d{8})-?(\d{6}).*$/,'$1T$2Z')+'.json', JSON.stringify(req,null,1));
+  S.req[DOC.up(no)]=undefined; S.reqList=null; return req; }
+
+/* ─── 保険タブ ─── */
+function insTabHtml(r){ return '<div class="dt-box" id="dtInsBox"><div class="dt-h">'+esc(DOC.V41.INS.TAB)+'</div><div class="dt-note">読み込み中… (COMPASS · L/C の要件)</div></div>'; }
+function insFieldHtml(f){ const ok=f.st===DOC.V41.INS.ST_OK;
+  return '<tr class="'+(ok?'':'v41-q')+'"><th style="white-space:nowrap">'+esc(f.label)+'</th><td><div style="white-space:pre-wrap;font-family:var(--mono,monospace);font-size:12px">'+esc(f.value||'—')+'</div><div class="dt-note" style="font-size:11px">'+esc(f.src)+(ok?'':' · <b class="dt-c-todo">'+esc(DOC.V41.INS.ST_Q)+'</b> '+esc(f.why))+'</div></td><td>'+(f.value?'<button class="dt-btn ghost" data-copy="'+esc(f.value)+'">コピー</button>':'')+'</td></tr>'; }
+function insRender(iv){ const X=S.ins[iv], box=$('dtInsBox'); if(!box||!X) return; const I=DOC.V41.INS;
+  if(X.err){ box.innerHTML='<div class="dt-h">'+esc(I.TAB)+'</div><div class="av-concl av-ng">'+esc(X.err)+'</div>'; return; }
+  const P=DOC.insPlan(Object.assign({}, X.ctx, {cif:+(X.cif||0)}));
+  let h='<div class="dt-between"><div class="dt-h">'+esc(I.TAB)+' <span class="dt-note">'+esc((P.country||'—')+' · ICC '+P.icc+' · '+I.ST_OK+' '+P.st.ok+' · '+I.ST_Q+' '+P.st.q)+'</span></div></div>';
+  P.warn.forEach(w=>{ h+='<div class="dt-note dt-c-todo">'+esc(w)+'</div>'; });
+  h+='<div class="dt-h" style="font-size:14px">① 保険基本情報</div><table class="dt-t v41-t">'+P.s1.map(insFieldHtml).join('')+'</table>';
+  h+='<div class="dt-h" style="font-size:14px">② 本船 · 航路</div><table class="dt-t v41-t">'+P.s2.map(insFieldHtml).join('')+'</table>';
+  h+='<div class="dt-h" style="font-size:14px">③ Goods · 保険金額</div><table class="dt-t v41-t">'+insFieldHtml(P.goods)+insFieldHtml(P.amount)+'</table><div class="dt-note">CIF (Invoice 金額) <input class="dt-in" id="dtInsCif" style="width:160px;height:30px" value="'+esc(X.cif||'')+'" placeholder="例 99200"></div>';
+  if(P.todo.length) h+='<div class="dt-h" style="font-size:14px">申請の時にすること · 書類で対応</div><ul>'+P.todo.map(t=>'<li>'+esc(t.text)+' <span class="dt-note">'+esc(t.row)+'</span></li>').join('')+'</ul>';
+  if(P.map.length) h+='<details><summary class="dt-note">L/C の保険の文言 → 申請画面の欄（対応表）</summary><table class="dt-t v41-t"><tr><th>L/C の文言</th><th>欄</th><th></th></tr>'+P.map.map(m=>'<tr><td style="font-size:11px">'+esc(m.elem)+'</td><td>'+esc(I.FIELD[m.field]||({ask:'申請時に依頼', doc:'書類で対応'})[m.field]||m.field)+'</td><td class="dt-note">'+esc((m.note||'')+(m.st?' '+m.st:''))+'</td></tr>').join('')+'</table></details>';
+  box.innerHTML=h; bindCommon(box); const ci=$('dtInsCif'); if(ci) ci.onchange=()=>{ X.cif=ci.value.replace(/[^0-9.]/g,''); insRender(iv); };
+  if(blChkAutoOn()&&!X.chained){ X.chained=true; const items=[].concat(P.s1, P.s2, [P.goods]).map(f=>({id:'ins:'+f.key, key:'ins:'+f.key, cls:'INS', label:f.label, want:f.value, ok:f.st===I.ST_OK?true:null, why:f.why})); chainUpdate(iv, 'ins', items, {label:I.TAB}).catch(()=>{}); } }
+async function insTabAfter(r){ const iv=DOC.up(r.iv); if(S.ins[iv]&&!S.ins[iv].err){ insRender(iv); return; }
+  try{ const cp=await aclFetchCompass(iv); if(!cp.ok) throw new Error(cp.reason);
+    const si=ACLX.pickBlSi(cp.sis)||cp.sis[0]||{}, dets=si._details||(cp.details&&cp.details[si.cr49f_s_iid])||[], by={};
+    (cp.containers||[]).forEach(ct=>{ const k=ct._crcf9_sale_detail_id_value||'?'; const g=by[k]=by[k]||{bales:0, nwKg:0}; g.bales+=(+ct.crcf9_quantity||0); g.nwKg+=(+ct.crcf9_n_w||0); });
+    const items=Object.keys(by).map(k=>{ const d=dets.find(x=>x._crcf9_sale_detail_id_value===k)||{}; return {productname:d.crcf9_productname||'', bales:by[k].bales, nwKg:by[k].nwKg, hsCode:d.crcf9_hs_code||''}; });
+    const cands=[]; [si].concat(cp.sis.filter(s=>s!==si)).forEach(s=>['crcf9_pod_bl1','crcf9_pod_bl2','crcf9_pod_bl3','crcf9_place_of_delivery_1','crcf9_place_of_delivery_2','crcf9_place_of_delivery_3'].forEach(f=>{ const v=String(s[f]||'').trim(); if(v&&!cands.some(x=>DOC.up(x)===DOC.up(v))) cands.push(v); }));
+    const R=cp.meta.contract?await reqLoad(cp.meta.contract).catch(()=>null):null, etd=cp.meta.etd;
+    const lcd=cp.lc&&cp.lc.issue_date?new Date(cp.lc.issue_date+'T00:00:00Z'):null, MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    S.ins[iv]={cif:'', ctx:{req:R&&R.req, lcNo:(cp.lc&&cp.lc.lc_no)||si.cr49f_lc_no||'', lcDate:lcd&&!isNaN(lcd)?MON[lcd.getUTCMonth()]+' '+String(lcd.getUTCDate()).padStart(2,'0')+', '+lcd.getUTCFullYear():'', country:cp.meta.country, iv, vessel:cp.booking.cr49f_main_ship_name||'', etd:etd?etd.slice(0,4)+'年'+etd.slice(5,7)+'月'+etd.slice(8,10)+'日':'', pol:String(cp.pol||'').replace(/,\s*JAPAN$/i,''), pod:cp.pod, podCands:cands, items, currency:(cp.lc&&cp.lc.amount&&cp.lc.amount.currency)||'USD'}}; }
+  catch(e){ S.ins[iv]={err:String(e.message||e)}; }
+  if(S.cur&&DOC.up(S.cur.iv)===iv&&S.curTab==='ins') insRender(iv); }
+
+/* v0.41 (R7): 鎖の 「L/C 要件」 列 = 書類別の要件の行 (画面の鎖に足すだけ · 保存はほかの段階の時) */
+function flowReqAdd(r){ const k=DOC.up(r.iv), ct=S.ct[r.b&&r.b._cr49f_sale_contract_id_value], no=ct&&ct.cr49f_sale_contract_no; if(!no||S.chainReq===k) return; S.chainReq=k;
+  reqLoad(no).then(R=>{ let c=S.chain[k]; if(!R||c===undefined){ S.chainReq=null; return; } if(c===null) c=S.chain[k]=DOC.chainNew(r.iv, {at:new Date().toISOString()}); DOC.chainApply(c, 'req', DOC.chainReqItems(R.req), {label:DOC.V41.REQ_TAB}); if(S.cur&&S.cur.iv===r.iv&&S.curTab==='flow') renderIv(); }).catch(()=>{ S.chainReq=null; }); }
 function flowTabHtml(r){ const c=S.chain[DOC.up(r.iv)], V=DOC.V40;
   let h='<section class="dt-card dt-panel" style="gap:10px"><div class="dt-h">'+esc(V.TAB)+'</div><div class="dt-note">'+esc(V.NOTE)+'</div>';
   if(c===undefined) return h+'<div class="dt-note">読み込み中…</div></section>'; if(!c||!c.stages.length) return h+'<div class="dt-note">'+esc(V.NONE)+'</div></section>';
@@ -5121,7 +5346,7 @@ function flowTabHtml(r){ const c=S.chain[DOC.up(r.iv)], V=DOC.V40;
         return '<td class="v40-c v40-'+e.st+'" title="'+esc(e.why||'')+'">'+esc(V.ST_JA[e.st]||'')+(fl[s]?'<div class="v40-tag v40-'+fl[s]+'">'+esc(fl[s]==='fixed'?V.FIXED:V.BROKE)+'</div>':'')+'</td>'; }).join('')+'</tr>'+
         '<tr class="v40-d" data-v40d="'+esc(x.id)+'" hidden><td colspan="'+(st.length+1)+'"><div class="dt-note"><b>'+esc(x.src||'')+'</b> '+esc(x.want||'')+'</div>'+st.map(s=>{ const e=x.cells[s]; return e&&(e.why||e.near)?'<div class="dt-note">'+esc(lab(s))+': '+esc(V.ST_JA[e.st])+' '+esc(e.why||'')+(e.near?' — B/L 等: 「'+esc(e.near)+'」':'')+'</div>':''; }).join('')+'</td></tr>'; }); });
   return h+'</tbody></table></div><div class="dt-note">'+esc(jstHM(c.updated))+'</div></section>'; }
-function flowTabAfter(r){ const k=DOC.up(r.iv); if(S.chain[k]===undefined) chainLoad(r.iv).then(L=>{ S.chain[k]=L.chain||null; if(S.cur&&S.cur.iv===r.iv&&S.curTab==='flow') renderIv(); }).catch(()=>{ S.chain[k]=null; });
+function flowTabAfter(r){ const k=DOC.up(r.iv); flowReqAdd(r); if(S.chain[k]===undefined) chainLoad(r.iv).then(L=>{ S.chain[k]=L.chain||null; if(S.cur&&S.cur.iv===r.iv&&S.curTab==='flow') renderIv(); }).catch(()=>{ S.chain[k]=null; });
   document.querySelectorAll('#dtIvBody tr.v40-r').forEach(tr=>{ tr.onclick=()=>{ const d=document.querySelector('#dtIvBody [data-v40d="'+tr.dataset.v40+'"]'); if(d) d.hidden=!d.hidden; }; }); }
 /* ══════════ v0.39 (指示書 THOR_39 · N87 · N88) — B/L チェック（試験）: 必須の文言 · 同じ値 · あってはならない文言 · 位置 · 原本 — 管理者だけ · 判定 · 次にやること · 下書きは今のまま ══════════ */
 S.blChk={}; S.blChkPdf={};
@@ -5142,7 +5367,7 @@ async function blChkPdf(x, B){ if(S.blChkPdf[x.id]) return S.blChkPdf[x.id]; con
 /* 1 Invoice — 材料 (COMPASS · L/C 保管所 · S/I) → 項目 → Draft 全版 · 原本 · S/I (opt.engine = 今の照合も 版ごとに · 測定用) */
 async function blCheckIv(iv, opt){ opt=opt||{}; const B=await loadBlEngine(); if(!S.folders[iv]||!S.folders[iv].files) await loadFolder(iv); const f=S.folders[iv]; if(!f||!f.files) throw new Error('Invoice フォルダを読めていません');
   const cp=await aclFetchCompass(iv); if(!cp.ok) throw new Error(cp.reason); let lc=cp.lc;
-  if(!lc&&cp.meta.contract){ try{ if(!S.lcFiles) await loadLcFiles(); const f0=((S.lcFiles&&S.lcFiles[DOC.up(cp.meta.contract)])||[])[0]; if(f0){ const tx=await spText(DOC.SRC.lc+'/'+f0.name), j=tx?JSON.parse(tx):null; if(j&&j.schema==='lc_read/1') lc=j; } }catch(e){} }   // 支払区分が空の契約も L/C 保管所にあれば
+  if(!lc&&cp.meta.contract){ try{ if(!S.lcFiles) await loadLcFiles(); const f0=((S.lcFiles&&S.lcFiles[DOC.up(cp.meta.contract)])||[])[0]; if(f0){ const tx=await spText(DOC.SRC.lc+'/'+f0.name), j=tx?JSON.parse(tx):null; if(j&&DOC.V41.READ_OK.test(j.schema)) lc=j; } }catch(e){} }   // 支払区分が空の契約も L/C 保管所にあれば
   const lcText=lc?await lcTextOf(lc):'';
   const cid=cp.booking._cr49f_sale_contract_id_value, full=cid?await siReadNow(cid, DOC.SI_HEAD_COLS).catch(()=>null):null, sis=(full&&full.sis&&full.sis.length)?full.sis:cp.sis;
   const si=ACLX.pickBlSi(sis)||sis[0]||{}, dall=si._details||(cp.details&&cp.details[si.cr49f_s_iid])||[], sd=new Set((cp.containers||[]).map(x=>x._crcf9_sale_detail_id_value).filter(Boolean)), dets=dall.filter(d=>!sd.size||sd.has(d._crcf9_sale_detail_id_value));
@@ -6463,7 +6688,8 @@ async function lcReadNow(no, say){ say=say||(()=>{}); const A=await loadA1Engine
       try{ await spPut(R+'/_index.json', JSON.stringify(ix,null,1), 'application/json', Object.assign({ifMatch:im&&im.eTag||null}, sv)); break; }catch(e){ if(!/412/.test(e.message)||i===2) throw e; } } }
   const calls=[].concat(x1.calls||[],x2.calls||[]), usage=A.sumUsage(calls), cost=A.costOf(opts.r2Model,usage);
   try{ const d=new Date(); await spPut(DOC.V21.COST_DIR+DOC.utcStamp(d).slice(0,8)+'/'+DOC.safeKey(c)+'_'+DOC.utcStamp(d)+'.json', JSON.stringify({kind:'lc_read', contract:c, model:opts.r2Model, usage, cost, at:d.toISOString(), user:(LEENAI.user&&LEENAI.user.email)||'', version:fin.version, same})); }catch(e){}
-  return {rec:fin, same, cost, pre:{no:c, x1, x2}}; }
+  let reqCov=null; try{ say('書類別の要件を作っています'); reqCov=(await reqBuildFor(c, fin, lcText, say)).coverage; }catch(e){ reqCov={err:String(e.message||e)}; }   // v0.41 (R1 · R2)
+  return {rec:fin, same, cost, pre:{no:c, x1, x2}, req:reqCov}; }
 /* L6 の材料 — _READ の項目 (S/I の欄に使うものだけ) · 前回 S/I (同じバイヤー · 前の契約) */
 async function lcReadSlim(no){ const t=await spText(DOC.V36.READ_DIR+'/'+DOC.up(no)+'.json'); if(!t) return null; const j=JSON.parse(t), keep={};
   Object.values(DOC.V36.SI_LC).forEach(L=>L.forEach(k=>{ if(j.fields&&j.fields[k]) keep[k]={value:j.fields[k].value, loc:j.fields[k].loc||'', quote:j.fields[k].quote||''}; }));
@@ -6849,7 +7075,7 @@ function cpBannerBind(box){
 }
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.40', date:'2026-11-29',
+  sys:'D-00', name:'書類ツール', version:'0.41', date:'2026-11-29',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
