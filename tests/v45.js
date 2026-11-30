@@ -11,7 +11,7 @@ const L={lc_no:'TESTLC0045', applicant:{name:'SAMPLE PAPER MILL CO.,LTD'}, bl:{c
 const D=t=>DOC.blkDocText(t), find=(res,id)=>res.items.find(x=>x.id===id);
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.45<\/title>/.test(HTML)&&(HTML.match(/version:'0\.45'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.45 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[56]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[56]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.45 · 푸터');
 
 console.log('K1 (N117) 지시 문장 = 값으로 찾기');
 { const t=(s)=>{ const d=DOC.lcDirective(s,raw); return d&&[d.box,d.want]; };
@@ -69,7 +69,7 @@ console.log('v0.44 ↔ v0.45 — 바뀐 함수');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','098f4b0:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','b4b3f89:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })()), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:blkList','doc-core:siConsignee39','doc-core:aclMailDraft','doc-core:fdc42A','doc-core:siState38','doc-core:siFieldState','doc-app:aclCompareOne','doc-app:lcBasisMix','doc-core:blkDoc','doc-core:blkFindStrict'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = K1 · K3 · K4 · K5 만 ('+changed.length+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAi','blChkAtt','certAdd','dropSave'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));

@@ -8,7 +8,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const V=DOC.V39;
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:39|40|41|42|43|44|45)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:39|40|41|42|43|44|45)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.39 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:39|40|41|42|43|44|45|46)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:39|40|41|42|43|44|45|46)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.39 · 푸터');
 
 /* 가짜 L/C (lc_read/1 모양) · 가짜 COMPASS */
 const ADDR='SAMPLE BUYER CO., 9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345, TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX ID NUMBER 0001 0002 0003 0004';
@@ -35,7 +35,7 @@ ok(items.every(x=>x.src),'항목마다 출처');
 /* 가짜 Draft (CNC 모양: 오른쪽 칸 글자 끼어듦 · 「**」 이어짐) */
 const L=(rows)=>rows.map(([t,y,x,p])=>({p:p||1, y, x:x||10, t}));
 const good=[['SHIPPER',10],['LEENEAR TEST',20],['CONSIGNEE',40],['SAMPLE BUYER CO.',50],['9TH FLOOR, TEST TOWER,',60],['CARRIER: TEST LINE PTE LTD HEAD OFFICE 1 TEST ROAD SINGAPORE 000000 TEL 99',60,330],['JL. SAMPLE KAV. 1, TEST CITY **',70],
-  ['NOTIFY PARTY',100],['SAMPLE BUYER CO.',110],['9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345,',120],['TAX ID NUMBER 0001 0002 0003 0004',130],['TEL: 11-22-333-4444 FAX: 11-22-333-5555',140],
+  ['NOTIFY PARTY',100],['SAMPLE BUYER CO.',110],['9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345,',120],['TEL: 11-22-333-4444 FAX: 11-22-333-5555',130],['TAX ID NUMBER 0001 0002 0003 0004',140],
   ['PRE CARRIAGE BY',170],['VESSEL',180],['TEST STAR 0JT1S',190],['PORT OF LOADING',200],['TOKYO, JAPAN',210],['TEST PORT',220],['MARKS',240],
   ['WASTEPAPER (OMG) HS CODE 4707.30.00',250],['L/C NO. TESTLC0001 DATED NOV 06, 2026',260],["IMPORT LICENCE NO.01.TEST-02.03 DATED ON DECEMBER 18, 2025.",270],
   ['**12345, TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX IDNUMBER 0001 0002 0003 0004',280],['TSTU1234567 / S0001 20 BALES 24,000.000 KGS',300],['TSTU7654321 / S0002 22 BALES 25,000.500 KGS',310],
@@ -48,14 +48,14 @@ ok(DOC.blkFindAll(DOC.blkDocText('A B\nX Y Z\nC D'),'A B C D').all.length===1,'�
 ok(DOC.blkFindAll(DOC.blkDocText('A B **\nQ\n**C D'),'A B C D').all.length===1,'「**」 이어짐을 따라감');
 ok(DOC.blkFindStrict(DOC.blkDocText('NO. TESTLC0001'),'TESTLC 0001').all.length===1&&DOC.blkFindStrict(DOC.blkDocText('TESTLC0001'),'TESTLC0002').all.length===0,'엄격 = 영숫자만 이어서 (공백 · 기호 무시 · 숫자 하나라도 다르면 ✗)');
 /* 틀린 Draft — 11TH FL · HS 4707 30 · Notify TAX ID 끝 빠짐 · FREIGHT COLLECT · 45G1 · 다른 컨테이너 */
-const bad=good.map(r=>r.slice()); bad[4][0]='9TH FL TEST TOWER,'; bad[19][0]='WASTEPAPER (OMG) HS CODE 4707 30'; bad[10][0]='TAX ID NUMBER 0001 0002 0003'; bad[26][0]='FREIGHT COLLECT'; bad.push(['1 X 45G1',360]); bad[23][0]='TSTU9999999 / S0001 20 BALES 24,000.000 KGS';
+const bad=good.map(r=>r.slice()); bad[4][0]='9TH FL TEST TOWER,'; bad[19][0]='WASTEPAPER (OMG) HS CODE 4707 30'; bad[11][0]='TAX ID NUMBER 0001 0002 0003'; bad[26][0]='FREIGHT COLLECT'; bad.push(['1 X 45G1',360]); bad[23][0]='TSTU9999999 / S0001 20 BALES 24,000.000 KGS';
 const R2=DOC.blkRun(items, DOC.blkDoc(L(bad))), ng=Object.fromEntries(R2.items.filter(x=>x.ok===false).map(x=>[x.id,x]));
 ok(ng.consignee&&/9TH FLOOR/.test(ng.consignee.why)&&/9TH FL TEST/.test(ng.consignee.near),'FL ≠ FLOOR (UCP600 14(j)) — Consignee 칸 · 가장 가까운 B/L 글',ng.consignee);
 ok(ng.hsno&&/4707 30/.test(ng.hsno.near),'HS 4707 30 ≠ 4707 30 00 (47A)',ng.hsno);
 ok(ng.notify&&/0004/.test(ng.notify.why),'Notify 칸의 TAX ID 끝 빠짐 = ✗ (다른 칸에 있어도)',ng.notify);
 ok(ng.fb0&&ng.f45,'금지 문구 FREIGHT COLLECT · 45G1 = ✗',Object.keys(ng));
 ok(ng.cn0&&!ng.cn1,'컨테이너 번호 다름 = ✗ (그 컨테이너만)');
-ok(R2.ng===Object.keys(ng).length&&R2.ok+R2.ng===R2.n,'「必須 n 中 n ✓ · ✗ k」 셈');
+ok(R2.ng===Object.values(ng).filter(x=>!x.minor).length&&R2.ok+R2.ng+R2.minor===R2.n,'「必須 n 中 n ✓ · ✗ k」 셈 (v0.46: COMPASS 값 = △ 따로)');
 { const d=DOC.blkDoc(L([['MAY BE CARRIED ON DECK OR UNDER DECK WITHOUT NOTICE',10]])); ok(DOC.blkRun(items.filter(x=>x.id==='fb1'), d).items[0].ok===true,'ON DECK — 약관 일반 조항 (MAY BE CARRIED · UNDER DECK) 은 제외'); }
 console.log('위치 (C4)');
 { const sk=[['NOTIFY PARTY',10],['SAMPLE BUYER CO., 9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345, *2',20],['*2',200],['TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX ID NUMBER 0001 0002 0003 0004',210]]; ok(DOC.blkRun(items.filter(x=>x.id==='notify'), DOC.blkDoc(L(sk))).items[0].ok===true,'번호 붙은 이어짐 「*2」 (SINOKOR) 따라감'); }
