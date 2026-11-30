@@ -64,6 +64,8 @@ console.log('「###」 = 欄の続き の終わり (Consignee ** 뒤 Notify ###)
 console.log('P4 COMPASS 값 = △');
 { const s=one('SEAL JP362031', {id:'seal0', cls:'C2', label:'シール', want:'MLJP362031', strict:true});
   ok(s.ok===true&&s.note===DOC.V46.PREFIX.replace('{x}','ML'),'봉인 앞 선사 접두어 (ML) = 같은 것',s);
+  const e=one('SEAL JPF000001', {id:'seal0', cls:'C2', label:'シール', want:'JPE000001', strict:true});
+  ok(e.ok===false&&e.minor===true,'접두어 규칙은 남은 쪽도 글자로 시작할 때만 (JPE000001 ↔ JPF000001 = △ 확인 · ✓ 아님)',e);
   const v=one('VESSEL OTHER SHIP', {id:'vessel', cls:'C2', label:'本船', want:'TEST BAY'});
   ok(v.ok===false&&v.minor===true&&v.why.indexOf(DOC.V46.COMPASS)===0,'본선 다름 = △ 「確認（COMPASS と違う）」',v);
   const h=one('HS CODE 4707 30', {id:'hsno', cls:'C1', label:'HS CODE 番号', want:'4707 30 00', strict:true});

@@ -3712,7 +3712,7 @@ const DOC = (()=>{
   function blkV46(out, D){ (out||[]).forEach(r=>{ if(r.ok!==false) return;
       if(!r.minor&&/^番号の所/.test(r.why||'')){ phWait(r, (String(r.why).match(/（([^）]*)）/)||[])[1]||''); return; }
       if(r.cls==='C2'){ if(r.minor) return; const w=bkAN(r.want), pool=bkAN([D&&D.text||'', r.near||'', r.ai&&r.ai.q||'', r.ai&&r.ai.q2||''].join(' '));
-        if(/^seal/.test(r.id||'')){ for(let k=2;k<=4;k++){ const x=w.slice(0,k), rest=w.slice(k); if(/^[A-Z]+$/.test(x)&&rest.length>=6&&pool.indexOf(rest)>=0){ r.ok=true; r.why=''; r.note=V46.PREFIX.replace('{x}',x); return; } } }
+        if(/^seal/.test(r.id||'')){ for(let k=2;k<=4;k++){ const x=w.slice(0,k), rest=w.slice(k); if(/^[A-Z]+$/.test(x)&&/^[A-Z]+\d{5,}$/.test(rest)&&pool.indexOf(rest)>=0){ r.ok=true; r.why=''; r.note=V46.PREFIX.replace('{x}',x); return; } } }
         r.minor=true; r.compass=true; r.why=V46.COMPASS+(r.why?' · '+r.why:''); return; }
       if(r.minor) return;
       const text=r.box||(r.ai&&r.ai.q)||'';
