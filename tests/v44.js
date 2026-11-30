@@ -11,7 +11,7 @@ const L={lc_no:'TESTLC0044', applicant:{name:'SAMPLE TRADING CO., LTD'}, bl:{con
 const D=t=>DOC.blkDocText(t), find=(res,id)=>res.items.find(x=>x.id===id);
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.44<\/title>/.test(HTML)&&(HTML.match(/version:'0\.44'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.44 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[45]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[45]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.44 · 푸터');
 
 console.log('J1 (N109) APPLICANT = :50 회사 이름');
 ok(DOC.lcPartyName(raw,'50')==='SAMPLE TRADING CO., LTD'&&DOC.lcPartyName(raw,'59')==='SAMPLE SELLER CORPORATION','L/C :50 · :59 의 회사 이름 (계좌 줄 건너뜀)');
@@ -31,7 +31,7 @@ console.log('J2 (N110) 보험 날짜');
   ok(a.ok===true,'보험 = B/L 선적일 · Invoice 하루 전 = ✓ (D-01 「셋 다 같음」 대신 · 실례 꼴)',a);
   ok(b.ok===false&&/UCP 28\(e\)/.test(b.why),'보험 날짜 > B/L 선적일 = ✗ (UCP 28(e))',b);
   ok(c.ok===false&&/Invoice/.test(c.why),'Invoice 날짜 > B/L = ✗',c);
-  ok(d.ok===false&&d.minor===true,'보험 날짜 < B/L = △ (ON OR ABOUT · 눈으로)',d); ok(e.ok===null,'날짜 없음 = 不明'); }
+  ok((d.ok===false&&d.minor===true)||(d.ok===true&&/K4/.test(d.why)),'보험 날짜 < B/L = △ (v0.45 K4 = ✓)',d); ok(e.ok===null,'날짜 없음 = 不明'); }
 { const its=DOC.fdcIns({sailing:{v:'NOV. 16, 2026'}}, {req:null, blOnBoard:'2026-11-16', ivDate:'2026-11-15'}), x=its.find(i=>i.id==='INS42A'); ok(x&&x.ok===true&&/N110/.test(x.label+x.src),'fdcIns 42A = 새 규칙',x); }
 
 console.log('J3 (N111) 번호 줄 · FREE TIME · L/C 가 안 구한 줄');
@@ -98,7 +98,7 @@ console.log('v0.43 ↔ v0.44 — 바뀐 함수');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','211ce09:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','098f4b0:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })()),   /* v0.45: この版の commit と比べる */ changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:blkList','doc-core:blkRun','doc-core:siConsignee39','doc-core:fdcIns','doc-core:fdcDocReq','doc-core:guardOut','doc-app:spPut','doc-app:blCheckIv','doc-app:blChkAi','doc-app:fdcRun','doc-app:insTabAfter','doc-app:insRender','doc-app:certHtml','doc-app:reqBind','doc-app:reqAfter','doc-app:v8After','doc-app:renderTodo','doc-app:openSettings'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = J1 ~ J6 · 학습 · 증명서 버튼 · 관리자 알림 만 ('+changed.length+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));

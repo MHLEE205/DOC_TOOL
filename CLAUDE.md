@@ -39,7 +39,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 
 ## 4. 지켜야 할 규칙
 
-1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 = 2026-11-30)
+1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 · v0.45 = 2026-11-30)
 2. **푸터** 「✦ Powered by LEENAI Automation System」 유지.
 3. 고칠 때마다 **전체 문법 · 앞뒤 흐름을 다시 검토** (`node tests/check.js` + 해당 화면 흐름 시험).
 4. **기존 TOOL 은 건드리지 않는다** — D-01 · D-02 · D-03 · D-04 · C-01 · `CONTRACT_SEND` (acl_bench · a1_bench · compass_write_test) 는 새 창으로 여는 것만.
@@ -331,6 +331,12 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
   - J4 (N112) · J5 (N113) = 변화 없음 (✗ 그대로 · 시험만). J6 (N114) `blTextKind` · `blkForm` — 실제 B/L 형태 (파일 이름 · 글자) 가 `bl_form` (確定) 과 다르면 ✗ (예외 0). 옛 이름 `{IV}_DR` · `{IV}_DR REV[n]` 도 Draft 판 (`V44.DR_RE`).
   - T4 별지 AI (`blChkAtt`) — 스캔 B/L 에 ✗ 남은 C1 만 · 1 번째 답의 `_pages` (B/L 쪽 · 별지 쪽) 최대 4 쪽 그림 · 2 회 · 비용 `rec.ai.att`.
   - L1 · L2 (N115) — 보험 탭 「外す」 (`doc_tool/ins_drop.json` · eTag · 옛 판 `doc_tool/_old/`) · 요건 화면 「マスターに追加」 (`MASTER/master_certificate.json` · `LEENAI.master.upsert` · 옛 판 `_old/`) · 기록 `doc_tool/learn/{UTC}_{종류}_xxxx.json` (새 파일만) · **서류 담당 누구나** · 관리자 = 今日やること 「学習した規則 (n)」 · ⚙ 설정 · 되돌리기 (外す 끔 · 증명서 状態 取消).
+- **v0.45 (지시서 `THOR_45_지시서_D00_書類ツールv0.45` · N116 ~ N120)** — 낱말 · 표 = doc-core `DOC.V45`. `tests/v45.js` 가 v0.44 `098f4b0` 와 함수 비교 (쓰기 함수 변화 0).
+  - K1 (N117) `lcDirective` — L/C 지시 문장 (SPECIFYING / SHOWING / INDICATING / STATING (THE) APPLICANT AS NOTIFY PARTY / CONSIGNEE (WITH …) · NOTIFY (THE) APPLICANT (WITH FULL NAME AND ADDRESS · IN …)) → :50 (:59) 이름 · 주소 + 지시된 값 (숫자 있는 TEL · FAX · TAX ID …) 을 그 칸에서 찾음 · 지시 낱말은 안 찾음 · 값 없는 지시 (「TAX CODE … DEPOSIT NUMBER」) = 안 찾음 · 다른 이름이 남으면 지시 문장 아님 · 「INDICATING THE CREDIT NUMBER」 (46A B/L 조항) = L/C 번호 항목.
+  - K2 (N118) `siConsignee39` — L/C 가 「TO THE ORDER」 면 S/I Consignee 도 THE 까지 (前回 「TO ORDER」 여도) · L/C 가 「TO ORDER」 면 그대로 · B/L 체크 THE 차이 = △ (그대로).
+  - K3 (N119) `aclBlKind` · `aclFormItem` — ACL (D/R) 글자 (SURRENDER · TELEX RELEASE · SEA WAYBILL) · 원본 통수 → 형태 ↔ L/C `bl_form` (確定) · 다르면 ACL 相違 (`key:'blform'` · 鎖 = B/L 체크와 같은 줄 · 訂正依頼 下書き 「B/L TYPE」).
+  - K4 보험 날짜 < B/L = ✓ (UCP 28(e)). K5 (N120) S/I 추천 — L/C 계약은 前回로 確定 0 (`siState38` sameP) · 출처 표시 「前回（参考）」 · L/C 근거 + 前回와 다름 = 「L/C どおり」 (`lcBasisMix` lcRef · 노랑 아님).
+  - T6 측정 (최근 110 IV) 에서 고침: B/L 찾기 — L/C 의 「X(AT)Y」 = B/L 의 「X@Y」 (`bkAt` · 찾는 말 쪽만 · SWIFT 는 @ 없음) · 「###」 = 「**」 와 같은 선사 이어짐 표시 (`blkDoc`) · ACL 이 OTHER / SCAN 양식 (AI 판독) 이어도 글자층이 있으면 K3 B/L 형태는 글자로 (D/R 의 「SURRENDERED」).
 ## 6. 시작 · 끝 순서 (어느 PC 든)
 
 1. Drive `LEENAI(CLAUDE)/1. THOR/THOR_작업현황.md` 를 **먼저 읽는다**. 다른 PC 가 「작업 중」 이면 **시작하지 않고 형님께 보고**.

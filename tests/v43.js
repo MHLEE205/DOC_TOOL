@@ -8,7 +8,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[34]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[34]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.43 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[345]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[345]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.43 · 푸터');
 
 console.log('D1 버튼 · 자동 0');
 ok((HTML.match(/fdcRun\(/g)||[]).length===2&&/data-fdc/.test(fnSrc('fdcHtml'))&&/fdcRun\(b\.dataset\.fdc\)/.test(HTML),'FD チェック = 버튼에서만 (fdcRun 부르는 곳 1 + 정의 1)');
