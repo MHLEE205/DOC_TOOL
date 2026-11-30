@@ -8,7 +8,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터 · 부품 고정');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[123]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[123]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.41 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[1234]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[1234]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.41 · 푸터');
 const pin=HTML.match(/const LC_REQ = \{commit:'([0-9a-f]{40})', path:'([^']+)', sha256:'([0-9a-f]{64})'/); ok(!!pin,'書類別の要件の部品 = commit + sha256 固定');
 const CS=path.join(__dirname,process.env.ACL_REPO||'../../CONTRACT_SEND'); let LIB=null, libSrc='';
 try{ libSrc=cp.execFileSync('git',['-C',CS,'show',pin[1]+':'+pin[2]],{maxBuffer:1<<24}).toString(); }catch(e){}

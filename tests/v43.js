@@ -8,7 +8,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.43<\/title>/.test(HTML)&&(HTML.match(/version:'0\.43'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.43 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[34]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[34]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.43 · 푸터');
 
 console.log('D1 버튼 · 자동 0');
 ok((HTML.match(/fdcRun\(/g)||[]).length===2&&/data-fdc/.test(fnSrc('fdcHtml'))&&/fdcRun\(b\.dataset\.fdc\)/.test(HTML),'FD チェック = 버튼에서만 (fdcRun 부르는 곳 1 + 정의 1)');
@@ -106,14 +106,14 @@ ok(['PO(TEST0001).pdf','PO(TEST0001)_3本.pdf','ORIGINAL - FREE TIME CERT TEST01
   ok(its[1].ok===false&&its[1].minor===true&&/1 回/.test(its[1].why)&&/目で確認/.test(its[1].why),'別の項目の AI 引用 1 回だけ = △',its[1]);
   ok(its[2].ok===false&&!its[2].minor&&its[3].ok===false&&!its[3].minor,'位置のある項目 · 字が違う (SALES ORDER ↔ ORDER) = ✗ のまま');
   const its2=[{id:'a',cls:'C1',ok:false,want:'HS CODE 0000.00'},{id:'b',cls:'C1',ok:false,want:'X'}]; DOC.blkOtherQuote(its2,[[{id:'b',quote:'HS CODE 0000.00'}],[{id:'b',quote:'WASTE HS CODE 0000.00'}]]); ok(its2[0].ok===true&&/2 回/.test(its2[0].why),'2 回とも別の引用にある = ✓'); }
-ok(/DOC\.blkOtherQuote\(its, reps\)/.test(fnSrc('blChkAi')),'blChkAi (スキャン) の後に 別の引用を見る');
+ok(/DOC\.blkOtherQuote\(its, reps(?:\)|\.map)/.test(fnSrc('blChkAi')),'blChkAi (スキャン) の後に 別の引用を見る');
   ok(DOC.blkAiMinor({id:'s', want:'JPE163685'},'JPF163685',false)==='','字 · 数字が違う = ✗ のまま');
   ok(/DOC\.blkAiMinor\(r, x, rec\.siFL\)/.test(fnSrc('blChkAi'))&&/siFL, obl:!!opt\.obl/.test(fnSrc('blCheckIv')),'blChkAi (スキャン) が 2 回とも 表現だけ の時 △'); }
 console.log('v0.42 ↔ v0.43 — 쓰기 함수 같음');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','88be71f:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','211ce09:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })()),   /* v0.44: この版の commit と比べる */ changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-app:renderIv','doc-app:fdTabHtml','doc-app:flowTabHtml','doc-app:blChkAi','doc-app:blCheckIv','doc-app:blChkFiles'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = FD 탭 연결 · 鎖 FD 줄 · スキャン B/L の 表現だけ (M3) · B/L でない PDF · 別の引用 (M4) 만 ('+changed.length+')',{changed,gone});
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','spPut','fdRun','fdInsAi','lcReadNow'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));

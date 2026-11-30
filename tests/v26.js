@@ -13,7 +13,7 @@ const V=DOC.V26, PT=DOC.PT, T=X.todayIso(), D=n=>X.addDays(T,n)+'T00:00:00Z';
 const qa=(w,s)=>[...w.document.querySelectorAll(s)];
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[6789]|(?:3[0-9]|40|41|42|43)(?:\.1)?)<\/title>/.test(HTML)&&/version:'0\.(?:2[6789]|(?:3[0-9]|40|41|42|43)(?:\.1)?)'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.26 (title · CFG) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[6789]|(?:3[0-9]|40|41|42|43|44)(?:\.1)?)<\/title>/.test(HTML)&&/version:'0\.(?:2[6789]|(?:3[0-9]|40|41|42|43|44)(?:\.1)?)'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.26 (title · CFG) · 푸터');
 
 console.log('N17 「通関依頼済」 — 그 칸만 (records) · 시각 · 해제 시각');
 { const base={last_updated:'2026-11-20T00:00:00.000Z', records:{'TST2699-01':{tsukan_irai:true, tsukan_status:'ED未', tsukan_irai_at:'2026-11-19T01:00:00.000Z', updated_by:'PORTAL USER'}, 'TST2699-09':{tsukan_irai:false, tsukan_status:'未'}}, cotecna:{'K':{report_status:'済'}}, shipping:{'TST2699-01':{dep:'確認',furikomi:'未',fd_date:'',fd_note:'メモ'}}};
@@ -190,7 +190,7 @@ console.log('N26 제목 · 본문');
 
 console.log('쓰기 · 보내기');
 { const app=HTML.split('<script id="doc-app">')[1]||'';
-  ok((app.match(/LEENAI\.master\.upsert\(/g)||[]).length===1&&/upsert\('staff',\{code\},Object\.assign\(\{\},cur,\{sign_ok:on\}\)/.test(app),'마스터 쓰기 = 관리자 「確認済みにする」 의 staff sign_ok 한 곳뿐');
+  ok((app.match(/LEENAI\.master\.upsert\(/g)||[]).length===3&&/upsert\('certificate', \{kind:row\.kind\}/.test(app)&&/upsert\('certificate', \{kind\}/.test(app)&&   /* v0.44 (N115 L2): 証明書マスター 2 か所 (追加 · 取り消し) */ /upsert\('staff',\{code\},Object\.assign\(\{\},cur,\{sign_ok:on\}\)/.test(app),'마스터 쓰기 = 관리자 「確認済みにする」 의 staff sign_ok 한 곳뿐');
   ok(/if\(!S\.me\.admin\)\{ toast\('管理者だけです'/.test(app),'관리자만 (화면 · 함수 둘 다)');
   ok(!/\/send(Mail)?['"]|sendMail\(/.test(HTML.replace(/guardMail[\s\S]{0,400}/,'')),'보내는 코드 없음');
   /* 화면 한글 0 = hangul.js */

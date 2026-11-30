@@ -39,7 +39,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 
 ## 4. 지켜야 할 규칙
 
-1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30)
+1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 = 2026-11-30)
 2. **푸터** 「✦ Powered by LEENAI Automation System」 유지.
 3. 고칠 때마다 **전체 문법 · 앞뒤 흐름을 다시 검토** (`node tests/check.js` + 해당 화면 흐름 시험).
 4. **기존 TOOL 은 건드리지 않는다** — D-01 · D-02 · D-03 · D-04 · C-01 · `CONTRACT_SEND` (acl_bench · a1_bench · compass_write_test) 는 새 창으로 여는 것만.
@@ -61,10 +61,10 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 
 | 엔진 | 파일 | 커밋 | sha256 |
 |---|---|---|---|
-| ACL 대조 (acl_bench v0.22 · v0.27 — N28 S/I 「**」 이어쓰기 = 그 칸 안에서만 · ACL 에만 있는 연락처 줄 = 表記差 · 주요 칸 못 비교 = 読取確認 / N29 D-03 기본값 = D-03 원문 · 기본값 글 = 一致) | `CONTRACT_SEND/acl_bench.html` `<script id="acl-core">` | `249317df8aaa5b48b63b75c59570168a57f9a923` | `a7eb06ce5b5db3f6dbe9d838c2d0e331dba5434fa75d2bdc9f78ab8272f99e90` |
-| B/L Draft 대조 (bl_bench v0.7 · v0.27 = ACL 엔진 고정만 바꿈 · bl-core 판정 = v0.6 과 같음) | `CONTRACT_SEND/bl_bench.html` `<script id="bl-core">` (+ ACL 엔진을 `BL.useEngine`) | `d733fb51bbf7500fce1c1e6aecbf774233025481` | `a0d1e940e1dd0288c36f80a65adaf8699c51a6a078722771e4c049c2ab224790` |
+| ACL 대조 (acl_bench **v0.23** · v0.44 — 시험 화면이 lc_read/2 도 읽음 · acl-core 는 v0.22 와 같음 · 그 전 v0.22 · v0.27 — N28 · N29) | `CONTRACT_SEND/acl_bench.html` `<script id="acl-core">` | `fa726b1801d6d030e11718b49c40e9ea367c01cd` | `d8269516f720814d70aef8484e4cc38aa86826b2201275d77fb0d9662e71e489` |
+| B/L Draft 대조 (bl_bench **v0.10** · v0.44 — `lcView` · 시험 화면이 lc_read/2 도 lc_read/1 과 같은 판정 · 그 밖 v0.9 와 같음) | `CONTRACT_SEND/bl_bench.html` `<script id="bl-core">` (+ ACL 엔진을 `BL.useEngine`) | `fa726b1801d6d030e11718b49c40e9ea367c01cd` | `431c2a7233d892145e4edb9b53f1d787c4633637efbcd17b700dc9ccc184f2d9` |
 | FD 확인 (fd_bench v0.3 · v0.24 = 같은 커밋 · 내용 변화 없음) | `CONTRACT_SEND/fd_bench.html` `<script id="fd-core">` | `cedc44849b025aef88f78de71552ae7c65cf391f` | `463bc7bbb44e9a8cbba4041ad1c79a7e11dfd966fb810950cedaa3357b7de846` |
-| L/C 書類別の要件 (lc_req_lib **v1.1** · v0.42 — v1.0 + B/L の形 `bl_form` · `doc_names.BL` · 保険 ALL RISKS) | `CONTRACT_SEND/tools/lc_req_lib.mjs` (import 0 · `export` 만 떼고 실행) | `0b5733fd108de5a97f7ba6955a226d08274bbde6` (index.html `LC_REQ`) | `3ec159cf17988e4094034874d4c98f50de3ccefda05038ea2c52bd9d3e85ae1f` |
+| L/C 書類別の要件 (lc_req_lib **v1.2** · v0.44 — v1.1 + `blFormImage` (B/L の形 不明 → 画像 2 回)) | `CONTRACT_SEND/tools/lc_req_lib.mjs` (import 0 · `export` 만 떼고 실행) | `fa726b1801d6d030e11718b49c40e9ea367c01cd` (index.html `LC_REQ`) | `6af8b75d21d6621c2b86d7bdf48e52849a31ac5b44a3dc535c7460ffd76cfbf0` |
 | S/I 추천 (a1_bench v0.14 · v0.38 — R6 Notify = 46A (N76) · R2 受益者証明 CONTRACT NUMBER (N78) · 45A 줄 자리 = 같은 바이어 S/I (37-Q1) · 번호 = 같은 바이어만 (37-Q3) · 過去の修正 (L4) · 画像 L/C 書き写し `transcribeImageLc` (37-Q6)) | `CONTRACT_SEND/a1_bench.html` (a1-core · a1-d01 · a1-master · a1-app) | `a1d01c3` (전체 해시 = index.html `A1_ENGINE`) | `4b8a0c6ff52e140cb1578f074f80fcd4f10c66a19ef9953800b648217161c5de` |
 
 - 엔진을 못 읽으면 (raw 막힘 · sha256 다름) 직원 화면은 「今は使えません。社長に連絡してください」 만, 이유와 시험 페이지 버튼은 관리자에게만.
@@ -324,6 +324,13 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
   - B/L 체크 정밀도 (Part ② M3 · M4): 스캔 AI 인용에도 글자 Draft 와 같은 「表現だけ」 「空白だけ」 = △ (`blkAiMinor`) · L/C 「HEX」 = `#` 구분 (SWIFT · `V43.HEX`) · 「ADD: SEE / AS PER FIELD 47A」 = 부분 아님 (`V43.SEE47A`) · B/L 아닌 PDF (`PO(` 픽업 오더 · FREE TIME CERT · 訂正依頼) 는 Draft 후보에서 뺌 (`V43.NOT_BL`) · 위치 없는 C1 (S/I 행) 이 다른 항목의 AI 인용에 있으면 ✓ (2 회) / △ (1 회 · `blkOtherQuote`) · AI 프롬프트에 「B/L 의 ATTACHED LIST / RIDER」 포함. **11TH FL ↔ FLOOR (N89) 는 그대로.**
   - 측정 하네스 = 작업 폴더 `h/m43.cjs` (mode all · 쓰기는 Anthropic 외 전부 막음) · 결과 = Drive `(2026-11-29)THOR_43_run/`.
 
+- **v0.44 (지시서 `THOR_44_지시서_D00_書類ツールv0.44` · N109 ~ N115 · 리나이 T1 ~ T5)** — 낱말 · 표 = doc-core `DOC.V44`. `tests/v44.js` 가 v0.43 `211ce09` 와 함수 단위 비교 (쓰기 함수 = `spPut` 에 learn 의 eTag 덮어쓰기 한 곳 · `guardOut` 에 `guardLearn` 만).
+  - J1 (N109) `lcNameSub` — 요구 문구의 「APPLICANT」 = :50 회사 이름 · 「BENEFICIARY」 = :59 (L/C 글자 없으면 `_READ` applicant.name) · B/L 에 낱말 「APPLICANT」 그대로 = ✗ (`blkV44` 가 이유). Consignee 앞의 「MADE OUT / CONSIGNED」 는 뗌. S/I 추천 (`siConsignee39`) · FD チェック 문구 (`fdcDocReq`) 도 같음.
+  - J2 (N110) `fdc42A` — 보험 Sailing = B/L On Board ✓ · Invoice ≤ B/L ✓ · 보험 > B/L = ✗ (UCP 28(e)) · 보험 < B/L = △ (ON OR ABOUT).
+  - J3 (N111) S/I 줄 — 번호 줄 (`siNumVals` · ORDER · CONTRACT · PO · REF · HS …) = 번호만 엄격 · FREE TIME 문장 = 없으면 △ 「船社が記載しないことあり」 · L/C 의 B/L 조항 (46A B/L · 47A B/L/全書類 · Consignee · Notify) 에 없는 줄 = △ · 있는 줄 = ✗ 그대로. 번호 줄은 번호가 L/C 에 있으면 대상.
+  - J4 (N112) · J5 (N113) = 변화 없음 (✗ 그대로 · 시험만). J6 (N114) `blTextKind` · `blkForm` — 실제 B/L 형태 (파일 이름 · 글자) 가 `bl_form` (確定) 과 다르면 ✗ (예외 0). 옛 이름 `{IV}_DR` · `{IV}_DR REV[n]` 도 Draft 판 (`V44.DR_RE`).
+  - T4 별지 AI (`blChkAtt`) — 스캔 B/L 에 ✗ 남은 C1 만 · 1 번째 답의 `_pages` (B/L 쪽 · 별지 쪽) 최대 4 쪽 그림 · 2 회 · 비용 `rec.ai.att`.
+  - L1 · L2 (N115) — 보험 탭 「外す」 (`doc_tool/ins_drop.json` · eTag · 옛 판 `doc_tool/_old/`) · 요건 화면 「マスターに追加」 (`MASTER/master_certificate.json` · `LEENAI.master.upsert` · 옛 판 `_old/`) · 기록 `doc_tool/learn/{UTC}_{종류}_xxxx.json` (새 파일만) · **서류 담당 누구나** · 관리자 = 今日やること 「学習した規則 (n)」 · ⚙ 설정 · 되돌리기 (外す 끔 · 증명서 状態 取消).
 ## 6. 시작 · 끝 순서 (어느 PC 든)
 
 1. Drive `LEENAI(CLAUDE)/1. THOR/THOR_작업현황.md` 를 **먼저 읽는다**. 다른 PC 가 「작업 중」 이면 **시작하지 않고 형님께 보고**.

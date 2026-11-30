@@ -8,7 +8,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[0123]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[0123]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.40 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[01234]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[01234]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.40 · 푸터');
 
 /* 가짜 L/C · COMPASS */
 const ADDR='SAMPLE BUYER CO., 9TH FLOOR, TEST TOWER, JL. SAMPLE KAV. 1, TEST CITY 12345, TEL: 11-22-333-4444 FAX: 11-22-333-5555, TAX ID NUMBER 0001 0002 0003 0004';
@@ -40,7 +40,7 @@ ok(DOC.chainKey({id:'cn0', want:'TSTU 123456-7'})==='cn:TSTU1234567'&&DOC.chainK
 ok(DOC.guardChain(DOC.chainPath('NA2699-01'),{ifMatch:'"e1"'})===true&&DOC.guardChain(DOC.chainPath('NA2699-01'),{create:true})===true,'H3 쓰기 = eTag 또는 새 파일');
 { let e1=null,e2=null; try{ DOC.guardChain(DOC.chainPath('NA2699-01'),{}); }catch(e){ e1=e; } try{ DOC.guardChain(DOC.OUT_ROOT+'chain/../x.json',{ifMatch:'1'}); }catch(e){ e2=e; } ok(!!e1&&!!e2,'H3 eTag 없는 덮어쓰기 · 다른 곳 = 막음'); }
 ok(DOC.guardOut(DOC.OUT_ROOT+'chain/_old/NA2699-01_20261129T010203Z.json',{chain:true, create:true})===true,'H3 이력 = chain/_old/ 새 파일');
-ok(/const pt=!!\(save&&\(save\.portal\|\|\(save\.lc==='read'&&save\.ifMatch\)\|\|\(save\.chain&&save\.ifMatch\)\)\);/.test(HTML),'H3 spPut = 鎖 는 If-Match 로만 덮어씀');
+ok(/const pt=!!\(save&&\(save\.portal\|\|\(save\.lc==='read'&&save\.ifMatch\)\|\|\(save\.chain&&save\.ifMatch\)(?:\|\|\(save\.learn&&save\.ifMatch\))?\)\);/.test(HTML),'H3 spPut = 鎖 는 If-Match 로만 덮어씀');
 ok(/412\|409\|nameAlreadyExists/.test(fnSrc('chainUpdate'))&&/chain\/_old|V40\.OLD/.test(fnSrc('chainUpdate')),'H3 412 = 다시 읽고 1 번 · 이력');
 ok(/\['flow',DOC\.V40\.TAB\]/.test(HTML)&&DOC.V40.TAB==='チェックの流れ'&&/flowTabHtml/.test(HTML),'H4 탭 「チェックの流れ」');
 { const acl=DOC.chainAclItems({items:[{key:'consignee', label:'Consignee', status:'DIFF', actual:'A', expected:'B', group:'S/I'},{key:'set:TSTU1234567', label:'セット', status:'SAME'},{key:'remarks', label:'Remarks', status:'NOTATION'}]});
