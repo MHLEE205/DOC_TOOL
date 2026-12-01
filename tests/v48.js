@@ -71,7 +71,7 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
   /* R3: wip/R2 (1198b02 = R2 + v0.47.4) ↔ 지금 — 바뀐 함수 = askOpen (버튼 켬 · 안내) · askWait (停止中) 만 · askPut · guardAsk 문자 그대로 */
   let r2=''; try{ r2=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1198b02:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
   if(r2){ const C2=fns(r2), ch2=Object.keys(B).filter(k=>C2[k]!==undefined&&C2[k]!==B[k]), gone2=Object.keys(C2).filter(k=>B[k]===undefined);
-    ok(JSON.stringify(ch2.sort())===JSON.stringify(['doc-app:askOpen','doc-app:askWait'])&&!gone2.length,'R3 바뀐 함수 = askOpen · askWait 만 (wip/R2 기준)',{ch2,gone2});
+    ok(JSON.stringify(ch2.sort())===JSON.stringify(['doc-app:askLines','doc-app:askOpen','doc-app:askWait'])&&!gone2.length,'R3 바뀐 함수 = askOpen · askWait 만 + R4 askLines (표시 見出し · v481.js) (wip/R2 기준)',{ch2,gone2});
     ['doc-app:askPut','doc-core:guardAsk','doc-core:askBtns','doc-app:askBtnGo','doc-app:askSend'].forEach(k=>ok(C2[k]===B[k],'R3 같음 = '+k)); } }
 else console.log('  (git 기록 없음 — 비교 생략)');
 ok(/^async function askPut\(p, body\)\{ const kind=DOC\.guardAsk\(p, body\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML),'askPut = 첫 줄에 문지기 · 새 파일만 (conflictBehavior=fail)');
@@ -97,7 +97,7 @@ await X.until(()=>askPuts().length===1);
 const put=askPuts()[0], url=decodeURIComponent(put.url), body=JSON.parse(typeof put.body==='string'?put.body:await put.body.text());
 const today=DOC.askDay(Date.now());
 ok(url.indexOf('/root:/古紙/-. AI 活用/D-00/_actions/ask/'+today+'/'+body.ask_id+'.json:/content?@microsoft.graph.conflictBehavior=fail')>0,'PUT 경로 = _actions/ask/{今日}/{ask_id}.json · 새 파일만',url);
-ok(body.scope==='global'&&body.iv===''&&body.text==='保険の Goods に何を書きますか'&&body.tool_version==='0.48'&&body.who==='tester@example.test'&&/^ask_STAFFA_\d{14}_[a-z0-9]{4}$/.test(body.ask_id),'질문 JSON (전체 · 글 · 판 · 누가 · ID)',body);
+ok(body.scope==='global'&&body.iv===''&&body.text==='保険の Goods に何を書きますか'&&/^0\.48(?:\.\d+)?$/.test(body.tool_version)&&body.who==='tester@example.test'&&/^ask_STAFFA_\d{14}_[a-z0-9]{4}$/.test(body.ask_id),'질문 JSON (전체 · 글 · 판 · 누가 · ID)',body);
 await X.until(()=>/回答待ち/.test(d.getElementById('dtAskSt').textContent));
 ok(d.getElementById('dtAskSend').disabled&&d.getElementById('dtAskQ').disabled,'「回答待ち」 · 보낸 뒤 칸 잠금');
 const rp=DOC.askReplyPath(body.ask_id);
@@ -105,7 +105,7 @@ W.content[rp]=JSON.stringify({ask_id:body.ask_id, status:'ok', answer:'Goods に
   evidence:[{file:'manual',field:'7 保険'}], buttons:[{action:'send_mail',iv:I1,tab:''},{action:'open_tab',iv:I1,tab:'ins'},{action:'fix_value',iv:I1,tab:''}]});
 await X.until(()=>d.querySelector('#dtAskA .dt-card'));
 const ansT=d.querySelector('#dtAskA').textContent, btns=[...d.querySelectorAll('[data-askbtn]')];
-ok(/Goods には/.test(ansT)&&/参考: マニュアル 7/.test(ansT)&&/根拠: manual · 7 保険/.test(ansT),'답 · 「参考: マニュアル」 · 根거 표시',ansT.slice(0,200));
+ok(/Goods には/.test(ansT)&&/参考: マニュアル 7/.test(ansT)&&/根拠: manual · 7 保険/.test(ansT),'답 · 「参考: マニュアル」 · 근거 표시',ansT.slice(0,200));
 ok(btns.length===1&&btns[0].textContent==='保険タブを開く'&&/押すのは担当/.test(ansT),'버튼 = 허용된 것만 (메일 · 값 = 안 보임)',btns.map(b=>b.textContent));
 const wB=W.writes.length;
 btns[0].click();
@@ -188,7 +188,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,a);
   await X.until(()=>urgPuts().length===n0+1);
   const p1=urgPuts()[n0], u1=decodeURIComponent(p1.url), b1=JSON.parse(typeof p1.body==='string'?p1.body:await p1.body.text()), day8=DOC.urgDay8(Date.now());
   ok(u1.indexOf('/root:/古紙/-. AI 活用/D-00/_actions/urgent/'+day8+'_'+String(b1.no).padStart(3,'0')+'.json:/content?@microsoft.graph.conflictBehavior=fail')>0,'PUT = _actions/urgent/{今日}_{nnn}.json · 새 파일만',u1);
-  ok(b1.kind==='urgent_request'&&b1.reason==='今日 CUT の S/I が開けない'&&b1.question==='S/I が開けません'&&b1.who==='tester@example.test'&&b1.tool_version==='0.48'&&b1.source==='screen','급한 의뢰 JSON (이유 · 질문 · 누가 · 판)',b1);
+  ok(b1.kind==='urgent_request'&&b1.reason==='今日 CUT の S/I が開けない'&&b1.question==='S/I が開けません'&&b1.who==='tester@example.test'&&/^0\.48(?:\.\d+)?$/.test(b1.tool_version)&&b1.source==='screen','급한 의뢰 JSON (이유 · 질문 · 누가 · 판)',b1);
   await X.until(()=>/急ぎ依頼を受け付けました/.test(d2.getElementById('dtUrgSt').textContent));
   ok(/管理者が確認します/.test(d2.getElementById('dtUrgSt').textContent),'「急ぎ依頼を受け付けました（No.…）。管理者が確認します。」');
   /* 改善依頼 — 같은 번호가 이미 있으면 (409) 다음 번호 */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48</title>
+<title>LEENAI D-00 書類ツール v0.48.1</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -7971,7 +7971,9 @@ function askCardBl(iv, id){ const I=DOC.up(iv), X=(S.blChk||{})[I]||{}, rec=X.re
   const c=Object.assign(askCardIv(I), {row:'B/L チェック'});
   if(it){ c.line=(it.minor?'△ ':'✗ ')+(it.label||''); c.why=it.why||''; c.lc_quote=String(it.want||'').slice(0,800); c.source=it.src||''; c.bl_near=String(it.near||'').slice(0,800); c.cls=it.cls||''; if(fname) c.file=fname; }
   return c; }
-function askLines(c){ return Object.keys(c||{}).filter(k=>k!=='iv').map(k=>'<div><span class="dt-note">'+esc(k)+'</span> '+esc(Array.isArray(c[k])?c[k].join(' / '):c[k])+'</div>').join(''); }
+/* v0.48.1 (R4 · K3): 見出し = 日本語 (中の名前 next · why · cells … は出さない · 送る JSON はそのまま) */
+const ASK_CARD_JA = {next:'次にやること', why:'理由', due:'期限', more:'ほかにやること', contract:'契約', etd:'ETD', cells:'段階', row:'行', line:'判定', lc_quote:'L/C の文', source:'出所', bl_near:'B/L のいちばん近い文', cls:'種類', file:'ファイル'};
+function askLines(c){ return Object.keys(c||{}).filter(k=>k!=='iv').map(k=>'<div><span class="dt-note">'+esc(ASK_CARD_JA[k]||'その他')+'</span> '+(Array.isArray(c[k])?c[k].map(x=>esc(x)).join('<br>'):esc(c[k]))+'</div>').join(''); }
 function askOpen(ctx){ const V=DOC.V48, x=ctx||{scope:'global'}; ASKS.cur={ctx:x, id:'', t0:0, rep:null}; const seq=++ASKS.seq;
   modal('<div class="dt-h">'+esc(x.scope==='iv'?V.TITLE_IV.replace('{iv}',x.iv):V.TITLE)+'</div>'+
     (x.card&&Object.keys(x.card).length>1?'<details class="dt-note" style="margin:4px 0"><summary>'+esc(V.CTX)+'</summary>'+askLines(x.card)+'</details>':'')+
@@ -8019,9 +8021,10 @@ async function improvePut(p, body){ const kind=DOC.guardUrg(p, body, 'improve');
 function urgOpen(kind, seq){ const R=DOC.V48R3, box=$('dtUrgBox'); if(!box||ASKS.seq!==seq) return;
   box.innerHTML='<div class="dt-card" style="padding:8px 10px;margin-top:6px"><div class="dt-h">'+esc(kind==='urgent'?DOC.V48.URGENT:DOC.V48.IMPROVE)+'</div>'+
     '<div class="dt-note">'+esc(R.HINT[kind])+'</div><label class="dt-note">'+esc(R.REASON)+'</label>'+
-    '<input class="dt-in" id="dtUrgReason" style="width:100%" maxlength="'+R.REASON_MAX+'" placeholder="'+esc(R.REASON_PH[kind])+'">'+
+    '<input class="dt-in" id="dtUrgReason" style="width:100%;height:34px;font-size:14px" maxlength="'+R.REASON_MAX+'" placeholder="'+esc(R.REASON_PH[kind])+'">'+
     '<div id="dtUrgSt" class="dt-note"></div><div class="dt-actions"><button class="dt-btn" id="dtUrgGo">'+esc(R.GO)+'</button><button class="dt-btn ghost" id="dtUrgBack">'+esc(R.BACK)+'</button></div></div>';
-  $('dtUrgBack').onclick=()=>{ box.innerHTML=''; }; $('dtUrgGo').onclick=()=>urgSend(kind, seq); }
+  $('dtUrgBack').onclick=()=>{ box.innerHTML=''; };
+  $('dtUrgGo').onclick=()=>{ const s=$('dtUrgSt'); if(s){ s.textContent=''; s.className='dt-note'; } const p=urgSend(kind, seq); if(s&&s.textContent===R.NO_REASON) s.className='dt-note dt-c-diff'; return p; }; }   // v0.48.1 (R4): 理由なし = 赤
 async function urgSend(kind, seq){ const R=DOC.V48R3, C=ASKS.cur, st=$('dtUrgSt'), g=$('dtUrgGo'), inp=$('dtUrgReason'); if(!C||!inp||ASKS.seq!==seq) return;
   const reason=inp.value.replace(/\s+/g,' ').trim(); if(!reason){ st.textContent=R.NO_REASON; return; }
   const q=$('dtAskQ'), ms=Date.now(), day8=DOC.urgDay8(ms), put=kind==='urgent'?urgentPut:improvePut; g.disabled=true; inp.disabled=true;
@@ -8039,7 +8042,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48', date:'2026-12-01',
+  sys:'D-00', name:'書類ツール', version:'0.48.1', date:'2026-12-01',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
