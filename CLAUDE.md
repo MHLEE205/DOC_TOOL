@@ -39,7 +39,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 
 ## 4. 지켜야 할 규칙
 
-1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 · v0.45 · v0.46 = 2026-11-30 · v0.47 ~ v0.47.4 = 2026-12-01)
+1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 · v0.45 · v0.46 = 2026-11-30 · v0.47 ~ v0.47.4 · v0.48 = 2026-12-01)
 2. **푸터** 「✦ Powered by LEENAI Automation System」 유지.
 3. 고칠 때마다 **전체 문법 · 앞뒤 흐름을 다시 검토** (`node tests/check.js` + 해당 화면 흐름 시험).
 4. **기존 TOOL 은 건드리지 않는다** — D-01 · D-02 · D-03 · D-04 · C-01 · `CONTRACT_SEND` (acl_bench · a1_bench · compass_write_test) 는 새 창으로 여는 것만.
@@ -358,6 +358,9 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
   - S/I 탭 L/C: ① `lcPoints` 「この L/C の要点」 (번호 · 금액 ± 허용 · 기한 · 항구 · B/L の形 · 서류 · 통수 · Consignee / Notify · 47A) ② `reqNeed` 「確認が必要な行」 (不明 만 · OK / 直す) ③ 「この L/C の読み取りで OK」 (`dtReqLcOk` · 남은 줄 전부 OK 1 번 = 지금의 `reqNoteSave` · 不明 남으면 끔 · 끝 = 「読み取り OK（누가 · 언제）」 `reqLcOk`) · 전체 표 = 관리자 「詳細」 (접힘 · `reqView` = 全書類 1 번 · 期待 = `reqExpJa`). 직원 = 증명서 표는 NEW / THIRD 가 있을 때만.
   - S/I 추천 = `siMergeRows` (sino 같은 값 · 前回 · 今の COMPASS · 상태 같음 = 1 줄 「sino 1 · 2」 · 입력 `data-sns` = 두 sino 모두 · 工場 후보 줄 = 따로) · 왼쪽 목록 0 건 = 180 px (`v474-noside`) · 문서 보기 서류 없음 = 240 px (`dv-empty`) · チェックの流れ 期待 = `wantJa`.
   - 保存の入口: 置いた 줄 = 결과가 무엇이든 (取消 제외) 열린 목록 맨 위 + 토스트 1 번 · L/C 重複 + `_READ` 있음 = `lcDupMsg` 「この L/C は保存済みです（日時 · 読み取り vN · S/I 推薦 あり/なし）」 + 「契約を開く（S/I）」 (`siRecHas` = si_rec 이름 목록만) · 글자 있는 PDF 라도 종류 「その他」 + 이름 `SCAN_NAME` = 「L/C ですか？」 (`otherLcAsk` · 이유 `V474.OTHER_WHY`) · 이름 GOC · GỐC · ORIGINAL · 原本 = 「正本らしい」 (`lcOrigNote`). `LC_HEAD` 그대로.
+- **v0.48 (릴레이 R2 · R3 · 결정 #9 · 형님 「이건 바로 만들어줘」)** — 「AI相談」 (오른쪽 위 · Invoice 행 · B/L 체크 ✗ 행) = `_actions/ask/{日}/{ask_id}.json` (`askPut` · 문지기 `DOC.guardAsk` · 새 파일만) → RPA PC 의 ask 엔진 (레포 밖 · 1 분 · C-01 엔진 앱 · 쓰기 = `D-00/_actions/` 만) 이 `_actions/ask_reply/{id}.json` 에 답 · TOOL 은 AI 키 0.
+  - R3: 「急ぎで依頼」 (오늘 안 · CUT 당일 · 화면 막힘) · 「改善依頼」 (1 일 이상) = 이유 1 줄 필수 → `_actions/urgent/{yyyymmdd}_{nnn}.json` · `_actions/improve/…` (`urgentPut` · `improvePut` · 문지기 `DOC.guardUrg` · 새 파일만 · 409 = 다음 번호) · 릴레이 runner 가 relay 로 가져감 (급한 라운드 = 자동 시작 0). 안내 「回答は 1〜5 分」 · 5 분 넘게 답 없음 = 「AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ」 (`DOC.V48R3`).
+  - 쓰기 함수 = `askPut` · `urgentPut` · `improvePut` 만 새로 (`tests/v48.js` 가 v0.47.4 `60ddbd8` · wip/R2 `1198b02` 와 함수 비교 · `check.js` 쓰기 줄 = spPut 1 + 위 3).
 ## 6. 시작 · 끝 순서 (어느 PC 든)
 
 1. Drive `LEENAI(CLAUDE)/1. THOR/THOR_작업현황.md` 를 **먼저 읽는다**. 다른 PC 가 「작업 중」 이면 **시작하지 않고 형님께 보고**.

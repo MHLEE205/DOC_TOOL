@@ -46,7 +46,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v43.js','v0.43 — FD チェック (버튼 · 자동 0 · 鎖 fd 열) · 보험 CHECK-34 ~ 42C · 보험 탭 추천과 차이 · 당사 서류 ↔ B/L · 보험 · 요건 문구 · 통수 표 · 쓰기 함수 같음',[html]],
   ['v44.js','v0.44 — 판정 규칙 J1 ~ J6 (APPLICANT = 회사 이름 · 보험 날짜 · 번호 줄 · FREE TIME △ · 자유 줄 △ · 은행 도시 · Notify ✗ · B/L 형태) · 엔진 고정 (T2) · 별지 AI (T4) · 학습 L1 · L2 (누구나 · 기록 · 알림 · 되돌리기) · 바뀐 함수',[html]],
   ['v45.js','v0.45 — K1 L/C 지시 문장 = 값 · K2 S/I Consignee = L/C 글 그대로 (TO THE ORDER) · K3 ACL (D/R) B/L 형태 · K4 보험 날짜 · K5 前回 = 참고 (L/C どおり) · 바뀐 함수',[html]],
-  ['v48.js','v0.48 — AI相談 (右上 · Invoice 행 · B/L 체크 ✗ 행) · 질문 JSON (_actions/ask · 새 파일만 · 문지기 guardAsk) · 回答待ち · 답 · 근거 · 버튼 허용 목록 (チェックし直す · 済にする · タブ) · 누른 기록 · 急ぎ · 改善 = 準備中 · 쓰기 함수 = askPut 만',[html]],
+  ['v48.js','v0.48 — AI相談 (右上 · Invoice 행 · B/L 체크 ✗ 행) · 질문 JSON (_actions/ask · 새 파일만 · 문지기 guardAsk) · 回答待ち · 답 · 근거 · 버튼 허용 목록 (チェックし直す · 済にする · タブ) · 누른 기록 · 急ぎ · 改善 = 켬 (R3 · 理由 1 行 · urgentPut · improvePut · 停止中) · 쓰기 함수 = askPut 만',[html]],
   ['v47.js','v0.47 — V1 본선 · 컨테이너 · BKG = ✗ · V2 항구 · V3 당사 서류 B/L date · V4 COMPASS B/L date ✗ + 今日やること · V5 ETD 옆 표시 0 · Part ② S/I ↔ L/C 今日やること · Part ③ 이어짐 3 꼴 · 바뀐 함수',[html]],
   ['v472.js','v0.47.2 — R2A 옛 S/I 추천 저장본 (v0.38 前 · prevSi 없음): T/T = 열면 다시 만듦 (AI 0 · 새 파일) · 前回 칸 · 머리 번호 · 접기 · 「要確認」 = 不明 (규칙 꼴 = 確定) · L/C = 띠 + 버튼 · 쓰기 버튼 꺼짐 · 쓰기 함수 같음',[html]],
   ['v473.js','v0.47.3 — R2B 保険 (모든 S/I 明細 · CIF 자동 · T/T 문구) · 새 판 띠 · 自分（管理者 = 全員） · 期限なし（CUT 未定） · D-01 で読んだ L/C (목록만 · 확인 노랑) · 保存の入口 (案 · 같은 첨부 1 줄 · 保存済み L/C 見比べる · 形さん 0) · S/I 不明 (最近 3 件 · Trade Term) · 쓰기 함수 그대로'],

@@ -3973,7 +3973,34 @@ const DOC = (()=>{
     ((rep&&rep.buttons)||[]).forEach(b=>{ const a=String((b&&b.action)||''), iv=up(b&&b.iv), tab=String((b&&b.tab)||''); if(!V48.ACTIONS[a]||!iv||!V48.IV_RE.test(iv)||(A.length&&A.indexOf(iv)<0)) return;
       if(a==='open_tab'&&!V48.TABS[tab]) return; ok.push({action:a, iv, tab:a==='open_tab'?tab:'', kind:a==='open_tab'&&V48.CT_TABS.indexOf(tab)>=0?'ct':'iv', label:a==='open_tab'?V48.TABS[tab]+'タブを開く':V48.ACTIONS[a]}); });
     return ok.slice(0,3); }
-  return {/* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  /* ══════════ v0.48 R3 (指示書 D-00 R3) — 「急ぎで依頼」 (今日中 · CUT 当日 · 画面が止まる) · 「改善依頼」 (1 日以上) = 理由 1 行が必要 ·
+     _actions/urgent/{yyyymmdd}_{nnn}.json · _actions/improve/{yyyymmdd}_{nnn}.json (新しいファイルだけ · 門番 guardUrg) → RPA PC の runner が relay へ (急ぎ = 管理者が確認してから) ══════════ */
+  const V48R3 = {
+    URG_RE:/^古紙\/-\. AI 活用\/D-00\/_actions\/(urgent|improve)\/(\d{8})_(\d{3})\.json$/, REASON_MAX:200, Q_MAX:1000, A_MAX:600,
+    KINDS:{urgent:'urgent_request', improve:'improve_request'}, SCHEMA:{urgent:'d00_urgent/1', improve:'d00_improve/1'},
+    NOTE:'回答は 1〜5 分', STOP:'AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ',
+    HINT:{urgent:'今日中に必要な時（CUT 当日 · 画面が止まって仕事が進まない）', improve:'1 日以上かかってよい直し · 使いにくい所'},
+    REASON:'理由（1 行 · 必須）', REASON_PH:{urgent:'例: 今日 CUT の S/I が開けない', improve:'例: この表示が分かりにくい'}, GO:'依頼を送る', BACK:'やめる',
+    NO_REASON:'理由を 1 行で書いてください', SENT:{urgent:'急ぎ依頼を受け付けました（No.{n}）。管理者が確認します。', improve:'改善依頼を受け付けました（No.{n}）。'}, SENT_NG:'送れませんでした: '
+  };
+  const urgDay8 = ms => new Date(ms+9*3600e3).toISOString().slice(0,10).replace(/-/g,'');   /* 日本の日付 yyyymmdd */
+  const urgPath = (kind, day8, n) => V48.ROOT+(kind==='urgent'?'urgent/':'improve/')+day8+'_'+String(n).padStart(3,'0')+'.json';
+  /* 次の番号 — その日の名前の最大 + 1 (同じ番号 = conflictBehavior=fail で 409 → もう 1 つ先) */
+  function urgNext(names, day8){ let m=0; (names||[]).forEach(x=>{ const r=/^(\d{8})_(\d{3})\.json$/.exec(String(x||'')); if(r&&r[1]===day8) m=Math.max(m,+r[2]); }); return m+1; }
+  function urgMake(o){ const x=o||{}, k=x.kind==='urgent'?'urgent':'improve', ms=x.ms||Date.now();
+    return {schema:V48R3.SCHEMA[k], source:'screen', kind:V48R3.KINDS[k], no:+x.no||0, at:new Date(ms+9*3600e3).toISOString().slice(0,19)+'+09:00', who:String(x.who||''),
+      iv:x.iv?up(x.iv):'', tab:String(x.tab||''), ask_id:String(x.ask_id||''), reason:String(x.reason||'').replace(/\s+/g,' ').trim().slice(0,V48R3.REASON_MAX),
+      question:String(x.question||'').trim().slice(0,V48R3.Q_MAX), answer:String(x.answer||'').slice(0,V48R3.A_MAX), card:askCardClean(x.card), tool_version:String(x.ver||''),
+      powered:'✦ Powered by LEENAI Automation System'}; }
+  /* 門番 — urgent/ · improve/ の 決まった名前 · 中身の形 (種類 · 番号 = 名前 · 理由 1 行) だけ */
+  function guardUrg(p, body, want){ const t=String(body||''); if(t.length>V48.MAX_BYTES) throw new Error('依頼: 大きすぎます');
+    const m=V48R3.URG_RE.exec(String(p||'')); if(!m) throw new Error('依頼の場所ではありません: '+p);
+    if(want&&m[1]!==want) throw new Error('依頼の種類が違います: '+p);
+    let j; try{ j=JSON.parse(t); }catch(e){ throw new Error('依頼: JSON ではありません'); }
+    const r=String((j&&j.reason)||'');
+    if(!j||j.kind!==V48R3.KINDS[m[1]]||j.schema!==V48R3.SCHEMA[m[1]]||+j.no!==+m[3]||!r.trim()||/[\r\n]/.test(r)||r.length>V48R3.REASON_MAX||String(j.question||'').length>V48R3.Q_MAX||(j.iv&&!V48.IV_RE.test(String(j.iv)))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('依頼の形が違います');
+    return m[1]; }
+  return {/* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -7951,10 +7978,11 @@ function askOpen(ctx){ const V=DOC.V48, x=ctx||{scope:'global'}; ASKS.cur={ctx:x
     '<textarea class="dt-in" id="dtAskQ" rows="4" style="width:100%" maxlength="'+V.MAX_TEXT+'" placeholder="'+esc(V.PH)+'"></textarea>'+
     '<div id="dtAskSt" class="dt-note" style="margin:4px 0"></div><div id="dtAskA"></div>'+
     '<div class="dt-actions"><button class="dt-btn" id="dtAskSend">'+esc(V.SEND)+'</button>'+
-    '<button class="dt-btn ghost" id="dtAskUrgent" disabled title="'+esc(V.SOON)+'">'+esc(V.URGENT)+'（'+esc(V.SOON)+'）</button>'+
-    '<button class="dt-btn ghost" id="dtAskImprove" disabled title="'+esc(V.SOON)+'">'+esc(V.IMPROVE)+'（'+esc(V.SOON)+'）</button>'+
-    '<button class="dt-btn ghost" data-close>'+esc(V.CLOSE)+'</button></div>');
-  $('dtAskSend').onclick=()=>askSend(seq); }
+    '<button class="dt-btn ghost" id="dtAskUrgent" title="'+esc(DOC.V48R3.HINT.urgent)+'">'+esc(V.URGENT)+'</button>'+
+    '<button class="dt-btn ghost" id="dtAskImprove" title="'+esc(DOC.V48R3.HINT.improve)+'">'+esc(V.IMPROVE)+'</button>'+
+    '<button class="dt-btn ghost" data-close>'+esc(V.CLOSE)+'</button></div><div id="dtUrgBox"></div>'+
+    '<div class="dt-note" id="dtAskNote">'+esc(DOC.V48R3.NOTE)+'</div>');
+  $('dtAskSend').onclick=()=>askSend(seq); $('dtAskUrgent').onclick=()=>urgOpen('urgent', seq); $('dtAskImprove').onclick=()=>urgOpen('improve', seq); }
 async function askSend(seq){ const V=DOC.V48, C=ASKS.cur, q=$('dtAskQ'), st=$('dtAskSt'), b=$('dtAskSend'); if(!C||!q) return;
   const text=q.value.trim(); if(!text){ st.textContent=V.EMPTY; return; }
   const a=DOC.askMake({code:S.me.code||'X', who:(LEENAI.user&&LEENAI.user.email)||'', scope:C.ctx.scope, iv:C.ctx.iv, tab:C.ctx.tab||S.curTab||'', card:C.ctx.card, text, ver:CFG.version, ms:Date.now(), rnd:Math.random().toString(36).slice(2,6)});
@@ -7963,7 +7991,7 @@ async function askSend(seq){ const V=DOC.V48, C=ASKS.cur, q=$('dtAskQ'), st=$('d
   C.id=a.ask_id; C.t0=Date.now(); C.ask=a; st.textContent=V.WAIT; askWait(seq); }
 async function askWait(seq){ const V=DOC.V48, C=ASKS.cur;
   while(ASKS.seq===seq&&C&&!C.rep){ const el=$('dtAskSt'); if(!el) return; const s=Math.round((Date.now()-C.t0)/1000);
-    if(Date.now()-C.t0>V.MAX_MS){ el.textContent=V.TIMEOUT; return; } el.textContent=V.WAIT_N.replace('{s}',s);
+    if(Date.now()-C.t0>V.MAX_MS){ el.textContent=DOC.V48R3.STOP; el.className='dt-note dt-c-diff'; return; } el.textContent=V.WAIT_N.replace('{s}',s);
     const r=await askReplyGet(C.id).catch(()=>null); if(ASKS.seq!==seq) return; if(r){ C.rep=r; askShow(r); return; }
     await sleep(V.POLL_MS); } }
 function askShow(rep){ const V=DOC.V48, C=ASKS.cur, el=$('dtAskA'), st=$('dtAskSt'); if(!el||!C) return; if(st) st.textContent='';
@@ -7983,6 +8011,27 @@ async function askBtnGo(b, el){ const C=ASKS.cur; if(!b||!C||!C.id) return; if(e
     if(b.action==='recheck'){ const tab=C.ctx.tab==='acl'?'acl':'bl'; await openIv(b.iv, tab);
       if(tab==='bl'){ S.blChkPdf={}; await blChkRun(DOC.up(b.iv)); } else { const r=$('dtAclRun'); if(r) r.click(); } } }
   catch(e){ toast('開けません: '+e.message,'danger'); } }
+/* ══════════ v0.48 R3 — 「急ぎで依頼」 · 「改善依頼」 (理由 1 行 · 必須) — 書く = urgentPut · improvePut (門番 DOC.guardUrg · 新しいファイルだけ) ══════════ */
+async function urgentPut(p, body){ const kind=DOC.guardUrg(p, body, 'urgent'); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':'application/json'},body:new Blob([body],{type:'application/json'})});
+  if(!r.ok){ const e=await r.json().catch(()=>({})); const x=new Error('SP PUT '+r.status+': '+(e.error&&e.error.message||'')); x.status=r.status; throw x; } return {kind, res:await r.json().catch(()=>({}))}; }
+async function improvePut(p, body){ const kind=DOC.guardUrg(p, body, 'improve'); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':'application/json'},body:new Blob([body],{type:'application/json'})});
+  if(!r.ok){ const e=await r.json().catch(()=>({})); const x=new Error('SP PUT '+r.status+': '+(e.error&&e.error.message||'')); x.status=r.status; throw x; } return {kind, res:await r.json().catch(()=>({}))}; }
+function urgOpen(kind, seq){ const R=DOC.V48R3, box=$('dtUrgBox'); if(!box||ASKS.seq!==seq) return;
+  box.innerHTML='<div class="dt-card" style="padding:8px 10px;margin-top:6px"><div class="dt-h">'+esc(kind==='urgent'?DOC.V48.URGENT:DOC.V48.IMPROVE)+'</div>'+
+    '<div class="dt-note">'+esc(R.HINT[kind])+'</div><label class="dt-note">'+esc(R.REASON)+'</label>'+
+    '<input class="dt-in" id="dtUrgReason" style="width:100%" maxlength="'+R.REASON_MAX+'" placeholder="'+esc(R.REASON_PH[kind])+'">'+
+    '<div id="dtUrgSt" class="dt-note"></div><div class="dt-actions"><button class="dt-btn" id="dtUrgGo">'+esc(R.GO)+'</button><button class="dt-btn ghost" id="dtUrgBack">'+esc(R.BACK)+'</button></div></div>';
+  $('dtUrgBack').onclick=()=>{ box.innerHTML=''; }; $('dtUrgGo').onclick=()=>urgSend(kind, seq); }
+async function urgSend(kind, seq){ const R=DOC.V48R3, C=ASKS.cur, st=$('dtUrgSt'), g=$('dtUrgGo'), inp=$('dtUrgReason'); if(!C||!inp||ASKS.seq!==seq) return;
+  const reason=inp.value.replace(/\s+/g,' ').trim(); if(!reason){ st.textContent=R.NO_REASON; return; }
+  const q=$('dtAskQ'), ms=Date.now(), day8=DOC.urgDay8(ms), put=kind==='urgent'?urgentPut:improvePut; g.disabled=true; inp.disabled=true;
+  let names=[]; try{ names=((await spChildren(DOC.V48.ROOT+kind))||[]).map(x=>x.name); }catch(e){}
+  let n=DOC.urgNext(names, day8);
+  for(let k=0;k<5;k++,n++){ const o=DOC.urgMake({kind, no:n, ms, who:(LEENAI.user&&LEENAI.user.email)||'', iv:C.ctx.iv, tab:C.ctx.tab||S.curTab||'', ask_id:C.id||'', reason,
+      question:(C.ask&&C.ask.text)||(q?q.value:''), answer:C.rep&&C.rep.answer, card:C.ctx.card, ver:CFG.version});
+    try{ await put(DOC.urgPath(kind, day8, n), JSON.stringify(o, null, 1)); st.textContent=R.SENT[kind].replace('{n}', day8+'_'+String(n).padStart(3,'0')); return; }
+    catch(e){ if(e.status===409) continue; st.textContent=R.SENT_NG+e.message; g.disabled=false; inp.disabled=false; return; } }
+  st.textContent=R.SENT_NG+'409'; g.disabled=false; inp.disabled=false; }
 /* 行の 「AI相談」 (Invoice の行 · B/L チェックの ✗ の行) — 文書全体で 1 か所 (行を作る関数の中のボタンは data-ask だけ) */
 document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-ask]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const iv=b.dataset.askiv||(S.cur&&S.cur.iv)||''; if(b.dataset.ask==='bl') askOpen({scope:'iv', iv:DOC.up(iv), tab:'bl', card:askCardBl(iv, b.dataset.askid)});

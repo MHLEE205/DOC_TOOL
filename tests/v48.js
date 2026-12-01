@@ -1,6 +1,6 @@
 /* v0.48 시험 (지시서 D-00 R2 · AI 相談 ①) — 가짜 거래처 (example.test · TEST) · 네트워크 없음. node v48.js [html]
    右上 「AI相談」 · Invoice の行 · B/L チェックの ✗ の行 → 質問 JSON (_actions/ask/{日}/{ask_id}.json · 新しいファイルだけ · 門番 guardAsk)
-   → 「回答待ち」 → 答え (ask_reply/ · 読むだけ) · 根拠 · ボタン (チェックし直す · 済にする · タブを開く だけ · 押した記録 ask_click/) · 「急ぎで依頼」 · 「改善依頼」 = 準備中
+   → 「回答待ち」 → 答え (ask_reply/ · 読むだけ) · 根拠 · ボタン (チェックし直す · 済にする · タブを開く だけ · 押した記録 ask_click/) · 「急ぎで依頼」 · 「改善依頼」 = R3 = 켬 (理由 1 行 · urgentPut · improvePut)
    쓰기 함수 문자 대조 (v0.47.1 899b796 ↔ v0.48) — 새 쓰기 = askPut 하나 · 그 밖 0 */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
@@ -60,14 +60,19 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
   const A=fns(old), B=fns(HTML), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
   const ALLOW=['doc-app:v8Next','doc-app:blChkTbl'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = 행의 버튼 2 곳 (v8Next · blChkTbl) 만 ('+changed.length+': '+changed.join(' ')+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
-  ok(added.every(k=>/^doc-(?:core|app):(?:ask[A-Z][A-Za-z]*|guardAsk)$/.test(k)),'새 함수 = ask… 만 ('+added.join(' ')+')',added);
+  ok(added.every(k=>/^doc-(?:core|app):(?:ask[A-Z][A-Za-z]*|guardAsk|urg[A-Z][A-Za-z]*|guardUrg|urgentPut|improvePut)$/.test(k)),'새 함수 = ask… · urg… (R3) 만 ('+added.join(' ')+')',added);
   const writers=added.filter(k=>/method:'(?:PUT|POST|PATCH|DELETE)'|\.upsert\(|graphMail\(|spPut\(|dvWrite\(|stateWrite\(/.test(B[k]));
-  ok(JSON.stringify(writers)===JSON.stringify(['doc-app:askPut']),'새 쓰기 함수 = askPut 하나',writers);
+  ok(JSON.stringify(writers)===JSON.stringify(['doc-app:askPut','doc-app:urgentPut','doc-app:improvePut']),'새 쓰기 함수 = askPut · urgentPut · improvePut (R3 허용) 만',writers);
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','ptSaveTs','graphMail','mail30Create','chainUpdate','spPut','stateWrite','manDoneWrite','autoRecord','spMoveOld','blChkSave','oblRun','reqNoteSave','fdRun','lcReadNow','lcSaveDo','blChkRun','aclAutoDraftRun','dropSave','certAdd','learnSave','manDoneModal','manUndo','graphFetch','spText','spChildren']
     .forEach(n=>ok(A['doc-app:'+n]===undefined||B['doc-app:'+n]===A['doc-app:'+n],'같음 = '+n));
   ['guardDv','guardMail','guardSave','guardPortal','guardChain','guardLc','guardReq','guardOut','guardLearn','guardUndo','judgeIv','todoRow'].forEach(n=>ok(A['doc-core:'+n]===undefined||B['doc-core:'+n]===A['doc-core:'+n],'같음 = '+n));
   const strip=h=>h.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"`])\/\/[^\n]*/g,'$1');
-  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length+1,'PUT 줄 = 전 + 1 (askPut)'); }
+  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length+3,'PUT 줄 = 전 + 3 (askPut · urgentPut · improvePut)');
+  /* R3: wip/R2 (1198b02 = R2 + v0.47.4) ↔ 지금 — 바뀐 함수 = askOpen (버튼 켬 · 안내) · askWait (停止中) 만 · askPut · guardAsk 문자 그대로 */
+  let r2=''; try{ r2=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1198b02:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
+  if(r2){ const C2=fns(r2), ch2=Object.keys(B).filter(k=>C2[k]!==undefined&&C2[k]!==B[k]), gone2=Object.keys(C2).filter(k=>B[k]===undefined);
+    ok(JSON.stringify(ch2.sort())===JSON.stringify(['doc-app:askOpen','doc-app:askWait'])&&!gone2.length,'R3 바뀐 함수 = askOpen · askWait 만 (wip/R2 기준)',{ch2,gone2});
+    ['doc-app:askPut','doc-core:guardAsk','doc-core:askBtns','doc-app:askBtnGo','doc-app:askSend'].forEach(k=>ok(C2[k]===B[k],'R3 같음 = '+k)); } }
 else console.log('  (git 기록 없음 — 비교 생략)');
 ok(/^async function askPut\(p, body\)\{ const kind=DOC\.guardAsk\(p, body\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML),'askPut = 첫 줄에 문지기 · 새 파일만 (conflictBehavior=fail)');
 ok(!/api\.anthropic\.com[^\n]*ask/i.test(HTML)&&!new RegExp('sk'+'-an'+'t').test(HTML)&&!/x-api-key[^\n]*ask/i.test(HTML),'AI 相談 = TOOL 이 AI 를 직접 부르지 않음 (키 0)');
@@ -82,7 +87,8 @@ const w0=W.writes.length;
 hb.onClick(); await X.sleep(5);
 ok(!d.getElementById('dtModal').hidden&&d.getElementById('dtAskQ')&&/AI相談/.test(d.querySelector('#dtModalBox .dt-h').textContent),'창이 열림 (질문 칸)');
 const ur=d.getElementById('dtAskUrgent'), im=d.getElementById('dtAskImprove');
-ok(ur&&ur.disabled&&/急ぎで依頼/.test(ur.textContent)&&/準備中/.test(ur.textContent)&&im&&im.disabled&&/改善依頼/.test(im.textContent),'「急ぎで依頼」 · 「改善依頼」 = 자리만 (準備中 · 눌리지 않음)');
+ok(ur&&!ur.disabled&&ur.textContent==='急ぎで依頼'&&im&&!im.disabled&&im.textContent==='改善依頼'&&!/準備中/.test(d.getElementById('dtModalBox').textContent),'「急ぎで依頼」 · 「改善依頼」 = 켬 (R3 · 準備中 없음)');
+ok(/回答は 1〜5 分/.test(d.getElementById('dtAskNote').textContent),'안내 한 줄 「回答は 1〜5 分」');
 d.getElementById('dtAskSend').click(); await X.sleep(5);
 ok(/質問を書いてください/.test(d.getElementById('dtAskSt').textContent)&&W.writes.length===w0,'빈 글 = 보내지 않음 (쓰기 0)');
 d.getElementById('dtAskQ').value='保険の Goods に何を書きますか';
@@ -149,7 +155,53 @@ const wE=W.writes.length; let rej=''; await ev("askPut('古紙/-. AI 活用/D-00
 ok(/AI 相談の場所ではありません/.test(rej)&&W.writes.length===wE,'askPut 으로 doc_tool/ = 거부 · 쓰기 0',rej);
 /* 5 분 = 그만 기다림 */
 ev('DOC.V48.MAX_MS=60'); hb.onClick(); await X.sleep(5); d.getElementById('dtAskQ').value='テスト'; d.getElementById('dtAskSend').click();
-await X.until(()=>/5 分たっても/.test(d.getElementById('dtAskSt').textContent),3000);
-ok(true,'답이 안 오면 「5 分たっても…」 (최대 대기)');
+await X.until(()=>/AI相談 停止中/.test(d.getElementById('dtAskSt').textContent),3000);
+ok(d.getElementById('dtAskSt').textContent==='AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ','5 分 넘게 답 없음 = 「AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ」');
 ev('closeModal()');
+
+/* ══════════ R3 — 急ぎで依頼 · 改善依頼 (理由 1 行 · urgentPut · improvePut · 門番 guardUrg · 新しいファイルだけ) ══════════ */
+console.log('R3 急ぎで依頼 · 改善依頼');
+const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,a);
+{ const d8='20261201';
+  eq([DOC.urgNext([],d8),DOC.urgNext(['20261201_001.json','20261201_007.json','20261130_009.json','x.json'],d8)],[1,8],'번호 = 그날 최대 + 1');
+  eq([DOC.urgPath('urgent',d8,3),DOC.urgPath('improve',d8,12)],['古紙/-. AI 活用/D-00/_actions/urgent/20261201_003.json','古紙/-. AI 活用/D-00/_actions/improve/20261201_012.json'],'경로 = _actions/urgent · improve/{yyyymmdd}_{nnn}.json');
+  const u=DOC.urgMake({kind:'urgent',no:3,ms:Date.UTC(2026,11,1,1,0,0),who:'a@example.test',iv:'tst-01',reason:' 今日 CUT \n の S/I ',question:'Q',card:{iv:'TST-01',x:{deep:1}}});
+  ok(u.schema==='d00_urgent/1'&&u.kind==='urgent_request'&&u.no===3&&u.iv==='TST-01'&&u.reason==='今日 CUT の S/I'&&u.at==='2026-12-01T10:00:00+09:00'&&!('x' in u.card)&&/✦/.test(u.powered),'urgMake (1 줄 이유 · 판 · 시각 JST · card 얕게)',u);
+  const P=DOC.urgPath('urgent',d8,3), J=JSON.stringify(u);
+  ok(DOC.guardUrg(P,J,'urgent')==='urgent','문지기 통과 (urgent)');
+  const bad=[[DOC.urgPath('improve',d8,3),J,'improve','종류 다름 (improve 칸에 urgent)'],[P,J,'improve','want 다름'],[DOC.urgPath('urgent',d8,4),J,'urgent','번호 ≠ 이름'],
+    [P,JSON.stringify(Object.assign({},u,{reason:''})),'urgent','이유 없음'],[P,JSON.stringify(Object.assign({},u,{reason:'a\nb'})),'urgent','이유 2 줄'],[P,JSON.stringify(Object.assign({},u,{reason:'x'.repeat(201)})),'urgent','이유 200 자 넘음'],
+    [P,'not json','urgent','JSON 아님'],[P,JSON.stringify(Object.assign({},u,{card:[1]})),'urgent','card 목록'],[P,'x'.repeat(70000),'urgent','64 KB'],
+    ['古紙/-. AI 活用/D-00/_actions/ask/2026-12-01/x.json',J,'urgent','ask/ 칸'],['古紙/-. AI 活用/D-00/doc_tool/urgent/20261201_003.json',J,'urgent','doc_tool/'],
+    ['HANNYU_TOOL/_actions/urgent/20261201_003.json',J,'urgent','C-01 _actions'],['古紙/-. AI 活用/D-00/_actions/urgent/../doc_tool/20261201_003.json',J,'urgent','..'],[DOC.urgPath('urgent',d8,3)+'x',J,'urgent','이름 꼴']];
+  bad.forEach(b=>{ let e=''; try{ DOC.guardUrg(b[0],b[1],b[2]); }catch(x){ e=x.message; } ok(!!e,'문지기 거부 — '+b[3],e); });
+  ok(/^async function urgentPut\(p, body\)\{ const kind=DOC\.guardUrg\(p, body, 'urgent'\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML)&&/^async function improvePut\(p, body\)\{ const kind=DOC\.guardUrg\(p, body, 'improve'\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML),'urgentPut · improvePut = 첫 줄에 문지기 · 새 파일만'); }
+{ const w2=await X.page(W,{first:true, ls:{doc_tool_who:'all'}}), d2=w2.document, e2=s=>w2.eval(s); e2('DOC.V48.POLL_MS=30');
+  const hb2=w2.__btns.find(b=>b.label==='AI相談'); const urgPuts=()=>W.writes.filter(x=>x.method==='PUT'&&/_actions\/(?:urgent|improve)\//.test(decodeURIComponent(x.url)));
+  const n0=urgPuts().length, wq=W.writes.length;
+  hb2.onClick(); await X.sleep(5); d2.getElementById('dtAskQ').value='S/I が開けません';
+  d2.getElementById('dtAskUrgent').click(); await X.sleep(5);
+  ok(/今日中に必要な時/.test(d2.getElementById('dtUrgBox').textContent)&&d2.getElementById('dtUrgReason'),'急ぎで依頼 → 이유 칸 · 안내 (今日中 · CUT 当日 · 画面が止まる)');
+  d2.getElementById('dtUrgGo').click(); await X.sleep(5);
+  ok(/理由を 1 行で/.test(d2.getElementById('dtUrgSt').textContent)&&W.writes.length===wq,'이유 없음 = 보내지 않음 (쓰기 0)');
+  d2.getElementById('dtUrgReason').value='今日 CUT の S/I が開けない'; d2.getElementById('dtUrgGo').click();
+  await X.until(()=>urgPuts().length===n0+1);
+  const p1=urgPuts()[n0], u1=decodeURIComponent(p1.url), b1=JSON.parse(typeof p1.body==='string'?p1.body:await p1.body.text()), day8=DOC.urgDay8(Date.now());
+  ok(u1.indexOf('/root:/古紙/-. AI 活用/D-00/_actions/urgent/'+day8+'_'+String(b1.no).padStart(3,'0')+'.json:/content?@microsoft.graph.conflictBehavior=fail')>0,'PUT = _actions/urgent/{今日}_{nnn}.json · 새 파일만',u1);
+  ok(b1.kind==='urgent_request'&&b1.reason==='今日 CUT の S/I が開けない'&&b1.question==='S/I が開けません'&&b1.who==='tester@example.test'&&b1.tool_version==='0.48'&&b1.source==='screen','급한 의뢰 JSON (이유 · 질문 · 누가 · 판)',b1);
+  await X.until(()=>/急ぎ依頼を受け付けました/.test(d2.getElementById('dtUrgSt').textContent));
+  ok(/管理者が確認します/.test(d2.getElementById('dtUrgSt').textContent),'「急ぎ依頼を受け付けました（No.…）。管理者が確認します。」');
+  /* 改善依頼 — 같은 번호가 이미 있으면 (409) 다음 번호 */
+  const pf0=W.putFail; W.putFail=u=>/_actions\/improve\/\d{8}_001\.json/.test(u)?409:(pf0?pf0(u):0);
+  d2.getElementById('dtAskImprove').click(); await X.sleep(5);
+  ok(/1 日以上/.test(d2.getElementById('dtUrgBox').textContent),'改善依頼 → 안내 (1 日以上)');
+  d2.getElementById('dtUrgReason').value='表示が分かりにくい'; d2.getElementById('dtUrgGo').click();
+  await X.until(()=>urgPuts().length>=n0+2);
+  const p2=urgPuts()[urgPuts().length-1], b2=JSON.parse(typeof p2.body==='string'?p2.body:await p2.body.text());
+  ok(/_actions\/improve\//.test(decodeURIComponent(p2.url))&&b2.kind==='improve_request'&&b2.no>=2,'改善依頼 = _actions/improve/ · 번호 2 부터 (001 있음)',{url:decodeURIComponent(p2.url),no:b2.no});
+  ok(W.writes.slice(wq).every(x=>x.method==='PUT'&&/_actions\/(?:urgent|improve)\//.test(decodeURIComponent(x.url))),'의뢰 흐름의 쓰기 = _actions/urgent · improve 만');
+  const wE2=W.writes.length; let rj=''; await e2("urgentPut('古紙/-. AI 活用/D-00/doc_tool/x.json','{}')").catch(e=>{ rj=e.message; });
+  let rj2=''; await e2("improvePut(DOC.urgPath('urgent','20261201',9), JSON.stringify(DOC.urgMake({kind:'urgent',no:9,reason:'x'})))").catch(e=>{ rj2=e.message; });
+  ok(/依頼の場所ではありません/.test(rj)&&/依頼の種類が違います/.test(rj2)&&W.writes.length===wE2,'urgentPut → doc_tool = 거부 · improvePut → urgent/ = 거부 · 쓰기 0',[rj,rj2]);
+  W.putFail=pf0; e2('closeModal()'); }
 console.log((fail?'FAIL':'PASS')+' v48 — pass '+pass+' fail '+fail); process.exit(fail?1:0); })().catch(e=>{ console.log('FAIL v48 —',e&&e.stack||e); process.exit(1); });
