@@ -11,7 +11,7 @@ const L={lc_no:'TESTLC0044', applicant:{name:'SAMPLE TRADING CO., LTD'}, bl:{con
 const D=t=>DOC.blkDocText(t), find=(res,id)=>res.items.find(x=>x.id===id);
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[4567](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[4567](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.44 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[4-8](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[4-8](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.44 · 푸터');
 
 console.log('J1 (N109) APPLICANT = :50 회사 이름');
 ok(DOC.lcPartyName(raw,'50')==='SAMPLE TRADING CO., LTD'&&DOC.lcPartyName(raw,'59')==='SAMPLE SELLER CORPORATION','L/C :50 · :59 의 회사 이름 (계좌 줄 건너뜀)');

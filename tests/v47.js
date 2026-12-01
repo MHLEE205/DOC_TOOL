@@ -10,7 +10,7 @@ const HEAD='BILL OF LADING  B/L NO. TEST0001\nSHIPPER\nTEST SHIPPER CO\nCONSIGNE
 const BL=b=>DOC.blkDocText(HEAD+b), one=(txt,it)=>DOC.blkRun([it], BL(txt)).items[0];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.47(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.47(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.47 (title · CFG) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[78](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[78](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.47 (title · CFG) · 푸터');
 ok(typeof DOC.blkV47==='function'&&typeof DOC.stageRank==='function'&&DOC.V47,'DOC 에 V47 · blkV47 · stageRank');
 
 console.log('V1 (N123) 본선 · 컨테이너 · BKG 다름 = ✗');
@@ -116,7 +116,8 @@ console.log('v0.46 ↔ v0.47 — 바뀐 함수');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','5a3a4c5:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const cur=/version:'0\.47(?:\.\d+)?'/.test(HTML)?HTML:(()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','899b796:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })();   /* v0.48: この版 (v0.47.1) の commit と比べる — 後の版の変化は後の版の試験 */
+  const a=fns(old), b=fns(cur), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:blkList','doc-core:blkRun','doc-core:blkBox','doc-core:blkFindAll','doc-core:todoExtra','doc-app:blChkAi','doc-app:fdcRun','doc-app:todoExtraOf','doc-app:aclTabAfter','doc-app:loadAll','doc-app:renderTable','doc-app:dtRowHtml','doc-app:ivPanel','doc-app:renderIv','doc-app:v8RowHtml','doc-app:panelIv','doc-app:v8IvRowH','doc-app:renderIvSum','doc-core:blkBoxCheck'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = V1 ~ V5 · Part ② · ③ 만 ('+changed.length+': '+changed.join(' ')+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));

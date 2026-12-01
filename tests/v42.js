@@ -8,7 +8,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
 
 console.log('버전 · 푸터 · 부품 고정 (lc_req_lib v1.1)');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[234567](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[234567](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.42 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[2-8](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[2-8](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.42 · 푸터');
 const pin=HTML.match(/const LC_REQ = \{commit:'([0-9a-f]{40})', path:'([^']+)', sha256:'([0-9a-f]{64})', ver:'([^']+)'/); ok(!!pin&&['1.1','1.2'].indexOf(pin[4])>=0,'部品 = lc_req_lib v1.1 以上 · commit + sha256');
 const CS=path.join(__dirname,process.env.ACL_REPO||'../../CONTRACT_SEND'); let LIB=null, libSrc='';
 try{ libSrc=cp.execFileSync('git',['-C',CS,'show',pin[1]+':'+pin[2]],{maxBuffer:1<<24}).toString(); }catch(e){}

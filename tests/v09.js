@@ -190,7 +190,7 @@ console.log('11 쓰기 범위 grep');
   ok(sv.length>3000,'保存の入口 코드 찾음');
   ok(!/sendMail|createReply|\/send\b|isRead|\/move\b|\/copy\b|method\s*:\s*['"](?:POST|PATCH|DELETE)/.test(sv),'保存の入口: 메일 쓰기 · 이동 · 복사 · PATCH · DELETE 0');
   ok(!/graphFetch\([^)]*method/.test(sv)&&(sv.match(/spPut\(/g)||[]).length>=2,'保存の入口: 쓰기는 spPut (문지기) 로만');
-  ok((app.match(/method:'PUT'/g)||[]).length===1,'PUT 은 spPut 한 곳');
+  ok((app.replace(/^async function askPut\(p, body\)\{ const kind=DOC\.guardAsk\(p, body\);[^\n]*\n/m,'').match(/method:'PUT'/g)||[]).length===1,'PUT 은 spPut 한 곳 (v0.48: AI 相談 askPut = 문지기 guardAsk · check.js askLines)');
   ok(/conflictBehavior=fail/.test(app)&&!/conflictBehavior=(?:replace|rename)/.test(HTML),'replace · rename 0');
   ok(!/@[a-z0-9-]+\.(?:co\.jp|com|jp)\b/i.test(sv),'메일 주소 0'); }
 
