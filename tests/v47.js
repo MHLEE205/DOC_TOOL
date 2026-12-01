@@ -132,7 +132,8 @@ console.log('v0.47.1 — ACL タブ 見落とし報告 · 試験の行 (コメ�
   ok(!!f&&I.has('trialAppend')&&I.has('"ACL'),'aclTabAfter = 「試験中のチェック」 줄 (trialAppend · ACL) 이 코드 (주석 아님)');
   ok(!!f&&!/\/\*(?![\s\S]*?\*\/)/.test(f.src.split('\n').filter(l=>/\/\*/.test(l)&&!/\*\//.test(l.slice(l.indexOf('/*')))).join('\n')),'aclTabAfter = 줄 안에서 닫히지 않은 /* 0');
   let prev=''; try{ prev=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','fef91c5:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
-  if(prev&&/version:'0\.47\.1'/.test(HTML)){ const A=fnsA(prev), ch=Object.keys(B).filter(k=>A[k]&&A[k].src!==B[k].src), gone=Object.keys(A).filter(k=>!B[k]);
+  let p471=''; try{ p471=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','899b796:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}   /* v0.47.2: v0.47.1 の commit で比べる */
+  if(prev&&p471){ const A=fnsA(prev), B1=fnsA(p471), ch=Object.keys(B1).filter(k=>A[k]&&A[k].src!==B1[k].src), gone=Object.keys(A).filter(k=>!B1[k]);
     ok(ch.length===1&&ch[0]==='doc-app:aclTabAfter'&&!gone.length,'v0.47 ↔ v0.47.1 바뀐 함수 = aclTabAfter 하나 (주석 1 곳)',{ch,gone}); }
   else console.log('  (v0.47 기록 없음 또는 다른 판 — 비교 생략)'); }
 console.log((fail?'FAIL':'PASS')+' v47 — pass '+pass+' fail '+fail); process.exit(fail?1:0); })();

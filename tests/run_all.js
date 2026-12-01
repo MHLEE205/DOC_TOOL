@@ -48,6 +48,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v45.js','v0.45 — K1 L/C 지시 문장 = 값 · K2 S/I Consignee = L/C 글 그대로 (TO THE ORDER) · K3 ACL (D/R) B/L 형태 · K4 보험 날짜 · K5 前回 = 참고 (L/C どおり) · 바뀐 함수',[html]],
   ['v48.js','v0.48 — AI相談 (右上 · Invoice 행 · B/L 체크 ✗ 행) · 질문 JSON (_actions/ask · 새 파일만 · 문지기 guardAsk) · 回答待ち · 답 · 근거 · 버튼 허용 목록 (チェックし直す · 済にする · タブ) · 누른 기록 · 急ぎ · 改善 = 準備中 · 쓰기 함수 = askPut 만',[html]],
   ['v47.js','v0.47 — V1 본선 · 컨테이너 · BKG = ✗ · V2 항구 · V3 당사 서류 B/L date · V4 COMPASS B/L date ✗ + 今日やること · V5 ETD 옆 표시 0 · Part ② S/I ↔ L/C 今日やること · Part ③ 이어짐 3 꼴 · 바뀐 함수',[html]],
+  ['v472.js','v0.47.2 — R2A 옛 S/I 추천 저장본 (v0.38 前 · prevSi 없음): T/T = 열면 다시 만듦 (AI 0 · 새 파일) · 前回 칸 · 머리 번호 · 접기 · 「要確認」 = 不明 (규칙 꼴 = 確定) · L/C = 띠 + 버튼 · 쓰기 버튼 꺼짐 · 쓰기 함수 같음',[html]],
   ['v46.js','v0.46 — P1 순서 다름 = ✗ · P2 라벨 빠짐 = ✗ (N111 구분) · P3 번호 자리 · P4 COMPASS 값 = △ · ACL 訂正依頼 下書き (빈 줄 · 같은 줄 · 기호 줄) · 바뀐 함수',[html]],
   ['v42.js','v0.42 — B/L の形 (bl_form · OBL / SWB / Surrendered / ANY · 不明) · _READ (lc_read/2 · エンジンには lc_read/1) · U1 ~ U4 · HS 엄격 · 보험 Goods L/C 번호 · rcp@ CC なし · 空白 △ · 증명서 7 종 · 새 종류 · 제3자 · 쓰기 함수 같음',[html]],
   ['v41.js','v0.41 — L/C 書類別の要件 (lc_req/1 · 配分率 · 47A 풀기 · 예외) · 직원 확인 = 피드백 (L/C 원문과 어긋남 반영 0 · 새 파일만) · 보험 단계 (D-04 v1.8 · v2.2 · v2.3 · 대응표 · Goods 되풀이 0 · 대리점 = 신청 할 일) · 쓰기 함수 같음',[html]],

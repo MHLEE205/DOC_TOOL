@@ -15,7 +15,7 @@ console.log('버전 · ②-3 L/C 42C 원문');
   const out=DOC.siDeadlineFix(res,'90 DAYS AFTER BILL OF LADING DATE');
   eq([res.rec.sinos[1].crcf9_payment_deadline, res.rec.sinos[2].crcf9_payment_deadline, out.length, res.deadlineFix&&res.deadlineFix[0].sino],['90 DAYS AFTER BILL OF LADING DATE','90 DAYS AFTER BILL OF LADING DATE',1,'1'],'siDeadlineFix — 추천 · 仮 S/I 의 payment_deadline = 42C 원문 (다른 것만 고침 · 기록)');
   eq([DOC.siDeadlineFix({fieldHead:['crcf9_consignee'], rec:{sinos:{1:{crcf9_payment_deadline:'X'}}}},'Y').length, DOC.siDeadlineFix({rec:{sinos:{1:{}}}},'').length],[0,0],'칸이 없거나 42C 가 없으면 그대로');
-  ok(/const res=lc\?await siRecommend\(id,say(?:,\{pre:opt&&opt\.pre\})?\):await siTtRecommend\(id,say,\{tent\}\); await siDeadlineApply\(id,res\);/.test(HTML)&&/if\(saved\)\{ await siDeadlineApply\(id,saved\);/.test(HTML),'推薦 · 前回 · 仮 S/I · 저장한 추천 모두 siDeadlineApply'); }
+  ok(/const res=lc\?await siRecommend\(id,say(?:,\{pre:opt&&opt\.pre\})?\):await siTtRecommend\(id,say,\{tent\}\); await siDeadlineApply\(id,res\);/.test(HTML)&&/if\(saved\)\{ await siDeadlineApply\(id,saved\);|if\(old\) saved\.oldVer=old; await siDeadlineApply\(id,saved\);/.test(HTML),'推薦 · 前回 · 仮 S/I · 저장한 추천 모두 siDeadlineApply'); }
 
 console.log('②-1 試験 줄 = 1 묶음');
 { const W=X.world(), w=await X.page(W,{...INIT}); await X.until(()=>typeof w.eval('typeof trialAppend')==='string',5000);

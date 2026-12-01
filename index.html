@@ -949,6 +949,17 @@ const DOC = (()=>{
         if(classes.length===1){ o[col]=nv2; fixes.push({sino:sn, col, from:v, to:nv2}); bs[col]=Object.assign({},bs[col]||{}, {basis:V38.HS_FIXED.replace('{g}',okG[0].grade).replace('{m}',classes[0])+' ('+bad.join(' · ')+')', hs38:true}); }
         else bs[col]=Object.assign({},bs[col]||{}, {unk:true, flag:V38.HS_MULTI.replace('{n}',bad.join(' · '))}); }); });
     if(fixes.length) res.hs38=fixes; return fixes; }
+  /* ── v0.47.2 (R2A): v0.38 より前に保存した S/I 推薦 (前回の値 prevSi · 前回の明細 prevDet がない) — T/T · 仮 S/I = 開いた時に作り直す (AI 0) · L/C = 黄色の帯 + 「推薦を作り直す」 · 古いままでは書き込みボタンを押せない
+     「要確認」 で始まる flag = 不明 (理由 = flag) — v0.38 (N75) で 確定 にした形 (PO = 契約番号 · T/T なので空欄 · 前回 n 件のみ · 最近 3 件で違う (前回と同じ値)) と L/C で確定したライセンス番号は 確定 のまま ── */
+  const V472 = { BEFORE:38, OLD_UNK:'v0.37 以前', REMADE:'古い推薦を作り直しました（{o} → v{n}）',
+    OLD_BAND:'古い推薦（{o}）— 前回の比較・不明の判定がありません。「推薦を作り直す」を押してください', OLD_BTN:'推薦を作り直す', WRITE_OFF:'古い推薦のままでは書き込めません（作り直してから）',
+    FLAG_RE:/^\s*要確認/, FLAG_KEEP_RE:/PO = 契約番号|T\/T なので空欄|前回 \d+ 件のみ|最近 3 件で違う|L\/C で確定/ };
+  function siRecKind(res){ const k=res&&res.kind; if(k==='tt'||k==='tent') return k; if(k) return 'lc'; const e=String((res&&res.engine)||''); return /仮 S\/I/.test(e)?'tent':/T\/T|前回 S\/I コピー/.test(e)?'tt':'lc'; }
+  /* 古い推薦 = 判の文字 (書類ツール v0.NN) が v0.38 より前 → 'v0.NN' · 判の文字なし = T/T は prevSi なし · L/C は firstBank (v0.38 から) なし → 'v0.37 以前' · 新しい = '' */
+  function siRecOld(res){ if(!res||typeof res!=='object') return ''; const m=String(res.engine||'').match(/書類ツール v(\d+)\.(\d+)(?:\.(\d+))?/);
+    if(m) return (+m[1]===0&&+m[2]<V472.BEFORE)?'v'+m[1]+'.'+m[2]+(m[3]!=null?'.'+m[3]:''):'';
+    if(siRecKind(res)!=='lc') return res.prevSi?'':V472.OLD_UNK;
+    return ('firstBank' in res)?'':V472.OLD_UNK; }
   /* ── v0.38 N75: 欄の状態 = 確定 (色なし · 短い出所) / 不明 (黄 · 理由 1 行) の 2 つだけ ── */
   const SRC38 = s => { const x=String(s||''); if(/^LC|L\/C/i.test(x)){ const m=x.match(/(4[0-9][A-Z]|50|59|20|31[CD]|32B|42[CPAD]|44[A-F]|45A|46A|47A)/); return 'L/C'+(m?' '+m[1]:''); }
     if(/^PRIOR|前回|直前|最近/.test(x)) return V38.S_PREV; if(/CONTRACT|契約|販売明細/.test(x)) return V38.S_CT; if(/MASTER|マスター/.test(x)) return V38.S_MASTER; if(/学習/.test(x)) return V38.S_LEARN; if(/PLACEHOLDER|規則|T\/T/.test(x)) return V38.S_RULE; return x?x.slice(0,12):V38.S_RULE; };
@@ -970,6 +981,8 @@ const DOC = (()=>{
     if(!v&&pv&&!/T\/T なので空欄/.test(F)) return U(V38.EMPTY.replace('{f}',lab));
     if(b.learn) return K(V38.S_LEARN);
     if(b.hs38) return K(V38.S_MASTER);
+    /* v0.47.2 (R2A): 「要確認」 の flag (古い推薦の Trade Term · L/C の 2 回の判読 など) = 不明 · 規則で決まる形は下の 確定 */
+    if(V472.FLAG_RE.test(F)&&!V472.FLAG_KEEP_RE.test(F)) return U(F);
     if(/PO = 契約番号|T\/T なので空欄/.test(F)||(/po_vo|vo_no/.test(col)&&/X{2,}/.test(v))) return K(V38.S_RULE);
     const q=b.quote&&b.quote.length;
     if(x.lc&&!x.tt&&!q&&!String(b.source||'').trim()&&pv!=null&&v!==pv) return U(V38.NOSRC_DIFF);   // L/C 契約 · 根拠なし · 前回と違う
@@ -3845,7 +3858,7 @@ const DOC = (()=>{
     ((rep&&rep.buttons)||[]).forEach(b=>{ const a=String((b&&b.action)||''), iv=up(b&&b.iv), tab=String((b&&b.tab)||''); if(!V48.ACTIONS[a]||!iv||!V48.IV_RE.test(iv)||(A.length&&A.indexOf(iv)<0)) return;
       if(a==='open_tab'&&!V48.TABS[tab]) return; ok.push({action:a, iv, tab:a==='open_tab'?tab:'', kind:a==='open_tab'&&V48.CT_TABS.indexOf(tab)>=0?'ct':'iv', label:a==='open_tab'?V48.TABS[tab]+'タブを開く':V48.ACTIONS[a]}); });
     return ok.slice(0,3); }
-  return {/* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -6655,7 +6668,7 @@ async function learnPanel(){ const el=$('dtLearn'); if(!el) return; try{ const r
       try{ await spPut(DOC.OUT_ROOT+V.OFF_DIR+DOC.utcStamp(new Date())+'_'+Math.random().toString(36).slice(2,8)+'.json', JSON.stringify({key:r.key, act:b.dataset.act, at, user:(LEENAI.user&&LEENAI.user.email)||'', rule:{buyer:r.buyer, bank:r.bank, sino:r.sino, col:r.col, from:r.from, to:r.to}})); LEARN.at=0; learnPanel(); }catch(e){ toast(e.message,'warn'); b.disabled=false; } }; });
   }catch(e){ el.textContent=e.message; } }
 /* 今の S/I (COMPASS · 読むだけ) — S/I 済 の契約は まずこれを見せる (v0.2 #4) */
-S.siCur={}; S.siAuto={};
+S.siCur={}; S.siAuto={}; S.siRemade={};   /* v0.47.2 (R2A): 作り直した古い推薦 {from, at} */
 const cellV = v => { const s=String(v==null?'':v); return s.trim()===''?'<span class="dt-empty-v">(空欄)</span>':esc(s).replace(/\bX{2,}\b/gi,m=>'<span class="dt-xx">'+m+'</span>'); };
 /* v0.23 (N1 · N2): S/I の 相違の欄 — 別の契約番号 (doc-core) + CP-A04 (試験の行 · S.siCp) */
 S.siCp={};
@@ -6722,7 +6735,10 @@ function siTabHtml(r){
     :'<div class="dt-note">'+(ad?esc(res.engine)+' · '+esc(res.model)+' · 今回 US$ '+(+res.cost||0).toFixed(2)+' · '+Math.round((res.ms||0)/1000)+' 秒 · ':'')+esc(jstHM(res.at))+(res.lc&&res.lc.lcNo?' · L/C '+esc(res.lc.lcNo):'')+
     (res.priors&&res.priors.same&&res.priors.same.length?' · 直前 S/I '+esc(res.priors.same.join(' · ')):' · '+esc(DOC.V38.FIRST_BANK)+'（L/C から）')+(ad&&res.learnN?' · 過去の修正 '+res.learnN:'')+(res.rec.notes?'<br>AI メモ: '+esc(res.rec.notes):'')+'</div>';
   const fixHead=fixLc?'<div class="dt-p"><b class="dt-c-diff">仮 S/I ↔ L/C 推薦</b> — 違う欄だけ（L/C の欄が先）。確かめて「COMPASS に書き込む」と L/C 番号の '+esc(DOC.V15.LC_TENT_VAL)+' がなくなります。</div>':res.kind==='tent'?'<div class="dt-p"><b>仮 S/I</b> — L/C 番号 = '+esc(DOC.V15.LC_TENT_VAL)+' · 「'+esc(DOC.V15.LC_TENT_MARK)+'」の欄は前回の文のままです（L/C が届いたら更新）。</div>':'';
-  return '<section style="display:flex;flex-direction:column;gap:12px">'+head+body+fixHead+t+meta+'<div id="dtSiSt" class="dt-note" style="font-size:13px">'+esc(busy||'')+'</div><div class="dt-actions"><button class="dt-btn ghost" id="dtSiRun"'+(can?'':' disabled')+'>作り直す</button><button class="dt-btn ghost" id="dtSiLater">あとで</button><button class="dt-btn" id="dtSiWrite"'+(busy?' disabled':'')+'>COMPASS に書き込む</button></div></section>';
+  /* v0.47.2 (R2A): 古い推薦 = 黄色の帯 + 「推薦を作り直す」 · 書き込みボタン 切 (書き込みの関数は同じ) · 作り直した = 1 行 */
+  const V2=DOC.V472, oldV=res.oldVer||'', rm=S.siRemade[id], oldBand=oldV?'<section class="dt-card dt-panel si-old" style="padding:12px 18px;background:var(--st-todo-bg);color:var(--st-todo-fg)"><div class="dt-p"><b>'+esc(V2.OLD_BAND.replace('{o}',oldV))+'</b></div><div class="dt-actions"><button class="dt-btn" id="dtSiRemake"'+(can?'':' disabled')+'>'+esc(V2.OLD_BTN)+'</button></div></section>':'';
+  const remLine=rm&&rm.at===res.at?'<div class="dt-note si-remade">'+esc(V2.REMADE.replace('{o}',rm.from).replace('{n}',CFG.version))+'</div>':'';
+  return '<section style="display:flex;flex-direction:column;gap:12px">'+head+body+oldBand+remLine+fixHead+t+meta+'<div id="dtSiSt" class="dt-note" style="font-size:13px">'+esc(busy||(oldV?V2.WRITE_OFF:''))+'</div><div class="dt-actions"><button class="dt-btn ghost" id="dtSiRun"'+(can?'':' disabled')+'>作り直す</button><button class="dt-btn ghost" id="dtSiLater">あとで</button><button class="dt-btn" id="dtSiWrite"'+(busy||oldV?' disabled':'')+(oldV?' title="'+esc(V2.WRITE_OFF)+'"':'')+'>COMPASS に書き込む</button></div></section>';
 }
 /* v0.33 (D1 · V2): 工場が決まらない欄 = 候補の工場ボタン (押すと その工場の前回の文で欄を埋める · 書き込みは 「COMPASS に書き込む」 の後だけ) */
 function siFacBtns(x){ const c=x&&x.basis&&x.basis.fac&&x.basis.fac.cands; if(!c||!c.length||typeof x.sino!=='number') return '';
@@ -6732,7 +6748,11 @@ function siPills(id){ const el=$('dtSiPills'); if(!el||!S.siRec[id]) return; con
 async function siTabAfter(r){
   siTrialAppend(r);   // v0.21: S/I 段階の試験の行 (入力された S/I ↔ L/C)
   const id=r.id, here=()=>!!(S.cur&&S.cur.id===id&&S.curTab==='si');
-  if(!S.siRec[id]&&S.siRec[id]!==null&&!S.siBusy[id]){ S.siRec[id]=null; const saved=await siLoadSaved(id); if(saved){ await siDeadlineApply(id,saved); S.siRec[id]=saved; if(here()) renderCt(); return; }
+  if(!S.siRec[id]&&S.siRec[id]!==null&&!S.siBusy[id]){ S.siRec[id]=null; const saved=await siLoadSaved(id); if(saved){ const old=DOC.siRecOld(saved), kd=DOC.siRecKind(saved);
+      /* v0.47.2 (R2A): v0.38 より前の推薦 — T/T · 仮 S/I = すぐ作り直す (AI 0 · si_rec に新しいファイル · 古いファイルはそのまま) · L/C = 黄色の帯 + 「推薦を作り直す」 (AI 費用) · 作り直せなかった = 古いまま (帯 · 書き込み 切) */
+      if(old&&(kd==='tent'||(kd==='tt'&&!isLcCt(id)))){ await siRun(id,{tent:kd==='tent'}); if(S.siRec[id]) S.siRemade[id]={from:old, at:S.siRec[id].at}; }
+      if(!S.siRec[id]){ if(old) saved.oldVer=old; await siDeadlineApply(id,saved); S.siRec[id]=saved; }
+      if(here()) renderCt(); return; }
     if(!here()) return; }   // 待っている間に別の画面へ移った → この契約のボタンを付けない
   if(!S.siRec[id]&&(S.sis[id]||[]).length&&S.siCur[id]===undefined){   // S/I 済 → 今の S/I を読んで先に見せる
     S.siCur[id]=null; if(here()) renderCt();
@@ -6743,6 +6763,7 @@ async function siTabAfter(r){
   document.querySelectorAll('#dtCtBody [data-sigo]').forEach(b=>{ b.onclick=()=>{ const row=document.getElementById('siRow-'+b.dataset.sigo); if(row){ row.scrollIntoView({block:'center', behavior:'smooth'}); row.classList.add('si-flash'); setTimeout(()=>row.classList.remove('si-flash'),1600); } }; });
   document.querySelectorAll('#dtCtBody [data-siedit]').forEach(b=>{ b.onclick=()=>siEditField(id, b.dataset.siedit, b.dataset.sifld); });
   const run=$('dtSiRun'); if(run) run.onclick=()=>siRun(id);
+  const rmk=$('dtSiRemake'); if(rmk) rmk.onclick=()=>siRun(id,{tent:S.siRec[id]&&DOC.siRecKind(S.siRec[id])==='tent'});   /* v0.47.2 (R2A) */
   const tb=$('dtSiTent'); if(tb) tb.onclick=()=>siRun(id,{tent:true});   // v0.15 (B3)
   const all=$('dtSiAll'); if(all) all.onclick=()=>{ S.siShowAll=!S.siShowAll; renderCt(); };
   /* v0.38 (N74): 長い文 = 全部 折り返す (入力欄の高さ = 中身) · 行 (入力欄の外) を押すと くわしく (灰) */
