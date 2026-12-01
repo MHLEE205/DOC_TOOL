@@ -10,7 +10,7 @@ const HEAD='BILL OF LADING  B/L NO. TEST0001\nSHIPPER\nTEST SHIPPER CO\nCONSIGNE
 const BL=b=>DOC.blkDocText(HEAD+b), one=(txt,it)=>DOC.blkRun([it], BL(txt)).items[0];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.47<\/title>/.test(HTML)&&(HTML.match(/version:'0\.47'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.47 (title · CFG) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.47(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.47(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.47 (title · CFG) · 푸터');
 ok(typeof DOC.blkV47==='function'&&typeof DOC.stageRank==='function'&&DOC.V47,'DOC 에 V47 · blkV47 · stageRank');
 
 console.log('V1 (N123) 본선 · 컨테이너 · BKG 다름 = ✗');
@@ -122,4 +122,16 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
   ['guardDv','guardMail','guardSave','guardPortal','guardChain','guardLc','guardReq','guardOut','guardLearn','judgeIv','todoRow','insPlan','aclMailDraft','mailDraft19'].forEach(n=>ok(!a['doc-core:'+n]||b['doc-core:'+n]===a['doc-core:'+n],'같음 = '+n)); }
 else console.log('  (git 기록 없음 — 비교 생략)');
+console.log('v0.47.1 — ACL タブ 見落とし報告 · 試験の行 (コメントの閉じ忘れ · 코드 검사 · 네트워크 0)');
+{ const acorn=require('acorn'); const fnsA=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
+    const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]={src:m[2].slice(n.start,n.end), node:n}; for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
+  const ids=n=>{ const s=new Set(); const w=x=>{ if(!x||typeof x.type!=='string') return; if(x.type==='Identifier') s.add(x.name); if(x.type==='Literal'&&typeof x.value==='string') s.add('"'+x.value); for(const k in x){ const v=x[k]; if(Array.isArray(v)) v.forEach(w); else if(v&&typeof v.type==='string') w(v); } }; w(n); return s; };
+  const B=fnsA(HTML), f=B['doc-app:aclTabAfter']; const I=f?ids(f.node):new Set();
+  ok(!!f&&I.has('"dtAclMiss')&&I.has('cpReportModal'),'aclTabAfter = 「見落とし報告」 단추 연결 (dtAclMiss → cpReportModal) 이 코드 (주석 아님)');
+  ok(!!f&&I.has('trialAppend')&&I.has('"ACL'),'aclTabAfter = 「試験中のチェック」 줄 (trialAppend · ACL) 이 코드 (주석 아님)');
+  ok(!!f&&!/\/\*(?![\s\S]*?\*\/)/.test(f.src.split('\n').filter(l=>/\/\*/.test(l)&&!/\*\//.test(l.slice(l.indexOf('/*')))).join('\n')),'aclTabAfter = 줄 안에서 닫히지 않은 /* 0');
+  let prev=''; try{ prev=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','fef91c5:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
+  if(prev&&/version:'0\.47\.1'/.test(HTML)){ const A=fnsA(prev), ch=Object.keys(B).filter(k=>A[k]&&A[k].src!==B[k].src), gone=Object.keys(A).filter(k=>!B[k]);
+    ok(ch.length===1&&ch[0]==='doc-app:aclTabAfter'&&!gone.length,'v0.47 ↔ v0.47.1 바뀐 함수 = aclTabAfter 하나 (주석 1 곳)',{ch,gone}); }
+  else console.log('  (v0.47 기록 없음 또는 다른 판 — 비교 생략)'); }
 console.log((fail?'FAIL':'PASS')+' v47 — pass '+pass+' fail '+fail); process.exit(fail?1:0); })();

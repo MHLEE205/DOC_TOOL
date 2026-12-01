@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.47</title>
+<title>LEENAI D-00 書類ツール v0.47.1</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -5425,7 +5425,7 @@ function aclTabAfter(r){
   const run=$('dtAclRun'); if(run) run.onclick=()=>aclRerun(r.iv);
   const mo=$('dtAclOutlook'); if(mo) mo.onclick=()=>mailDraftModal(r.iv,'acl');   // v0.19
   const al=$('dtAclAllow'); if(al) al.onclick=()=>aclAllowModal(r);   // v0.40 (N80 ②)
-  { const res=r.x.acl&&r.x.acl.result, c=r.cells.acl; if(res&&c&&c.fresh){ const k=r.iv+'|'+(res.file||'')+'|'+(res.runAt||res.at||''); if(blChkAutoOn()&&!chainAclSeen(k)){ chainUpdate(r.iv,'acl', DOC.chainAclItems(res), {label:'ACL '+(res.aclVersion||''), file:(c.pick&&c.pick.f&&c.pick.f.name)||''}).then(()=>{ const d=DOC.siLcDiffs(res), ch=S.chain[DOC.up(r.iv)]; if(d.length||(ch&&ch.stages&&ch.stages.indexOf('si@lc')>=0)) return chainUpdate(r.iv,'si@lc', d.map(x=>({key:'silc:'+x.key, cls:'ACL', label:'S/I ↔ L/C '+x.label, want:x.lc, src:'ACL (S/I ↔ L/C)', ok:false, why:'S/I 「'+x.si.slice(0,60)+'」 ≠ L/C', near:x.si})), {label:'S/I ↔ L/C', at:new Date().toISOString()}); }).catch(()=>{}); } } }   /* v0.47 (Part ②): 鎖の S/I の列 = ✗   // v0.40 (A8): 鎖の ACL の列
+  { const res=r.x.acl&&r.x.acl.result, c=r.cells.acl; if(res&&c&&c.fresh){ const k=r.iv+'|'+(res.file||'')+'|'+(res.runAt||res.at||''); if(blChkAutoOn()&&!chainAclSeen(k)){ chainUpdate(r.iv,'acl', DOC.chainAclItems(res), {label:'ACL '+(res.aclVersion||''), file:(c.pick&&c.pick.f&&c.pick.f.name)||''}).then(()=>{ const d=DOC.siLcDiffs(res), ch=S.chain[DOC.up(r.iv)]; if(d.length||(ch&&ch.stages&&ch.stages.indexOf('si@lc')>=0)) return chainUpdate(r.iv,'si@lc', d.map(x=>({key:'silc:'+x.key, cls:'ACL', label:'S/I ↔ L/C '+x.label, want:x.lc, src:'ACL (S/I ↔ L/C)', ok:false, why:'S/I 「'+x.si.slice(0,60)+'」 ≠ L/C', near:x.si})), {label:'S/I ↔ L/C', at:new Date().toISOString()}); }).catch(()=>{}); } } }   // v0.47 (Part ②): 鎖の S/I の列 = ✗   // v0.40 (A8): 鎖の ACL の列
   const mi=$('dtAclMiss'); if(mi) mi.onclick=()=>cpReportModal(r.iv);   // v0.11
   const ar=r.x&&r.x.acl&&r.x.acl.result; if(ar&&r.cells.acl.fresh) trialAppend($('dtIvBody'), (ar.items||[]).filter(i=>/^CP-A/.test(i.cp||'')&&+String(i.cp).slice(4)>=3), r.iv, 'ACL');   // v0.21: 新しい試験の行 (CP-A03 から)
   /* v0.26 (N18): 相違の船積で まだ B/L Draft の確認をしていなければ ここで (終われば描き直す) */
@@ -7695,7 +7695,7 @@ function cpBannerBind(box){
 }
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.47', date:'2026-11-30',
+  sys:'D-00', name:'書類ツール', version:'0.47.1', date:'2026-12-01',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
