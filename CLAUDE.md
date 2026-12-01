@@ -344,6 +344,9 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
   - 「###」 = 칸 이어짐 (**) 의 끝 (`blkBox` · `blkOutside` 의 멈춤 표시) — v0.45 는 찾는 말에만 넣어 실제 글자층에서는 ✗ 가 남았음 (Consignee 「**」 뒤 Notify 「###」).
   - P4 C2 (COMPASS 값) ✗ = △ 「確認（COMPASS と違う）」 · 봉인 앞 선사 접두어 (ML …) = 같은 것 (남은 쪽도 글자로 시작할 때만 · JPE↔JPF 는 △) (`blkV46` · `blkRun` 끝과 AI 뒤 `blChkAi` 두 곳).
   - ACL 訂正依頼 下書き: `aclTidy` (aclCompareOne 끝) = 両方 空 → READ_CHECK · 船社の決まり文句 (SHIPPER'S LOAD & COUNT · SAID TO CONTAIN) 만 다름 → MATCH · 原本 「(3 ORIGINALS …)」 = 3 · `fixRowOk` = 前 = 後 · 両方 空 → 뺌 · 記号만 남음 / AI 判読 様式의 지우기 → 「不明 — 目で確認」 (下書き 0 · 경고) · 訂正 줄이 0 이면 type `check` (下書き 없음 · S/I ↔ L/C 차이만인 경우도 — v0.45 는 인사만 있는 빈 下書き).
+- **v0.47.2 (릴레이 R2A · 형님 실화면 「S/I 推薦 前回 칸 전부 (なし)」)** — 낱말 = doc-core `DOC.V472`. `tests/v472.js` 가 v0.47.1 `899b796` 와 함수 비교 (바뀐 함수 = `siState38` · `siTabHtml` · `siTabAfter` · 더한 함수 = `siRecKind` · `siRecOld` · 쓰기 함수 · `siRun` · `siLoadSaved` 변화 0).
+  - v0.38 전에 저장한 추천 (`si_rec/` · `prevSi` · `prevDet` · L/C 는 `firstBank` 없음) = `DOC.siRecOld` → T/T · 仮 S/I = 탭을 열면 `siRun` 으로 다시 만듦 (AI 0 · 새 파일 · 옛 파일 그대로 · 「古い推薦を作り直しました（v0.NN → v0.47.x）」) · L/C = 노란 띠 + 「推薦を作り直す」 (AI 비용 → 자동 0) · 옛 것인 동안 「COMPASS に書き込む」 꺼짐 (버튼 조건만).
+  - `siState38`: flag 가 「要確認」 으로 시작 = 不明 (이유 = flag) — 단 v0.38 N75 가 確定 으로 둔 꼴 (`V472.FLAG_KEEP_RE` · PO = 契約番号 · T/T なので空欄 · 前回 n 件のみ · 最近 3 件で違う · L/C で確定) 은 그대로.
 ## 6. 시작 · 끝 순서 (어느 PC 든)
 
 1. Drive `LEENAI(CLAUDE)/1. THOR/THOR_작업현황.md` 를 **먼저 읽는다**. 다른 PC 가 「작업 중」 이면 **시작하지 않고 형님께 보고**.

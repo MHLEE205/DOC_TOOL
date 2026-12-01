@@ -116,7 +116,7 @@ console.log('v0.46 ↔ v0.47 — 바뀐 함수');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','5a3a4c5:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','899b796:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })()),   /* v0.47.2: この版 (v0.47.1 899b796) の commit と比べる */ changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:blkList','doc-core:blkRun','doc-core:blkBox','doc-core:blkFindAll','doc-core:todoExtra','doc-app:blChkAi','doc-app:fdcRun','doc-app:todoExtraOf','doc-app:aclTabAfter','doc-app:loadAll','doc-app:renderTable','doc-app:dtRowHtml','doc-app:ivPanel','doc-app:renderIv','doc-app:v8RowHtml','doc-app:panelIv','doc-app:v8IvRowH','doc-app:renderIvSum','doc-core:blkBoxCheck'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = V1 ~ V5 · Part ② · ③ 만 ('+changed.length+': '+changed.join(' ')+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
   ['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
@@ -131,7 +131,8 @@ console.log('v0.47.1 — ACL タブ 見落とし報告 · 試験の行 (コメ�
   ok(!!f&&I.has('trialAppend')&&I.has('"ACL'),'aclTabAfter = 「試験中のチェック」 줄 (trialAppend · ACL) 이 코드 (주석 아님)');
   ok(!!f&&!/\/\*(?![\s\S]*?\*\/)/.test(f.src.split('\n').filter(l=>/\/\*/.test(l)&&!/\*\//.test(l.slice(l.indexOf('/*')))).join('\n')),'aclTabAfter = 줄 안에서 닫히지 않은 /* 0');
   let prev=''; try{ prev=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','fef91c5:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
-  if(prev&&/version:'0\.47\.1'/.test(HTML)){ const A=fnsA(prev), ch=Object.keys(B).filter(k=>A[k]&&A[k].src!==B[k].src), gone=Object.keys(A).filter(k=>!B[k]);
+  let p471=''; try{ p471=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','899b796:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}   /* v0.47.2: v0.47.1 の commit で比べる */
+  if(prev&&p471){ const A=fnsA(prev), B1=fnsA(p471), ch=Object.keys(B1).filter(k=>A[k]&&A[k].src!==B1[k].src), gone=Object.keys(A).filter(k=>!B1[k]);
     ok(ch.length===1&&ch[0]==='doc-app:aclTabAfter'&&!gone.length,'v0.47 ↔ v0.47.1 바뀐 함수 = aclTabAfter 하나 (주석 1 곳)',{ch,gone}); }
   else console.log('  (v0.47 기록 없음 또는 다른 판 — 비교 생략)'); }
 console.log((fail?'FAIL':'PASS')+' v47 — pass '+pass+' fail '+fail); process.exit(fail?1:0); })();
