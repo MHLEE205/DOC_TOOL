@@ -138,7 +138,7 @@ console.log('B ★ 같은 판독 — 브라우저 (書類ツール) ↔ lc_read_
   const r2={no, image:false, retried:[false,false], extract:[j[0],j[1]], checks:A1C.r2Check(j[0],j[1],text,false)};
   const want=got&&LIB.buildRecord(r2, lcText, {A1:A1C, ACL:ACLN, run:got.source.run, now:got.created_at}); if(want) want.source.lc_text=V.READ_DIR+'/_text/'+no+'.txt';
   ok(got&&got.schema==='lc_read/1'&&JSON.stringify(got,null,1)===JSON.stringify(want,null,1),'_READ/{契約}.json = Node lc_read_lib buildRecord 와 문자 단위 같음 (lc_read/1)',got&&{got:Object.keys(got),v:got.version});
-  ok(/^書類ツール v0\.(?:3(?:6(?:\.[12])?|7|8|9)|40|41|42|43|44|45|46|47)(?:\.\d+)? \d{4}-\d{2}-\d{2} \(claude-opus-5-5 · high · 2 回\)$/.test(got&&got.source.run||''),'source.run = 書類ツール v0.36 (모델 · high · 2 回)',got&&got.source.run);
+  ok(/^書類ツール v0\.(?:3(?:6(?:.[123])?|7|8|9)|40|41|42|43|44|45|46|47)(?:\.\d+)? \d{4}-\d{2}-\d{2} \(claude-opus-5-5 · high · 2 回\)$/.test(got&&got.source.run||''),'source.run = 書類ツール v0.36 (모델 · high · 2 回)',got&&got.source.run);
   const md=put(no+'.md'), tx=put('_text/'+no+'.txt'), ix=put('_index.json'); const bt=async x=>typeof x.b==='string'?x.b:Buffer.from(await x.b.arrayBuffer()).toString('utf8');   // Blob.text() は BOM を落とすので バイトで
   const mdT=md&&await bt(md), txT=tx&&await bt(tx), ixT=ix&&await bt(ix);
   ok(mdT===LIB.renderMd(got)&&txT===lcText&&ixT&&JSON.parse(ixT).items.some(r=>r.contract===no),'.md = renderMd · _text = lc_text · _index 한 줄',{md:!!md,mdSame:mdT===LIB.renderMd(got),tx:!!tx,txSame:txT===lcText,txLen:[txT&&txT.length,lcText.length],ix:!!ix});

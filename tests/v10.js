@@ -33,7 +33,7 @@ const mt=txt(w,'dtModalBox'); ok(/^L\/C の読み取り結果/.test(mt)&&!/_READ
 ok(!!w.document.querySelector('#dtModalBox table.dt-md-t')&&!/D-01/.test(mt),'MD 표가 표로 · 「D-01」 문구 없음');
 click(w,'#dtModalBox button[data-close]');
 click(w,'#dtIvSum button[data-lcorig]'); await X.until(()=>W.opened.length); ok(/TESTLC001\.pdf/.test(W.opened.pop()),'LC 原本を開く = source.lc_pdf 의 이름으로 찾음');
-ok(!W.req.some(r=>/D-01-LC_FD_CHECKER/.test(decodeURIComponent(r))),'D-01 폴더는 한 번도 읽지 않음 (GET 0)',W.req.filter(r=>/D-01/.test(decodeURIComponent(r))));
+ok(!W.req.some(r=>/D-01-LC_FD_CHECKER/.test(decodeURIComponent(r))&&!/^GET .*:\/children\?/.test(decodeURIComponent(r))),'D-01 폴더 = 이름 목록 (children GET) 만 · 파일 내용 읽기 0 (v0.47.3 R2B Part 2 · 결정 #11 — 전: GET 0)',W.req.filter(r=>/D-01/.test(decodeURIComponent(r))));
 
 console.log('3 ACL 照合 쪽');
 const cp=await w.eval('aclFetchCompass("NAA2611-01")');

@@ -30,7 +30,7 @@ console.log('② 「要確認」 flag = 不明 (siState38)');
 { const st=(col,flag,extra)=>DOC.siState38(Object.assign({col, value:'V', prev:'V', basis:{source:'前回 S/I', flag}, tt:true},extra||{}));
   const tt=st('cr49f_payment_terms','要確認 · Trade Term（前回: CIF SAMPLE PORT EXCLUDING DTHC INCLU… · 今回の契約: CIF）');
   ok(tt.s==='unk'&&tt.why==='Trade Term（前回: CIF SAMPLE PORT EXCLUDING DTHC INCLU… · 今回の契約: CIF）','v0.33 Trade Term 「要確認」 (옛 저장본) = 不明 · 이유 = flag 글 (머리 「要確認 · 」 뗌)',tt);
-  const d3=st('crcf9_consignee','要確認 · 最近 3 件で違う (A / B)'); ok(d3.s==='ok','최근 3 건 다름 (값 = 前回) = 確定 그대로 (v0.38 N75 · v38 시험 15 · 바꿀지는 형님 결정)',d3);
+  const d3=st('crcf9_consignee','要確認 · 最近 3 件で違う (A / B)'); ok(d3.s==='unk'&&d3.why==='最近 3 件で違う: A / B','v0.47.3 (R2B 결정 #12): 최근 3 건 다름 = 不明 「最近 3 件で違う: 값」 (전: 確定 · v0.38 N75 · v38 시험 15 · 형님 결정)',d3);
   ok(st('crcf9_po_vo','要確認 · PO = 契約番号 (前回 LRS-2699ZZ1 → 今回の番号)').s==='ok','PO = 契約番号 = 確定 그대로 (規則 · v0.38 N75)');
   ok(st('cr49f_lc_no','要確認 · T/T なので空欄 (前回: TESTLC)',{value:'', prev:'TESTLC'}).s==='ok','T/T なので空欄 = 確定 그대로 (規則)');
   ok(st('crcf9_notify_party','要確認 · 前回 2 件のみ').s==='ok','前回 n 件のみ = 確定 그대로 (값 = 前回 그대로 · 거짓 不明 꼴)');
@@ -42,8 +42,8 @@ console.log('② 「要確認」 flag = 不明 (siState38)');
   const P=(n,o)=>({no:'LRS-2699ZZ'+n, date:'2026-0'+n+'-01', sis:[Object.assign({crcf9_sino:1},DOC.SI_HEAD_COLS.reduce((a,k)=>(a[k]='TEST '+k,a),{}),{cr49f_lc_no:'',cr49f_payment_terms:'CFR SAMPLE PORT',crcf9_po_vo:'PO-SAME'},o||{})]});
   const r=DOC.ttRecommend({no:'LRS-2699ZZ4', prev:[P(3,{crcf9_consignee:'SAMPLE CONSIGNEE NEW'}),P(2),P(1)], sale:[], term:'CFR', pod:'', country:'KOREA'}), b=r.rec.basis[1], s=r.rec.sinos[1];
   const S38=c=>DOC.siState38({col:c, value:s[c], prev:P(3,{crcf9_consignee:'SAMPLE CONSIGNEE NEW'}).sis[0][c], basis:b[c], tt:true});
-  ok(/最近 3 件で違う/.test(b.crcf9_consignee.flag||'')&&S38('crcf9_consignee').s==='ok','새 추천: 최근 3 건에서 바뀐 Consignee = 確定 그대로 (v0.47.1 과 같음 · 새 추천 판정 변화 0)',b.crcf9_consignee);
-  ok(S38('crcf9_notify_party').s==='ok'&&S38('cr49f_payment_terms').s==='ok','새 추천: 3 건 같음 · Trade Term 같음 = 確定 그대로'); }
+  ok(/最近 3 件で違う/.test(b.crcf9_consignee.flag||'')&&S38('crcf9_consignee').s==='unk','새 추천: 최근 3 건에서 바뀐 Consignee = 不明 (v0.47.3 R2B 결정 #12 · 전: 確定)',b.crcf9_consignee);
+  ok(S38('crcf9_notify_party').s==='ok'&&S38('cr49f_payment_terms').s==='unk','새 추천: 3 건 같음 = 確定 그대로 · Trade Term 前回 「CFR SAMPLE PORT」 ↔ 契約 「CFR」 = 不明 (v0.47.3 R2B 결정 #12 ②)'); }
 
 console.log('③ 화면 — T/T 옛 저장본 → 자동으로 다시 만듦 (AI 0) · L/C 옛 저장본 = 띠 + 버튼 · 쓰기 버튼 꺼짐');
 const W=X.world(), T=W.T, D=n=>X.addDays(T,n), b2=X.g('c',2), item1=G('17e0',1), item2=G('17e0',2);
@@ -120,7 +120,7 @@ if(prev){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAl
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
   const a=fns(prev), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined), added=Object.keys(b).filter(k=>a[k]===undefined);
   const ALLOW=['doc-core:siState38','doc-app:siTabHtml','doc-app:siTabAfter'], ADD=['doc-core:siRecKind','doc-core:siRecOld'];
-  const v48=/version:'0\.48/.test(HTML);   // wip/R2 (v0.48) = R2 の変更もある → この版の 3 関数が入っていることだけ
+  const v48=/version:'0\.(?:48|47\.[3-9])/.test(HTML);   /* v0.47.3: R2B の変更もある → この版 (R2A) の関数が入っていることだけ (R2B は v473.js) */   // wip/R2 (v0.48) = R2 の変更もある → この版の 3 関数が入っていることだけ
   if(!v48) ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length&&added.every(k=>ADD.indexOf(k)>=0),'바뀐 함수 = siState38 · siTabHtml · siTabAfter · 더한 함수 = siRecKind · siRecOld 만',{changed,gone,added});
   else ok(ADD.every(k=>b[k])&&ALLOW.every(k=>changed.indexOf(k)>=0),'(v0.48) R2A 의 함수가 들어 있음',{changed});
   ['siWrite','siWrite0','dvWrite','siExecute','siRun','siLoadSaved','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));

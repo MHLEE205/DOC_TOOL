@@ -39,7 +39,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 
 ## 4. 지켜야 할 규칙
 
-1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 · v0.45 · v0.46 = 2026-11-30)
+1. **버전** — `index.html` 의 `const CFG = { … version:'x.y' … }` **1곳** + `<title>` 을 같이 올린다. `tests/run_all.js` 의 check 버전도. (v0.3 = 2026-11-20 · v0.4 = 2026-11-21 · v0.5 ~ v0.9 = 2026-11-22 · v0.10 ~ v0.15 = 2026-11-23 · v0.16 · v0.16.1 · v0.17 · v0.18 · v0.19 · v0.20 = 2026-11-24 · v0.21 ~ v0.25 = 2026-11-25 · v0.26 · v0.27 · v0.28 · v0.29 · v0.30 · v0.31 · v0.32 = 2026-11-26 · v0.33 ~ v0.36.1 = 2026-11-27 · v0.37 · v0.38 · v0.39 = 2026-11-28 · v0.40 · v0.41 · v0.42 · v0.43 = 2026-11-29 ~ 30 · v0.44 · v0.45 · v0.46 = 2026-11-30 · v0.47 ~ v0.47.3 = 2026-12-01)
 2. **푸터** 「✦ Powered by LEENAI Automation System」 유지.
 3. 고칠 때마다 **전체 문법 · 앞뒤 흐름을 다시 검토** (`node tests/check.js` + 해당 화면 흐름 시험).
 4. **기존 TOOL 은 건드리지 않는다** — D-01 · D-02 · D-03 · D-04 · C-01 · `CONTRACT_SEND` (acl_bench · a1_bench · compass_write_test) 는 새 창으로 여는 것만.
@@ -193,7 +193,7 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
   - F4 화면 시각 = 일본 시간 `jstHM` (「11/23 21:56」) · 履歴 = `logLabel` · L/C MD 의 ISO 시각도. F6 계약 L/C 탭 = 요약 표 (`DOC.lcSummary` · Amend n (날짜) 反映済み) + Amend PDF (`古紙/LC/{年}/…_AMEND{n}.pdf`). F8 チェックポイント 「実例」 = 마스터 `example` (근거 Invoice · 한글 부분은 안 보임 · `DOC.cpExample`).
   - 1-2 문구 표 = 지시서 일본어 그대로 (D1 ~ D15 · F3 · F5 · F7 · F9 · F10 · B1). 개발 정보 (읽기 완료 내용 · 메일 통수 · 初回表示 · 「表示中」 · L/C 읽기 창 머리 · a1_bench · D-01 버튼 · S/I 추천 엔진 · 비용) = **관리자만** (`S.me.admin`). D15 띄어쓰기: 일본어 글자 사이 공백 없음 (영숫자 앞뒤 · 「·」 · 「＋」 는 그대로) · 엔진 결과 화면은 `uiFix`.
   - 今日やること 왼쪽 칸 = 항상 기한 (`whenLabel` 「期限 11/25」 · 「期限切れ 11/21」 · 「期限なし」) · 시각 · 사건 날짜 = 둘째 줄 (`whenSub`) · 待ち = 「70 時間待ち（いつもは 2 時間）」.
-- **v0.10 L/C 보관소** — L/C 는 SharePoint `古紙/LC/_READ/{계약}.json` (schema `lc_read/1` · A1 R2 2 회 판독을 코드로 정리 · 계약마다 1 개 · Amend 오면 다시 판독 → 옛 판은 `_old/`) 에서만 읽는다. **D-01 폴더 (`D-01-LC_FD_CHECKER`) 는 읽지 않는다.**
+- **v0.10 L/C 보관소** — L/C 는 SharePoint `古紙/LC/_READ/{계약}.json` (schema `lc_read/1` · A1 R2 2 회 판독을 코드로 정리 · 계약마다 1 개 · Amend 오면 다시 판독 → 옛 판은 `_old/`) 에서만 읽는다. **D-01 폴더 (`D-01-LC_FD_CHECKER`) 는 읽지 않는다.** (v0.47.3 예외: 판독 JSON 의 **이름 목록만** — 알림용 · 내용 · 판정에는 0)
   - `DOC.SRC.lc` · `loadLcFiles` (`_` 로 시작하는 파일 · 폴더는 건너뜀) · `readLcJson` · 「LC 読み取り」 = `{계약}.md` 를 `DOC.mdHtml` 로 (글자는 전부 escape) · `aclFetchCompass` 의 부킹 `$select` 에 `cr49f_etd,crcf9_bl_etd` (엔진 v0.10 의 船積期限 照合).
   - 보관소 만들기 · 새 L/C 1 건 판독 = CONTRACT_SEND `tools/lc_read_build.mjs` · `tools/lc_read_one.mjs` (토르 · 리나이가 PC 에서 실행 · 이 TOOL 은 읽기만).
 
@@ -347,6 +347,12 @@ cd tests && npm install && node run_all.js     # 마지막 줄 ✅ ALL PASS 면 
 - **v0.47.2 (릴레이 R2A · 형님 실화면 「S/I 推薦 前回 칸 전부 (なし)」)** — 낱말 = doc-core `DOC.V472`. `tests/v472.js` 가 v0.47.1 `899b796` 와 함수 비교 (바뀐 함수 = `siState38` · `siTabHtml` · `siTabAfter` · 더한 함수 = `siRecKind` · `siRecOld` · 쓰기 함수 · `siRun` · `siLoadSaved` 변화 0).
   - v0.38 전에 저장한 추천 (`si_rec/` · `prevSi` · `prevDet` · L/C 는 `firstBank` 없음) = `DOC.siRecOld` → T/T · 仮 S/I = 탭을 열면 `siRun` 으로 다시 만듦 (AI 0 · 새 파일 · 옛 파일 그대로 · 「古い推薦を作り直しました（v0.NN → v0.47.x）」) · L/C = 노란 띠 + 「推薦を作り直す」 (AI 비용 → 자동 0) · 옛 것인 동안 「COMPASS に書き込む」 꺼짐 (버튼 조건만).
   - `siState38`: flag 가 「要確認」 으로 시작 = 不明 (이유 = flag) — 단 v0.38 N75 가 確定 으로 둔 꼴 (`V472.FLAG_KEEP_RE` · PO = 契約番号 · T/T なので空欄 · 前回 n 件のみ · 最近 3 件で違う · L/C で確定) 은 그대로.
+- **v0.47.3 (릴레이 R2B · 결정 #10 ~ #12)** — 낱말 = doc-core `DOC.V473`. `tests/v473.js` 가 v0.47.2 `093ad84` 와 함수 비교 (쓰기 함수 · guard* · `saveLog` · `lcSaveDo` 변화 0).
+  - 保険 탭: 明細 = 모든 S/I (sino 순 · 앞 줄 品名 빔 → 뒤 줄 · D-04 v2.2 · `DOC.insItems`) · CIF 자동 = Σ round(N/W MT × 販売明細 단가 (없으면 S/I 明細 단가), 2) (`DOC.insCif` · 단가 없는 줄 1 개라도 = 0 = 不明 · `insPrices` GET 만) · 손으로 고침 가능 · T/T · D/P = 회색 안내 (`insPlan` 의 `info`) · Sailing 年月日 그대로.
+  - 自動更新 때 Pages `index.html` 끝 16 KB 의 판 (`verCheck` · no-store · 실패 = 조용히) → 다르면 맨 위 띠 (`#dtNewVer` · 닫기 = `doc_tool_newver_v473`) · 새 화면 관리자 担当 = 「自分（管理者 = 全員）」 · S/I 作成 (T/T) CUT 없음 = 「期限なし（CUT 未定）」 (판정 · 색 띠 그대로 · 칩만 회색 `noCut`).
+  - D-01 (`D-01-LC_FD_CHECKER` 맨 위 · `履歴/LC_JSON`) 이름 목록 (`loadD01` · 15 분) → `_READ` · `古紙/LC/{年}` 에 없는 L/C 계약 = L/C 칩 確認 (노랑) 「L/C 着（D-01 で読んだ …）」 + 契約 화면 次にやること (期限なし) · FD 끝 계약 제외 · L/C 도착 판정 · S/I 에는 안 씀.
+  - 保存の入口: 스캔 L/C 이름이 案 (NHÁP · DRAFT · DRF · 草案 · 案) = 「L/C 案（ドラフト）です — 保存しない」 먼저 · 같은 날 · 이름 · 크기 첨부 = 1 줄 (`saveDupMerge` · 「保存しない」 · 「いいえ」 = 묶은 것도 기록) · 保存済み L/C 와 중身 다름 = 「この L/C（…）は保存済みです…」 + 「見比べる」 (`saveCompare` · 읽기만) · 화면 글자 「形さん」 → 「管理者」.
+  - S/I 推薦 (N126): 「最近 3 件で違う」 = 不明 · 「前回 n 件のみ」 = 確定 · T/T Trade Term 前回 글이 계약 조건보다 길면 = 不明 「今回の契約: … — 前回の文言でよいか確認」.
 ## 6. 시작 · 끝 순서 (어느 PC 든)
 
 1. Drive `LEENAI(CLAUDE)/1. THOR/THOR_작업현황.md` 를 **먼저 읽는다**. 다른 PC 가 「작업 중」 이면 **시작하지 않고 형님께 보고**.

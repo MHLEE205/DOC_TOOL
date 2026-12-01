@@ -66,7 +66,7 @@ const gm=DOC.insGoodsHead([{productname:'', bales:0, nwKg:0}]); ok(gm.miss&&/PRO
 const pp=DOC.insPodPick(['HAIPHONG PORT, VIETNAM','CAT LAI PORT, VIETNAM'],'CAT LAI'); ok(pp.pick==='CAT LAI PORT, VIETNAM'&&!pp.warn,'POD 候補 = Booking の POD を語として含む');
 ok(DOC.insPodPick(['HAIPHONG'],'CAT LAI').warn&&DOC.insPodPick([],'CAT LAI').warn===DOC.V41.INS.POD_NONE,'POD が候補にない · S/I に POD なし = 警告');
 const pn=DOC.insPlan({country:'VIETNAM', pod:'CAT LAI', items:[{productname:'X', bales:1, nwKg:1000}], iv:'T', lcNo:'TESTLC2699'}); ok(pn.warn.indexOf(DOC.V41.INS.NO_LC)>=0,'L/C の要件がない = 表示 (LC 未検出)');
-ok(/S\.ins\[iv\]&&!S\.ins\[iv\]\.err/.test(fnSrc('insTabAfter'))&&/S\.ins\[iv\]=\{cif:''/.test(fnSrc('insTabAfter')),'再検索 = 前の表示を残さない (Invoice ごと)');
+ok(/S\.ins\[iv\]&&!S\.ins\[iv\]\.err/.test(fnSrc('insTabAfter'))&&/S\.ins\[iv\]=\{cif:/.test(fnSrc('insTabAfter')),'再検索 = 前の表示を残さない (Invoice ごと)');
 
 if(req){
   console.log('I2 · I3 · I4 신청 화면 대응표 · Goods · 대리점');
