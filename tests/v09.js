@@ -155,6 +155,7 @@ console.log('8 같은 Invoice 의 여러 행 — 저장 후 다시 판단');
 { const W=mkWorld(); W.messages=W.messages.filter(m=>!/^m[1-4]$/.test(m.id||''));
   const T=W.T, D=X.addDays(T,0)+'T01:00:00Z', m=(id,aid,name)=>({id,subject:'ACL TESTBK1',from:{emailAddress:{address:'otsu@forwarder.test'}},receivedDateTime:D,sentDateTime:D,hasAttachments:true,bodyPreview:'',attachments:[{id:aid,name,contentType:'application/pdf',size:10,isInline:false}]});
   W.messages.push(m('n1','b1','ACL_A.pdf'),m('n2','b2','ACL_A.pdf'),m('n3','b3','ACL_B.pdf'));
+  W.messages.find(x=>x.id==='n2').attachments[0].size=11;   /* v0.47.3 (R2B S1 ②): 同じ日 · 同じ名前 · 同じ大きさ = 1 行 → この試験 (同じまとまりの版) は 大きさを変えて 2 行のまま */
   W.attBytes['n1|b1']=PDF2; W.attBytes['n2|b2']=PDF2; W.attBytes['n3|b3']=PDF3b;
   const w=await X.page(W,{...INIT, html:HFILE, first:true, email:'boss@example.test', ls:{doc_tool_who:'all', doc_tool_save_test:'1'}}); prep(w);
   await X.until(()=>SV(w).mailSt==='ok',20000); await X.until(()=>rowsOf(w).length===3&&rowsOf(w).every(t=>!/判断中/.test(t)),20000);

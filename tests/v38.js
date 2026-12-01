@@ -75,7 +75,7 @@ const cases=[
   [{col:'cr49f_payment_terms', value:'CFR', prev:'CFR', basis:{flag:'要確認 · 今回の契約は FOB'}},'unk'],
   [{col:'crcf9_address', value:'X', basis:{learn:true, source:'学習'}},'ok','学習'],
   [{col:'crcf9_hs_code', value:'', basis:{unk:true, flag:'HS: JHMP の HS がマスターにない（マスター入力必要）'}},'unk'],
-  [{col:'crcf9_consignee', value:'A', prev:'B', basis:{flag:'要確認 · 最近 3 件で違う (A / B)'}},'ok','前回'],
+  [{col:'crcf9_consignee', value:'A', prev:'B', basis:{flag:'要確認 · 最近 3 件で違う (A / B)'}},'unk'],   /* v0.47.3 (R2B Part 4 ① · 決定 #12): 最近 3 件で違う = 不明 (前は 確定 「前回」) */
   [{col:'crcf9_bl_text1', value:'MST 0101', prev:'MST 0101', basis:{lic:['MST 0101'], flag:'要確認 · ライセンス番号（前回 MST 0101）'}},'unk'],
   [{col:'crcf9_bl_text1', value:'X', basis:{fac:{cands:[{label:'A'},{label:'B'}]}, flag:'要確認 · 工場を選んでください（2 工場）'}},'unk']];
 cases.forEach(([o,s,lab],i)=>{ const r=st(o); ok(r.s===s&&(!lab||r.label===lab)&&(s!=='unk'||(r.label===V.UNK&&r.why&&!/^要確認/.test(r.why))),'状態 '+(i+1)+' '+o.col+' → '+s+(lab?' '+lab:''),r); });

@@ -20,7 +20,7 @@ ok(DOC.ttTodo(T0({created:'2026-11-25T23:30:00Z'}),NOW)===null,'S1 입력 뒤 24
 ok(DOC.ttTodo(T0({created:'2026-11-25T00:59:00Z'}),NOW)!==null,'S1 24 시간 지남 = 띄움 (일본 시간)');
 ok(DOC.ttTodo(T0({sis:[{crcf9_sino:1, crcf9_po_vo:'X'}]}),NOW)===null,'S1 S/I 있음 = 안 띄움');
 ok(DOC.ttTodo(T0({allShipped:true}),NOW)===null,'S1 다 나간 계약 = 안 띄움');
-const s1n=DOC.ttTodo(T0({cut:''}),NOW); ok(s1n.due==null&&s1n.dueText==='—'&&DOC.todoGroup(s1n,NOW)==='today','S1 CY CUT 없음 = 기한 없음 (노랑)',s1n);
+const s1n=DOC.ttTodo(T0({cut:''}),NOW); ok(s1n.due==null&&s1n.dueText===(DOC.V473?DOC.V473.NO_CUT:'—')&&DOC.todoGroup(s1n,NOW)==='today','S1 CY CUT 없음 = 기한 없음 (노랑 · v0.47.3 R2B D: 글자 「期限なし（CUT 未定）」)',s1n);
 const s1d=DOC.ttTodo(T0({pay:'DP'}),NOW); ok(s1d.what==='S/I 作成（D/P）— 確認して登録','S1 D/P 도 같음',s1d.what);
 const s1h=DOC.ttTodo(T0({hist:0}),NOW); ok(/前回の S\/I なし — 手で作成/.test(s1h.why)&&s1h.noHist,'S1 같은 바이어 이력 0 = 「前回の S/I なし — 手で作成」',s1h.why);
 ok(DOC.todoGroup(DOC.ttTodo(T0({cut:'2026-11-26'}),NOW),NOW)==='late','S1 CY CUT 전날 지남 = 빨강');
