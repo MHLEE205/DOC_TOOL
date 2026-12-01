@@ -139,7 +139,7 @@ if(prev){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAl
   const a=fns(prev), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined), added=Object.keys(b).filter(k=>a[k]===undefined);
   const ALLOW=['doc-core:judgeCt','doc-core:siState38','doc-core:ttRecommend','doc-core:ttTodo','doc-core:insPlan','doc-app:loadLcFiles','doc-app:ctRow','doc-app:renderWho','doc-app:v8Next','doc-app:renderCtTable','doc-app:insRender','doc-app:insTabAfter','doc-app:cpTrialStatsModal','doc-app:autoRefresh','doc-app:saveMailScan','doc-app:renderInbox','doc-app:saveClassify','doc-app:saveProcess','doc-app:lcJudge'];
   const ADD=['doc-core:insItems','doc-core:insCif','doc-core:d01Index','doc-core:saveDupMerge','doc-app:verCheck','doc-app:renderNewVer','doc-app:loadD01','doc-app:insPrices','doc-app:saveDupLog','doc-app:saveCompare'];
-  const v48=/version:'0\.48/.test(HTML);
+  const v48=/version:'0\.(?:48|47\.[4-9])/.test(HTML);   /* v0.47.4: R2C 의 변경도 있음 → R2B 함수가 들어 있는지만 (R2C 는 v474.js) */
   if(!v48) ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length&&added.every(k=>ADD.indexOf(k)>=0),'바뀐 함수 · 더한 함수 = 이 판의 것만',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone,added:added.filter(k=>ADD.indexOf(k)<0)});
   else ok(ADD.every(k=>b[k]),'(v0.48) R2B 의 함수가 들어 있음');
   const W8=['siWrite','siWrite0','dvWrite','siExecute','siRun','siLoadSaved','saveDo','saveLog','saveRemember','lcSaveDo','lcScanAnswer','autoRecord','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','stateWrite','saveAutoPass'];

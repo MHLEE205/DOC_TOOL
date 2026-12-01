@@ -133,7 +133,8 @@ console.log('7 끌어다 놓기');
   SV(w).rows=[]; const w0=W.writes.length;
   await w.saveDrop([file('memo.txt',Buffer.from('x')), file('TEST_RR.pdf',OTHER), file('scan.pdf',PDF1b), file('acl.pdf',PDF1), file('x.pdf',PDF3)]);
   const rows=rowsOf(w), fr=re=>rows.find(t=>re.test(t))||'';
-  ok(/Invoice 不明/.test(rows[0]),'v0.14: やること (Invoice 不明) 가 맨 위 · 나머지는 済み 아래',rows);
+  ok(/Invoice 不明/.test(rows[0]),'v0.14: やること (Invoice 不明) 가 맨 위',rows);
+  { const op=[...w.document.querySelectorAll('#dtInbox .sv-rows:not(.sv-done) .sv-row')].map(e=>e.textContent); ok(op.length===5&&op.every(t=>/置いた/.test(t)),'v0.47.4 (R2C Part ③): 置いた 줄 = 결과가 対象外 · 重複 · 同じ内容 여도 열린 목록에 남음 (済み 아래 아님)',op); }
   ok(/PDF だけ対応/.test(fr(/memo\.txt/)),'PDF 아님 → 「PDF だけ対応」',rows);
   ok(/この書類はまだ対応していません（RR）/.test(fr(/TEST_RR/)),'다른 서류 → 「この書類はまだ対応していません（{종류}）」',rows);
   ok(/同じ内容のファイルが保存済み: NAA2611-01_ACL\.pdf/.test(fr(/scan\.pdf/)),'같은 글자 · 다른 파일 → 同じ内容',rows);

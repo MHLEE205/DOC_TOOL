@@ -53,8 +53,8 @@ const bs=DOC.askBtns(rep, ['TST2611-01','LRS-2611AA1']);
 ok(JSON.stringify(bs.map(b=>[b.action,b.iv,b.tab,b.kind,b.label]))===JSON.stringify([['open_tab','TST2611-01','flow','iv','チェックの流れタブを開く'],['mark_done','TST2611-01','','iv','済にする'],['open_tab','LRS-2611AA1','si','ct','S/Iタブを開く']]),
   '메일 · 값 · COMPASS · 지우기 · 모르는 탭 · 다른 Invoice = 버림 · 3 개까지',bs);
 
-console.log('쓰기 함수 문자 대조 (v0.47.3 5eee2d4 ↔ v0.48)');
-let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','5eee2d4:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}   /* R2B: 基準 = v0.47.3 (5eee2d4 · main) · R2A: 基準 = v0.47.2 (093ad84) — R2A の変更は v472.js の試験 */
+console.log('쓰기 함수 문자 대조 (v0.47.4 60ddbd8 ↔ v0.48)');
+let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','60ddbd8:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}   /* R3: 基準 = v0.47.4 (60ddbd8 · main) · R2C の変更は v474.js · R2B: 基準 = v0.47.3 (5eee2d4 · main) · R2A: 基準 = v0.47.2 (093ad84) — R2A の変更は v472.js の試験 */
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
   const A=fns(old), B=fns(HTML), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
