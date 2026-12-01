@@ -11,7 +11,7 @@ const L={lc_no:'TESTLC0045', applicant:{name:'SAMPLE PAPER MILL CO.,LTD'}, bl:{c
 const D=t=>DOC.blkDocText(t), find=(res,id)=>res.items.find(x=>x.id===id);
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[56]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[56]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.45 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[567]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[567]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.45 · 푸터');
 
 console.log('K1 (N117) 지시 문장 = 값으로 찾기');
 { const t=(s)=>{ const d=DOC.lcDirective(s,raw); return d&&[d.box,d.want]; };

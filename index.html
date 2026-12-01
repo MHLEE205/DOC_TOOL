@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.46</title>
+<title>LEENAI D-00 書類ツール v0.47</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1048,10 +1048,14 @@ const DOC = (()=>{
     for(let i=0;i<T.length;i++){ if(T[i].t!==P[0]) continue; if(opt&&opt.startOk&&!opt.startOk(T[i].s)) continue; let k=i, j=1, ok=true;
       while(j<P.length){ let f=-1, adv=1; for(let q=k+1;q<T.length&&q<=k+1+K;q++){ if(T[q].t===P[j]){ f=q; break; } if(j+1<P.length&&T[q].t===P[j]+P[j+1]){ f=q; adv=2; break; } if(T[q+1]&&T[q].t+T[q+1].t===P[j]){ f=q+1; break; } }   // くっついた語 (IDNUMBER · KAV.62) = 同じ
         if(f<0){ /* 「**」 の続き */ let star=-1; for(let q=k+1;q<T.length&&q<=k+1+V39.K_STAR;q++) if(T[q].t==='**'){ star=q; break; }
-          if(star>=0){ for(let q=star+1;q<T.length&&f<0;q++){ if(T[q].t!=='**') continue; for(let r=q+1;r<T.length&&r<=q+1+V39.K_STAR;r++) if(T[r].t===P[j]){ f=r; break; } } } }
+          if(star>=0){ for(let q=star+1;q<T.length&&f<0;q++){ if(T[q].t!=='**') continue; for(let r=q+1;r<T.length&&r<=q+1+V39.K_STAR;r++) if(T[r].t===P[j]){ f=r; break; } } }
+          if(f<0){ const a=attJump(T, k); if(a>=0) for(let r=a;r<T.length;r++) if(T[r].t===P[j]){ f=r; break; } } }   /* v0.47 (Part ③): 「** TO BE CONTINUED ON ATTACHED LIST **」 → 別紙で 続きを探す */
         if(f<0){ ok=false; if(j>best.n) best={n:j, s:T[i].s, e:T[k].e, at:k, want:P[j]}; break; } k=f; j+=adv; }
       if(ok) out.push({s:T[i].s, e:T[k].e}); if(out.length>=8) break; }
     return {all:out, best, P}; }
+  /* v0.47 (Part ③): k の すぐ後に 「** TO BE CONTINUED ON (THE) ATTACHED LIST / SHEET / RIDER **」 → その印の後ろの位置 · なければ -1 */
+  function attJump(T, k){ for(let q=k+1;q<T.length&&q<=k+1+V39.K_STAR;q++){ if(T[q].t!=='**') continue; const w=T.slice(q+1,q+9).map(x=>x.t).join(' ');
+      if(/^TO BE CONTINUED ON (?:THE )?ATTACHED (?:LIST|SHEET|RIDER)/.test(w)){ let e=q+1; while(e<T.length&&e<q+14&&T[e].t!=='**') e++; return e+1; } } return -1; }
   /* 厳しい探し — 番号 (L/C 番号 · TAX ID · 許可番号 · HS) = 英数字だけ続けて (空白 · 記号 · 改行は無視 · FL ≠ FLOOR) */
   function blkFindStrict(D, phrase){ const a=bkAN(bkAt(phrase)); if(!a) return {all:[]}; const all=[]; let i=D.an.indexOf(a); while(i>=0&&all.length<8){ all.push({an:i}); i=D.an.indexOf(a,i+1); } return {all}; }
   const blkNear = (D, s, e) => { const a=Math.max(0,s), b=Math.min(D.text.length, Math.max(e, s+20)+40); return D.text.slice(a, Math.min(b, a+V39.NEAR_MAX)).replace(/\s+/g,' ').trim(); };
@@ -1061,9 +1065,9 @@ const DOC = (()=>{
   function blkBox(D, pos){ const L=D.lines, out=[], idx=new Set(); let n=0;
     L.forEach((h,hi)=>{ if(boxKind(h.t)!==pos) return; n++; for(let i=hi+1;i<L.length;i++){ const l=L[i]; if(l.p!==h.p) break; if(l.y<=h.y) continue; if(l.x<h.x-40||l.x>h.x+260) continue; const k=boxKind(l.t); if(k) break; if(l.y-h.y>300) break; out.push(l.t); idx.add(i); } });
     (D._box=D._box||{})[pos]={idx, main:out.length};
-    if(!n) return null; const txt=out.join('\n'), st=(txt.match(/(\*{2,}|\*\d)\s*$/m)||txt.match(/\b((?:CN|NP|SH|AN)>)/)||[])[1];
+    if(!n) return null; const txt=out.join('\n'), st=(txt.match(/(\*{2,}|\*\d)\s*$/m)||txt.match(/\b((?:CN|NP|SH|AN)>)/)||txt.match(/[A-Za-z0-9.,]\s+(\*{2,})(?=\s)(?!\s*TO\s+BE\s+CONTINUED)/)||[])[1];   /* v0.47 (Part ③): 「JOINT STOCK ** Place of Receipt …」 = 行の途中の ** も続きの印 */
     if(st){ const mk=st[0]==='*', re=/^\*\d$/.test(st)?new RegExp('^\\s*\\*'+st.slice(1)+'(?![0-9])'):mk?new RegExp('^\\s*'+st.replace(/\*/g,'\\*')+'(?!\\*)'):new RegExp('^\\s*'+st.replace('>','\\>')+'\\s*$');
-      for(let i=0;i<L.length;i++){ if(!re.test(L[i].t)||idx.has(i)) continue; const cont=[L[i].t.replace(/^\*\d$/.test(st)?/^\s*\*\d(?![0-9])/:mk?/^\s*\*+/:/^\s*[A-Z]{2}>/,'')]; idx.add(i);
+      for(let i=0;i<L.length;i++){ if(!re.test(L[i].t)||idx.has(i)||V47.ATT.test(bkU(L[i].t))) continue; const cont=[L[i].t.replace(/^\*\d$/.test(st)?/^\s*\*\d(?![0-9])/:mk?/^\s*\*+/:/^\s*[A-Z]{2}>/,'')]; idx.add(i);
         for(let j=i+1;j<L.length&&j<i+10;j++){ if(/^\s*(?:\*{2,}|#{3,}|\*\d\s*$|[A-Z]{2}>|-{5,})/.test(L[j].t)||boxKind(L[j].t)) break; cont.push(L[j].t); idx.add(j); } out.push(cont.join('\n')); } }
     D._box[pos].cont=out.length>D._box[pos].main; return out.join('\n'); }
   /* L/C の文を 部分 (「,」 · TEL · FAX · TAX ID の前) に分けて 欄の中に全部あるか (順は問わない · 語はそのまま) */
@@ -1086,6 +1090,9 @@ const DOC = (()=>{
       { const ph=phCheck(it.want, box); if(ph&&!ph.ok) return {ok:false, box, miss:[ph.ph], near:box.replace(/\s+/g,' ').slice(0,V39.NEAR_MAX)}; }   /* v0.46 (P3) */
       return {ok:true, box}; }
     blkParts(it.want).forEach(pt=>{ if(!blkFindAll(B, pt).all.length) miss.push(pt); }); if(!miss.length){ const ph=phCheck(it.want, box); if(ph&&!ph.ok) return {ok:false, box, miss:[ph.ph], near:box.replace(/\s+/g,' ').slice(0,V39.NEAR_MAX)}; if(partsInOrder(B, blkParts(it.want))) return {ok:true, box, gap:!ph}; return {ok:false, box, miss:[], order:true, near:box.replace(/\s+/g,' ').slice(0,V39.NEAR_MAX)}; }   /* v0.46 (P1 · N121): 順が違う = ✗ */
+    /* v0.47 (Part ③): 欄に 「** TO BE CONTINUED ON ATTACHED LIST **」 → 欄 + 別紙 (ATTACHED LIST / SHEET / RIDER の題の後) で 続けて探す */
+    if(/TO\s+BE\s+CONTINUED\s+ON\s+(?:THE\s+)?ATTACHED/.test(bkU(box))){ const L=D.lines, h=L.findIndex(l=>/^\s*(?:ATTACHED\s+(?:LIST|SHEET|RIDER)|RIDER|ATTACHMENT)\b/.test(bkU(l.t)));
+      if(h>=0){ const B2=blkDocText(bkU(box).replace(/\*{2,}\s*TO\s+BE\s+CONTINUED[^\n]*/g,' ')+'\n'+L.slice(h+1).map(l=>l.t).join('\n')); if(blkFindAll(B2, it.want).all.length) return {ok:true, box, cont:true, note:V40B.CONT_FOUND}; } }
     /* 続き: 欄の外で 足りない部分を探す (印あり · 印なしで途中で切れた どちらも) */
     const O=blkOutside(D), rest=miss.filter(pt=>!blkFindAll(O, pt).all.length);
     if(!rest.length) return {ok:true, box, cont:true, note:V40B.CONT_FOUND};
@@ -1151,6 +1158,7 @@ const DOC = (()=>{
       const pk=cs.reduce((a,x)=>a+(+x.crcf9_quantity||0),0), gw=cs.reduce((a,x)=>a+(+x.crcf9_g_w||0),0);
       if(pk) add({id:'pkgs', cls:'C2', label:'梱包数（合計 · コンテナごと）', want:String(pk), num:pk, per:cs.map(x=>({no:x.crcf9_container_no, q:+x.crcf9_quantity||0})), src:'COMPASS'}); if(gw) add({id:'gw', cls:'C2', label:'総重量', want:String(gw), num:gw, wt:true, src:'COMPASS'});
       if(cs.length) add({id:'ncnt', cls:'C2', label:'コンテナ数', want:String(cs.length), num:cs.length, cnt:true, src:'COMPASS'});
+      if(b.crcf9_bl_etd) add({id:'bldate', cls:'C2', label:'B/L date（COMPASS）', want:isoDay(b.crcf9_bl_etd), bldate:true, src:'COMPASS crcf9_bl_etd ↔ B/L の On Board'});   /* v0.47 (V4 · N125 ③) */
       /* C3 — あってはならない文言 */
       V39.FORBID.forEach(([w,re],i)=>add({id:'fb'+i, cls:'C3', label:w, want:w, re, src:i===0?'L/C 46A (PREPAID)':i===1?'UCP 26':'UCP 27 (CLEAN)'}));
       if(c.kind==='orig'){ add({id:'obdate', cls:'C5', label:'ON BOARD 表示と日付', want:'ON BOARD', latest:L.latest_shipment||'', src:'L/C 44C '+(L.latest_shipment||'')}); const n=((L.docs_46A||[]).find(d=>d.quote===q46)||{}).set_fraction, bf=blFormOf(L), fc=bf&&String(bf.status||'').indexOf('確定')===0?(blFormCount(bf)||[]).find(x=>x.form==='OBL'):null;   // v0.42 (U3): 形ごとの通数 (bl_form 確定のとき)
@@ -1173,6 +1181,7 @@ const DOC = (()=>{
         r.ok=!hits.length; if(!r.ok){ r.why=V39.WHY.FORBID; const i=D.U.search(re); r.near=blkNear(D, Math.max(0,i-30), i+30); } return r; }
       if(it.num!=null){ r.ok=blkNum(D, it); if(!r.ok) r.why=V39.WHY.NUM.replace('{b}','—'); return r; }
       if(it.date){ const f=blkFindDate(D, it.want); r.ok=f.ok; if(!f.ok) r.why=V39.WHY.DATE; else r.form=f.form; return r; }
+      if(it.bldate){ const b=blOnBoardIn(D.text); if(!b||Math.abs(Date.parse(b)-Date.parse(it.want))>45*864e5){ r.ok=null; r.why=''; return r; }   /* 45 日より離れた日付 = B/L の日付ではない (FRT MEMO の古い日付など) */ const ok=b===it.want; r._bd={ok, b, why:ok?'':V47.BLDATE.replace('{c}',fmtMD(it.want)).replace('{b}',fmtMD(b))}; r.ok=ok; r.near=b; r.why=r._bd.why; return r; }   /* v0.47 (V4) */
       if(it.id==='obdate'){ const i=D.U.search(/ON\s*BOARD/); if(i<0){ r.ok=false; r.why=V39.WHY.NOTFOUND; return r; } const ds=blkDatesIn(D.U.slice(i, i+400)); if(!ds.length){ r.ok=false; r.why=V39.WHY.DATE; r.near=blkNear(D,i,i+80); return r; }
         r.near=ds[0]; r.ok=!it.latest||ds[0]<=it.latest; if(!r.ok) r.why=V39.WHY.LATE.replace('{d}',ds[0]).replace('{l}',it.latest); return r; }
       if(it.id==='norig'){ const n=+it.want, w=V39.NUMW[n]||'', re=new RegExp('(?:\\b'+w+'\\s*\\(\\s*'+n+'\\s*\\)|\\b'+n+'\\s*\\/\\s*'+n+'\\b|ORIGINAL[^\\n]{0,40}\\b(?:'+n+'|'+w+')\\b|\\b(?:'+n+'|'+w+')\\b[^\\n]{0,20}ORIGINAL)'); r.ok=re.test(D.U); if(!r.ok) r.why=V39.WHY.ORIG.replace('{n}',n); return r; }
@@ -1203,6 +1212,7 @@ const DOC = (()=>{
     if(o.final){ out.forEach(r=>{ const f=o.final.find(x=>x.id===r.id); if(f&&(f.ok===true||f.minor)&&r.ok===false) r.why=V39.WHY.CHG.replace('{a}',f.minor?'△':'✓').replace('{b}','✗')+' · '+r.why; }); }
     blkV44(out, D);   /* v0.44 (J1 · J3) */
     blkV46(out, D);   /* v0.46 (P1 ~ P4) */
+    blkV47(out, D);   /* v0.47 (V1 · V2 · V4) */
     const need=out.filter(r=>r.ok!==null), ng=need.filter(r=>r.ok===false&&!r.minor), mi=need.filter(r=>r.ok===false&&r.minor);
     return {items:out, n:need.length, ok:need.length-ng.length-mi.length, ng:ng.length, minor:mi.length, scan:!D||!D.toks.length}; }
   /* AI の答え (引用) を機械で確かめる — 引用が B/L の全文にあり (緩い) · 項目の文言と同じ (厳しい = 英数字 · ほか = 語) なら ✓ */
@@ -2548,6 +2558,8 @@ const DOC = (()=>{
   function todoExtra(x, now){
     const out=[], md=t=>dayOf(t).slice(5).replace('-','/').replace(/^0/,''), R=(stage,gkey,what,why,o)=>Object.assign({stage, gkey, zone:gzone(gkey), what, why, due:null, group:null, action:null, nudge:null, extra:true}, o||{});
     /* v0.18 (T-4): B/L Draft に 別の契約番号 → 赤 (Invoice に 1 行) */
+    if(x.siLc&&x.siLc.length){ const a=x.siLc[0]; out.push(R(0,'sichk', V47.SILC_TODO+'（'+x.siLc.map(s=>s.label).filter((v,i,A)=>A.indexOf(v)===i).slice(0,4).join(' · ')+'）', V47.SILC_WHY.replace('{l}',a.label).replace('{lc}',a.lc.slice(0,60)).replace('{si}',a.si.slice(0,60))+(x.siLc.length>1?' · ほか '+(x.siLc.length-1):''), {red:true, action:TR.ACTION.acl})); }   /* v0.47 (Part ② · N124) */
+    if(x.blDateFix) out.push(R(0,'sichk', V47.BLDATE_TODO.replace('{b}',fmtMD(x.blDateFix.b)), V47.BLDATE_WHY.replace('{c}',fmtMD(x.blDateFix.c)).replace('{b}',fmtMD(x.blDateFix.b)), {red:true}));   /* v0.47 (V4 · N125 ③) */
     if(x.bl44b) out.push(R(3,'draft',V36.FD44B_TODO, (x.ct?x.ct+' · ':'')+x.bl44b, {red:true, action:TR.ACTION.draft}));   /* v0.36 (N69): 44B 最終仕向地 ↔ Place of Delivery 相違 */
     if((x.blOtherCt||[]).length) out.push(R(3,'draft',V17.OTHER_CT+x.blOtherCt.join(' · ')+V18.BL_OTHER, (x.ct?x.ct+' · ':'')+'B/L Draft にこの契約と違う契約番号があります', {red:true, action:TR.ACTION.draft}));
     /* v0.17 (E1): S/I に 別の契約番号 → 赤 (契約に 1 行) */
@@ -3722,6 +3734,57 @@ const DOC = (()=>{
         const mw=missWhy(miss, text); if(mw) r.why=missText(mw)+(r.ai&&!D?'（AI · スキャン）':''); return; }
       const l=labelMiss(r.want, (D&&D.text||'')+'\n'+(r.near||'')+'\n'+(r.ai&&r.ai.q||'')); if(l) r.why=V46.LABEL.replace('{l}',l); });
     return out; }
+  /* ══════════ v0.47 (指示書 THOR_47 · 形さん N123 「본선의 차이는 ✗로 해야 되. 굉장히 중요하거든.」 · N124 「띄워줘.」 · N125 · 12/7 オープン前) ══════════ */
+  const V47 = {
+    VESSEL:'本船が違う（COMPASS {w}）', VESSEL_N:'本船の表記が違う（{w} · 語は全部ある）', CN:'コンテナ番号が違う（COMPASS {w}）', BKG:'BKG / B/L 番号が違う（COMPASS {w}）',
+    PORT:'港が違う（{w}）', PORT_N:'港の表記が違う（{w} · 港は同じ）',
+    BLDATE:'COMPASS の B/L date が違う（COMPASS {c} · B/L {b}）', BLDATE_TODO:'COMPASS の B/L date を直す（B/L: {b}）', BLDATE_WHY:'COMPASS {c} · B/L {b} — 書類は COMPASS の B/L date で作られます',
+    DOCDATE:'B/L date が違う（{d} {x} · B/L {b}）',
+    SILC_TODO:'S/I が L/C と違う — 確認', SILC_WHY:'{l}: L/C 「{lc}」 · S/I 「{si}」',
+    SILC_ORDER:['lc:shipment','lc:amount','lc:qty','lc:quantity','lc:goods','lc:description','lc:consignee','lc:notify','lc:lcno','lc:lc_no'],
+    PORT_STOP:new Set(['PORT','PORTS','OF','ANY','IN','THE','CITY','SEAPORT','TERMINAL','JAPAN','VIETNAM','VIET','NAM','INDONESIA','THAILAND','MALAYSIA','KOREA','INDIA','TAIWAN','CHINA','PHILIPPINES','BANGLADESH','SOUTH','REPUBLIC','AND','OR']),
+    ATT:/^\s*\*{2,}\s*TO\s+BE\s+CONTINUED\s+ON\s+(?:THE\s+)?ATTACHED/,
+    DOC_BLDATE:/(?:B\/?L|BILL\s+OF\s+LADING)\s*DATED?\b|DATE\s+OF\s+(?:B\/?L|BILL\s+OF\s+LADING|SHIPMENT)|SHIPMENT\s+DATE|SHIPPED\s+ON(?:\s+BOARD)?|ON\s+BOARD\s+DATE|DEPARTURE\s+DATE|SAILING\s+(?:ON|DATE)/ };
+  const portCore = s => (bkU(s).match(/[A-Z0-9]+/g)||[]).filter(w=>w.length>=3&&!V47.PORT_STOP.has(w));
+  /* 文の中の 一番前の日付 (15 OCT 2026 · OCT 15, 2026 · 2026-10-15) → ISO · なければ '' */
+  function firstDate(seg){ const P=[/\b(\d{1,2})[\s\-.\/]*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*[\s\-.\/,]*(\d{4})\b/, /\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*[\s\-.\/]*(\d{1,2})[\s,\-.\/]*(\d{4})\b/, /\b(20\d{2})[\-.\/](\d{1,2})[\-.\/](\d{1,2})\b/];
+    const U=bkU(seg); let best=null; P.forEach((re,k)=>{ const m=U.match(re); if(m&&(best==null||m.index<best.i)) best={i:m.index, m, k}; }); if(!best) return '';
+    const mo=x=>['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'].indexOf(x)+1, iso=(y,mn,d)=>y+'-'+String(mn).padStart(2,'0')+'-'+String(d).padStart(2,'0'), m=best.m;
+    return best.k===0?iso(m[3],mo(m[2]),+m[1]):best.k===1?iso(m[3],mo(m[1]),+m[2]):iso(m[1],+m[2],+m[3]); }
+  /* B/L の On Board 日付 — 「SHIPPED / LADEN ON BOARD」 · 「ON BOARD DATE」 · 「DATE OF SHIPMENT」 の後 100 字の 一番前の日付 */
+  function blOnBoardIn(text){ const U=bkU(text), re=/(?:SHIPPED|LADEN|LOADED)\s+ON\s+BOARD|ON\s*BOARD\s*DATE|DATE\s+(?:OF\s+)?(?:SHIPMENT|LOADING)|ON\s*BOARD\s*[:.]/g; let m;
+    while((m=re.exec(U))){ const d=firstDate(U.slice(m.index+m[0].length, m.index+m[0].length+100)); if(d) return d; } return ''; }
+  /* V1 · V2 · V4 — blkV46 の後 (字 · AI の両方): COMPASS の値 (C2) のうち 本船 · コンテナ · BKG = ✗ (本船は語が全部あれば 表記 △) · 港 = 違う港 ✗ · 表記だけ △ · B/L date = ✗ */
+  function blkV47(out, D){ const txt=(D&&D.text)||'';
+    (out||[]).forEach(r=>{
+      if(r.bldate){ if(r._bd){ r.ok=r._bd.ok; r.minor=false; r.compass=false; r.why=r._bd.why; r.near=r._bd.b; } else if(r.ok===false){ r.ok=null; r.minor=false; r.compass=false; r.why=''; } return; }
+      if(r.cls!=='C2'||r.ok!==false) return; const id=String(r.id||''); if(!/^(?:vessel|bkg|pol|pod|cn\d+)$/.test(id)) return;
+      const U=bkU([txt, r.near||'', r.ai&&r.ai.q||'', r.ai&&r.ai.q2||''].join('\n')), UA=bkAN(U), W=w=>w.length>0&&(new RegExp('(?:^|[^A-Z0-9])'+w.join('[^A-Z0-9]+(?:[A-Z0-9]+[^A-Z0-9]+){0,2}')+'(?![A-Z0-9])').test(U)||(w.join('').length>=5&&UA.indexOf(w.join(''))>=0));   /* 空白だけ違う (HAIPHONG ↔ HAI PHONG) も 表記 */   /* 語が 順に 近く (間 2 語まで) にある = 表記だけ */
+      const set=(minor, why)=>{ r.ok=false; r.minor=!!minor; r.compass=false; r.why=why; };
+      if(id==='vessel'){ const w=blkPT(r.want).filter(x=>!/^(?:MV|M|V|VOY|SS|MS)$/.test(x)), all=W(w); set(all, (all?V47.VESSEL_N:V47.VESSEL).replace('{w}',r.want)); return; }
+      if(/^cn\d/.test(id)){ set(false, V47.CN.replace('{w}',r.want)); return; }
+      if(id==='bkg'){ set(false, V47.BKG.replace('{w}',[r.want].concat(r.alt||[]).filter((x,i,a)=>x&&a.indexOf(x)===i).join(' / '))); return; }
+      const alts=[r.want].concat(r.alt||[]).filter((x,i,a)=>x&&a.indexOf(x)===i), hit=alts.some(a=>W(portCore(a)));
+      set(hit, (hit?V47.PORT_N:V47.PORT).replace('{w}',alts.join(' / '))); });
+    return out; }
+  /* V2 (FD チェック ③): 港 (x_pol · x_pod) — 足りない書類の字に 港の語が全部ある = 表記だけ △ · ない = 港が違う ✗ */
+  function fdcV47(items, T){ (items||[]).forEach(r=>{ if(r.ok!==false||!/^x_po[ld]$/.test(r.id||'')) return; const bad=String(r.got||'').split(' · ').filter(x=>/✗$/.test(x)).map(x=>x.replace(/\s*✗$/,'')), c=portCore(r.want);
+      const all=c.length>0&&bad.length>0&&bad.every(k=>{ const W=new Set((bkU(T&&T[k]||'').match(/[A-Z0-9]+/g)||[])); return c.every(x=>W.has(x)); });
+      if(all){ r.minor=true; r.why=V47.PORT_N.replace('{w}',r.want)+(r.why?' · '+r.why:''); } else r.why=V47.PORT.replace('{w}',r.want)+(r.why?' · '+r.why:''); }); return items; }
+  /* V3 (N125 ②): 当社書類 (IV · PL · C/O · Q&Q · BENE · Free Time) に書いた B/L date · 船積日 ↔ B/L の On Board = 違えば ✗ (保険証 = fdc42A のまま) */
+  function fdcBlDates(T, b){ const out=[]; if(!b) return out;
+    ['IV','PL','CO','QQ','BENE','CERT'].forEach(k=>{ const t=T&&T[k]; if(!t) return; const U=bkU(t), re=new RegExp(V47.DOC_BLDATE.source,'g'), ds=[]; let m;
+      while((m=re.exec(U))){ const d=firstDate(U.slice(m.index+m[0].length, m.index+m[0].length+60)); if(d) ds.push(d); }
+      if(!ds.length) return; const bad=ds.find(d=>d!==b);
+      out.push(fdcItem('x_bldate_'+k,'CROSS','B/L date（'+V43.PAGE_JA[k]+'）', !bad, {want:b, got:[...new Set(ds)].join(' / '), src:'B/L の On Board', why:bad?V47.DOCDATE.replace('{d}',V43.PAGE_JA[k]).replace('{x}',fmtMD(bad)).replace('{b}',fmtMD(b)):''})); });
+    return out; }
+  /* V4 (FD チェック): COMPASS の B/L date ↔ B/L の On Board — 鎖の行 「bldate」 (B/L チェックと同じ行) */
+  function fdcBlDateCompass(b, c){ const ci=isoDay(c||''); if(!b||!ci) return []; const ok=b===ci;
+    return [fdcItem('bldate','CROSS','B/L date（COMPASS）', ok, {key:'bldate', want:ci, got:b, near:b, src:'COMPASS crcf9_bl_etd ↔ B/L の On Board', why:ok?'':V47.BLDATE.replace('{c}',fmtMD(ci)).replace('{b}',fmtMD(b))})]; }
+  /* Part ② (N124): ACL 照合の S/I ↔ L/C の違い (群 「L/C」 · 相違) — 大事な欄が先 */
+  function siLcDiffs(res){ const rk=k=>{ const i=V47.SILC_ORDER.indexOf(String(k||'').toLowerCase()); return i<0?99:i; };
+    return ((res&&res.items)||[]).filter(i=>i.group==='L/C'&&/^(?:DIFF|DROP|ADD)$/.test(i.status||'')&&!i.allowed).sort((a,b)=>rk(a.key)-rk(b.key))
+      .map(i=>({key:String(i.key||''), label:String(i.label||i.key||'').replace(/\s*[（(][^）)]*[）)]\s*$/,''), lc:String(i.expected==null?'':i.expected), si:String(i.actual==null?'':i.actual)})); }
   /* ACL — AI 判読 (OTHER · SCAN 様式) の 照合結果を整える: 両方空の行 = 読めず · 船社の決まり文句 (SHIPPER'S LOAD & COUNT · SAID TO CONTAIN) だけの違い = 同じ · 原本の通数 「(3 ORIGINALS …)」 = 3 */
   const aclLines = s => String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
   function aclTidy(c){ if(!c||!c.items) return c; const DS=['DIFF','DROP','ADD']; let n=0;
@@ -3740,7 +3803,7 @@ const DOC = (()=>{
     if(ca&&!xa&&(ai||/\S/.test(x))) return 'unk';
     if(ca&&xa){ const C=c.split('\n'), X=x.split('\n'); if(C.length===X.length&&C.some((l,k)=>/[A-Za-z0-9]/.test(l)&&!/[A-Za-z0-9]/.test(X[k])&&/\S/.test(X[k]))) return 'unk'; }
     return 'ok'; }
-  return {/* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -3910,6 +3973,7 @@ async function loadAll(){
     /* v0.15 (B7): ETD が過ぎて FD がまだの Invoice — Invoice 番号でメール検索 (後ろで · 少しずつ · メールボックスの同時数を守る) */
     if(seq===S.loadSeq) await fdSearchRun(seq);
     if(seq===S.loadSeq) await blLatestLoad(seq).catch(()=>{});
+    if(seq===S.loadSeq) await chainActiveLoad(seq).catch(()=>{});   /* v0.47 (V4): 鎖 (bldate) */
     if(seq===S.loadSeq) await aclAutoDraftRun().catch(()=>{});   // v0.40 (N80 ①): 担当の ACL の下書き (自動 · 送るのは人)
     if(seq===S.loadSeq) await blChkAutoRun(seq).catch(()=>{});   // v0.40 (B1): 新しい Draft の B/L チェック (後ろで · 少しずつ)
     if(seq===S.loadSeq) await aclBlFixRun(seq).catch(()=>{});   // v0.26 (N18): ACL 相違 の船積だけ B/L Draft の最新の版を照合 (後ろで · 少しずつ)
@@ -4419,7 +4483,7 @@ function v8IvRowH(o){ const x=o.x, P=DOC.PT, sp=x.sp||P.DEF, noIv=!x.ivRaw, dS=v
     (x.prop?'<button class="pt-prop" data-pt-prop="'+esc(x.ivRaw)+'" data-date="'+esc(x.prop.date)+'" title="'+esc('TOOL が見つけた FD 送付 ('+x.prop.src+') '+DOC.ptDate(x.prop.date)+' — 押すと入力します')+'">提案 '+esc(dS(x.prop.date))+'</button>':'');
   const tip=['契約 '+(x.ct||'—'),'ETA(E) '+DOC.ptDate(x.eta),'CNTR '+x.cnt+' 本 · '+x.cntr,'BKG_NO '+x.bkg].concat(x.r&&x.r.vchg.length?['本船変更: '+x.r.vchg.join(' · ')]:[]).join('\n');
   return '<tr class="v8-r" data-row="iv" data-id="'+esc(x.iv)+'"><td class="v8-bd'+(bd?' b-'+bd:'')+'"></td>'+
-    '<td class="m" data-c="etd">'+v8D(x.etd,dS(x.etd))+(x.etdO?'<span class="v30-plan" title="'+esc(DOC.V31.OTHER_TIP)+'">'+esc(DOC.etdOtherLabel(x.b))+'</span>':'')+'</td><td class="m m2" data-c="eta">'+v8D(x.eta,dS(x.eta))+'</td><td class="m" data-c="cut">'+v8D(x.cut,dS(x.cut))+'</td><td data-c="pol" title="'+esc(x.pol)+'">'+esc(x.pol)+'</td>'+
+    '<td class="m" data-c="etd">'+v8D(x.etd,dS(x.etd))+''+'</td><td class="m m2" data-c="eta">'+v8D(x.eta,dS(x.eta))+'</td><td class="m" data-c="cut">'+v8D(x.cut,dS(x.cut))+'</td><td data-c="pol" title="'+esc(x.pol)+'">'+esc(x.pol)+'</td>'+
     '<td class="v8-iv" data-c="iv">'+(x.iv?'<button class="dt-link" data-iv="'+esc(x.iv)+'" data-tab="" title="'+esc(tip)+'">'+esc(x.ivRaw)+'</button>':'<span>—</span>')+'<span class="v8-ct">'+esc(x.ct||'—')+(x.r&&x.r.vchg.length?' · 本船変更':'')+'</span></td>'+
     '<td class="m" data-c="bkg">'+esc(x.bkg)+'</td><td data-c="ship" title="'+esc(x.ship+(vessel?' '+vessel:''))+'">'+esc(x.ship)+(vessel?' <span class="v8-sub">'+esc(vessel)+'</span>':'')+'</td><td data-c="staff">'+v8Staff(x.staff, x.pstaff)+'</td>'+st+v8Next(o)+
     '<td data-c="pay">'+(noIv?'—':ptFixOn(x.ivRaw,'furikomi')&&!(x.apay&&x.apay.post)?v8Sel(x,'furikomi',P.FURI_OPTS,P.FURI_OPTS.indexOf(sp.furikomi)>=0?sp.furikomi:'未'):v34Auto(x,'furikomi',x.apay,sp.furikomi))+'</td><td data-c="fd">'+fd+'</td>'+
@@ -4695,7 +4759,7 @@ function renderIvSum(){
   const r=ivRow(S.cur.b), b=r.b;
   const kv=(k,v,raw)=>'<div><div class="k">'+esc(k)+'</div><div class="v">'+(raw?v:esc(v||'—'))+'</div></div>';
   $('dtIvSum').innerHTML=kv('Invoice',r.iv)+kv('契約','<button class="dt-a" data-goct="'+esc(r.ctId)+'" style="font-size:14px;font-weight:500">'+esc(r.ct||'—')+'</button>',true)+kv('国',r.country)+
-    kv('POL → POD',(S.pols[b._cr49f_region_japan_id_value]||'?')+' → '+(r.pod||'?'))+kv('ETD',r.etd+(DOC.etdOther(b)?' ('+DOC.etdOtherLabel(b)+')':''))+
+    kv('POL → POD',(S.pols[b._cr49f_region_japan_id_value]||'?')+' → '+(r.pod||'?'))+kv('ETD',r.etd)+
     kv('条件',r.term)+kv('本船',b.cr49f_main_ship_name)+kv('コンテナ',b._cntr||'…')+'<div style="grid-column:span 2"><div class="k">L/C</div><div class="dt-row" style="gap:10px">'+lcLinks(r.ctId)+'</div></div>'+
     (r.vchg.length?'<div style="grid-column:span 5"><span class="dt-tag" style="margin:0">本船変更</span> <span class="dt-note">'+esc(r.vchg.join(' · '))+'</span></div>':'')+
     (()=>{ const L=ivFdDone(b)?ivRefLines(b):[]; return L.length?'<div style="grid-column:span 5"><span class="dt-tag" style="margin:0">参考</span> <span class="dt-note">'+esc(L.join(' / '))+'</span></div>':''; })();   // v0.17 (G3)
@@ -5361,7 +5425,7 @@ function aclTabAfter(r){
   const run=$('dtAclRun'); if(run) run.onclick=()=>aclRerun(r.iv);
   const mo=$('dtAclOutlook'); if(mo) mo.onclick=()=>mailDraftModal(r.iv,'acl');   // v0.19
   const al=$('dtAclAllow'); if(al) al.onclick=()=>aclAllowModal(r);   // v0.40 (N80 ②)
-  { const res=r.x.acl&&r.x.acl.result, c=r.cells.acl; if(res&&c&&c.fresh){ const k=r.iv+'|'+(res.file||'')+'|'+(res.runAt||res.at||''); if(blChkAutoOn()&&!chainAclSeen(k)){ chainUpdate(r.iv,'acl', DOC.chainAclItems(res), {label:'ACL '+(res.aclVersion||''), file:(c.pick&&c.pick.f&&c.pick.f.name)||''}).catch(()=>{}); } } }   // v0.40 (A8): 鎖の ACL の列
+  { const res=r.x.acl&&r.x.acl.result, c=r.cells.acl; if(res&&c&&c.fresh){ const k=r.iv+'|'+(res.file||'')+'|'+(res.runAt||res.at||''); if(blChkAutoOn()&&!chainAclSeen(k)){ chainUpdate(r.iv,'acl', DOC.chainAclItems(res), {label:'ACL '+(res.aclVersion||''), file:(c.pick&&c.pick.f&&c.pick.f.name)||''}).then(()=>{ const d=DOC.siLcDiffs(res), ch=S.chain[DOC.up(r.iv)]; if(d.length||(ch&&ch.stages&&ch.stages.indexOf('si@lc')>=0)) return chainUpdate(r.iv,'si@lc', d.map(x=>({key:'silc:'+x.key, cls:'ACL', label:'S/I ↔ L/C '+x.label, want:x.lc, src:'ACL (S/I ↔ L/C)', ok:false, why:'S/I 「'+x.si.slice(0,60)+'」 ≠ L/C', near:x.si})), {label:'S/I ↔ L/C', at:new Date().toISOString()}); }).catch(()=>{}); } } }   /* v0.47 (Part ②): 鎖の S/I の列 = ✗   // v0.40 (A8): 鎖の ACL の列
   const mi=$('dtAclMiss'); if(mi) mi.onclick=()=>cpReportModal(r.iv);   // v0.11
   const ar=r.x&&r.x.acl&&r.x.acl.result; if(ar&&r.cells.acl.fresh) trialAppend($('dtIvBody'), (ar.items||[]).filter(i=>/^CP-A/.test(i.cp||'')&&+String(i.cp).slice(4)>=3), r.iv, 'ACL');   // v0.21: 新しい試験の行 (CP-A03 から)
   /* v0.26 (N18): 相違の船積で まだ B/L Draft の確認をしていなければ ここで (終われば描き直す) */
@@ -5436,6 +5500,10 @@ function blRecord(iv, res, at){
 }
 async function blSave(iv, res){ const d=new Date(), rec=blRecord(iv, res, d.toISOString()); await spPut(DOC.blResultPath(iv,d), JSON.stringify(rec)); S.blPrev=S.blPrev||{}; S.blPrev[iv]={rec, name:DOC.blResultPath(iv,d).split('/').pop()}; return rec; }
 /* v0.18 (T-4): 保存した B/L 照合の最新 (今の船積の分 · 読むだけ · 1 回) → S.blPrev (今日やること の 別の契約番号) */
+/* v0.47 (V4): 進行中の Invoice の 鎖 (chain/{IV}.json · 読むだけ · 1 回) → S.chain */
+async function chainActiveLoad(seq){ const k=await spChildren(DOC.OUT_ROOT+DOC.V40.DIR.replace(/\/$/,'')).catch(()=>null); if(!k||seq!==S.loadSeq) return; const have=new Set(k.filter(x=>x.file).map(x=>x.name));
+  const want=S.bk.map(b=>DOC.up(b.cr49f_invoice_no)).filter((iv,i,A)=>A.indexOf(iv)===i&&S.chain[iv]===undefined&&have.has(DOC.safeKey(iv)+'.json')&&v29NeedIv(iv));
+  await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.chainPath(iv)); if(seq!==S.loadSeq) return; if(S.chain[iv]===undefined) S.chain[iv]=t?JSON.parse(t):null; }catch(e){} }); if(want.length) renderSoon(); }
 async function blLatestLoad(seq){ const k=await spChildren(DOC.BL_RESULT_DIR.replace(/\/$/,'')); if(!k||seq!==S.loadSeq) return; const L=DOC.latestAcl(k.filter(x=>x.file).map(x=>x.name));
   S.blPrev=S.blPrev||{}; const want=S.bk.map(b=>DOC.up(b.cr49f_invoice_no)).filter(iv=>L[iv]&&S.blPrev[iv]===undefined&&v29NeedIv(iv));
   await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.BL_RESULT_DIR+L[iv].name); S.blPrev[iv]=t?{rec:JSON.parse(t), name:L[iv].name}:null; }catch(e){} }); if(want.length) renderSoon(); }
@@ -5807,7 +5875,7 @@ async function blCheckIv(iv, opt){ opt=opt||{}; const B=await loadBlEngine(); if
   return rec; }
 /* AI (✗ の必須の文言 · スキャン) — B/L の全文 (スキャン = PDF) を渡し 「あるか · そのまま引用」 を 2 回 → 引用を機械で確かめる (2 回とも 確か = ✓) */
 const BLCHK_AI={model:'claude-opus-5-5', price:[4,20]};
-async function blChkAi(rec, fi, key){ const o=rec.files[fi]; if(!o||!o.res) return 0; const scan=o.res.scan, its=o.res.items.filter(r=>scan?(r.cls==='C1'||r.cls==='C2'):(r.ok===false&&r.cls==='C1')); if(!its.length) return 0;
+async function blChkAi(rec, fi, key){ const o=rec.files[fi]; if(!o||!o.res) return 0; const scan=o.res.scan, its=o.res.items.filter(r=>!r.bldate).filter(r=>scan?(r.cls==='C1'||r.cls==='C2'):(r.ok===false&&r.cls==='C1')); if(!its.length) return 0;
   const P=S.blChkPdf[o.id], D=P?DOC.blkDoc(P.L):null, aid=DOC.aiIds(its), ask=its.map((r,k)=>({id:aid[k], want:r.want, box:r.pos==='con'?'CONSIGNEE':r.pos==='ntf'?'NOTIFY':undefined})), txt='B/L (bill of lading) '+(scan?'PDF':'full text below')+'. Look ONLY at the bill of lading / sea waybill page(s) and its own ATTACHED LIST / RIDER / continuation page(s) that carry the same B/L number (ignore invoice, packing list, certificates, insurance). For CONSIGNEE / NOTIFY items, quote the whole box text plus any continuation the B/L marks with asterisks (** / ***) elsewhere on the B/L, joined in order. For each item, answer whether the wording is on this B/L. If yes, copy the B/L wording exactly as printed (verbatim, same spelling and abbreviations). If no, found=false and quote the closest B/L wording (or empty). Reply with a JSON array only: [{"id":"…","found":true|false,"quote":"…"}]'+(scan?', plus one last element {"id":"_pages","bl":[page numbers of the B/L],"att":[page numbers of its ATTACHED LIST / RIDER / continuation pages, or empty],"form":"OBL" if the B/L is an ORIGINAL bill of lading, "SWB" if it is a SEA WAYBILL / non-negotiable waybill, "SURRENDERED" if it is stamped SURRENDERED / TELEX RELEASE, or "" if unclear}':'')+'.\nITEMS:\n'+JSON.stringify(ask)+(scan?'':'\n\nB/L TEXT:\n'+D.text.slice(0,60000));
   const content=scan?[{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64buf(P.bytes.buffer.slice(P.bytes.byteOffset, P.bytes.byteOffset+P.bytes.byteLength))}},{type:'text',text:txt}]:[{type:'text',text:txt}];
   const reps=[]; for(let k=0;k<2;k++){ const j=await aiPost(key,{model:BLCHK_AI.model, max_tokens:4000, messages:[{role:'user',content}]}); rec.ai.calls++; rec.ai.cost+=((j.usage.input_tokens||0)*BLCHK_AI.price[0]+(j.usage.output_tokens||0)*BLCHK_AI.price[1])/1e6;
@@ -5823,6 +5891,7 @@ async function blChkAi(rec, fi, key){ const o=rec.files[fi]; if(!o||!o.res) retu
     if(rest.length&&(att.length||blp.length)) await blChkAtt(rec, o, rest, key, P, [...new Set(blp.slice(0,1).concat(att))].sort((a,b)=>a-b)); }   /* v0.44 (T4): B/L の頁 + 別紙の頁だけ もう一度 (画像) */
   DOC.blkV44(o.res.items, D);   /* v0.44 (J1 · J3) */
   DOC.blkV46(o.res.items, D);   /* v0.46 (P1 ~ P4) */
+  DOC.blkV47(o.res.items, D);   /* v0.47 (V1 · V2 · V4) */
   { const nc=o.res.items.find(r=>r.id==='ncnt'), cn=o.res.items.filter(r=>/^cn\d/.test(r.id)); if(nc&&nc.ok!==true&&cn.length&&cn.every(r=>r.ok)){ nc.ok=true; nc.why=''; nc.note=DOC.V39.WHY.CNT_ALL; } }
   if(scan) o.res.scan=false; const need=o.res.items.filter(r=>r.ok!==null), ng=need.filter(r=>r.ok===false&&!r.minor), mi=need.filter(r=>r.ok===false&&r.minor); Object.assign(o.res,{n:need.length, ok:need.length-ng.length-mi.length, ng:ng.length, minor:mi.length, ai:true}); return its.length; }
 async function blChkSave(rec){ const d=new Date(), p=DOC.OUT_ROOT+DOC.V39.DIR+DOC.safeKey(rec.iv)+'_'+DOC.utcStamp(d)+'.json'; await spPut(p, JSON.stringify(rec)); return p; }
@@ -6195,7 +6264,8 @@ async function fdcRun(iv){ iv=DOC.up(iv); const X=S.fdc[iv]=S.fdc[iv]||{}; if(X.
       lcNo:lc&&lc.lc_no||'', lcOnIns:!!(req&&!DOC.insLcExcluded(req)&&((req.by_doc&&req.by_doc.INS)||[]).some(x=>{ const r=(req.rows||[]).find(y=>y.id===String(x).split(':')[0]); return r&&/^all_docs_lc/.test(r.topic); })), hsLc:String(lc&&lc.hs||'')}, {IV:T.IV, PL:T.PL, BL:blText, INS:insText});
     /* ④ 当社書類の文言 */
     const docs=req?DOC.fdcDocReq(req, T, lc?await lcTextOf(lc).catch(()=>''):'', lc):[];
-    const items=blItems.concat(insItems, cross, docs), counts=req?DOC.fdcCounts(req):[];
+    const ob47=fdcBlOnBoard(blText)||DOC.blOnBoardIn(blText);   /* v0.47 (V3 · V4): B/L の On Board */
+    const items=blItems.concat(insItems, DOC.fdcV47(cross, T), docs, DOC.fdcBlDates(T, ob47), DOC.fdcBlDateCompass(ob47, cp.booking.crcf9_bl_etd)), counts=req?DOC.fdcCounts(req):[];
     X.res={iv, srcData, file:fd.name, webUrl:fd.webUrl||'', pages:types, items, counts, sum:DOC.fdcSummary(items), form:req&&req.bl_form?DOC.blFormBadge(req.bl_form):'', at:new Date().toISOString()};
     try{ await chainUpdate(iv, 'fd', items.map(x=>Object.assign({}, x, {key:x.key||('f_'+x.id)})), {label:'FD', file:fd.name, at:X.res.at}); }catch(e){ X.chainErr=e.message; }   /* 鎖の fd 列 (書くのは ここだけ) */
   }catch(e){ X.err=String(e.message||e); }
@@ -6888,6 +6958,10 @@ function ctFdDone(id){ const L=(S.ctBk&&S.ctBk[id])||[]; return L.length>0&&L.ev
 function todoExtraOf(b, seenCt){
   const iv=DOC.up(b.cr49f_invoice_no), ctId=b._cr49f_sale_contract_id_value, c=S.ct[ctId]||{}, no=DOC.up(c.cr49f_sale_contract_no), fo=S.folders[iv], F=fo&&fo.files||null, dec=TODO.fnameDec[iv]||{};
   const x={iv, ct:no};
+  /* v0.47 (Part ② · N124): ACL 照合の S/I ↔ L/C の違い (許容した行は除く) */
+  { const a=(S.aclLocal&&S.aclLocal[iv])||(S.acl&&S.acl.by&&S.acl.by[iv]?{result:S.acl.by[iv]}:null); let res=a&&a.result; if(res&&S.aclAllow&&S.aclAllow.rules&&S.aclAllow.rules.size) res=DOC.aclAllowApply(res, S.aclAllow.rules, b._cr49f_fowarder_id_value||''); const d=res?DOC.siLcDiffs(res):[]; if(d.length) x.siLc=d; }
+  /* v0.47 (V4 · N125 ③): 鎖の 「bldate」 (B/L チェック · FD チェック) の B/L の On Board ↔ 今の COMPASS の B/L date — 違うまま = 直す (COMPASS を直せば消える) */
+  { const ch=S.chain&&S.chain[iv], row=ch&&ch.rows&&ch.rows.bldate, cb=DOC.isoDay(b.crcf9_bl_etd||''); if(row&&cb){ const cell=Object.keys(row.cells||{}).sort((p,q)=>DOC.stageRank(q)-DOC.stageRank(p)).map(k=>row.cells[k])[0]; if(cell&&/^\d{4}-\d{2}-\d{2}$/.test(String(cell.near||''))&&cell.near!==cb) x.blDateFix={b:cell.near, c:cb}; } }
   x.ctInfo=no?ctInfoOf(ctId, no):null;   // v0.27 (N27)
   try{ x.ivMis=DOC.ivMismatch({iv, bkg:b.cr49f_booking_no, bl:b.cr49f_bl_number, mails:TODO.byBk[b.cr49f_bookingid]||[], ownIvs:S.bk.map(q=>q.cr49f_invoice_no)}); }catch(e){}   /* v0.34 (N56-4) */
   if(no&&!seenCt.has(no)&&isLcPay(c)){ const cl=DOC.judgeCt({pay:'LC', fdDone:ctFdDone(ctId), lcFiles:S.lcFiles?(S.lcFiles[no]||[]).map(f=>f.name):undefined, lcOrig:lcOrigFor(no), sis:S.sis[ctId]}); if(cl.si.lcStale){ x.lcStale=true; seenCt.add(no); } }
@@ -7621,7 +7695,7 @@ function cpBannerBind(box){
 }
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.46', date:'2026-11-30',
+  sys:'D-00', name:'書類ツール', version:'0.47', date:'2026-11-30',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

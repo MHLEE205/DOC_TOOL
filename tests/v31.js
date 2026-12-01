@@ -12,7 +12,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const at=DOC.at, V=DOC.V31;
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[1-9]|40|41|42|43|44|45|46)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[1-9]|40|41|42|43|44|45|46)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.31 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[1-9]|40|41|42|43|44|45|46|47)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[1-9]|40|41|42|43|44|45|46|47)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.31 · 푸터');
 
 console.log('W1 ~ W4 B/L 待ち 催促 = ETD 당일부터');
 const S0=o=>Object.assign({sub:null, subKnown:false, acl:null, hon:null, vchg:false, depoReq:null, depoRep:null, bmail:null, drafts:[], cmail:null, pay:null, payPlan:false, bl:null, ins:null, rr:null, fd:null},o||{});
@@ -68,7 +68,7 @@ console.log('L1 회색 날짜 낱말');
 const B=(e,b)=>({cr49f_etd:e, crcf9_bl_etd:b});
 eq([DOC.etdOtherLabel(B('2026-11-29T00:00:00Z','2026-11-27T00:00:00Z')),DOC.etdOtherLabel(B('2026-12-09','2026-12-02')),DOC.etdOtherLabel(B('2026-11-25','2026-11-28')),DOC.etdOtherLabel(B('2026-12-01','2026-12-01')),DOC.etdOtherLabel(B('2026-12-01',null))],
   ['B/L 11/27','B/L 12/02','計画 11/25','',''],'L1 다른 쪽 = B/L date → 「B/L MM/DD」 · 計画 ETD → 「計画 MM/DD」 (UNF2611-03 · NA2610-11 예)');
-ok(/v30-plan" title="'\+esc\(DOC\.V31\.OTHER_TIP\)\+'">'\+esc\(DOC\.etdOtherLabel\(x\.b\)\)/.test(HTML)&&/kv\('ETD',r\.etd\+\(DOC\.etdOther\(b\)\?' \('\+DOC\.etdOtherLabel\(b\)\+'\)':''\)\)/.test(HTML),'L1 표 · 오른쪽 패널 둘 다 · 색 · 크기 (.v30-plan) 그대로');
+ok(!/etdOtherLabel\(x\.b\)/.test(HTML)&&/kv\('ETD',r\.etd\)/.test(HTML)&&typeof DOC.etdOtherLabel==='function','L1 표 · 오른쪽 패널 둘 다 (v0.47 V5: ETD 옆 「B/L · 計画 MM/DD」 = 안 보임 · 함수는 그대로)');
 
 console.log('H1 本登録 메일 — v0.30 ↔ v0.31 같은 결과');
 const old=cp.execFileSync('git',['show','3dc15e3:index.html'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:64e6});

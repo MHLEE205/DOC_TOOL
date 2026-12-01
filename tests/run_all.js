@@ -1,7 +1,7 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.46']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.47']],
   ['core.js','#1~#5 상태 규칙 · 대상 외 · 담당 · 정렬/범위 · B/L 파일 고르기',[html]],
   ['app.js','#3 기억 · #4 · #9 화면 흐름 (현황판 → 상세 → 탭 → 돌아가기 · 검색 → 상세 · 설정 · 쓰기 0)',[html]]];
 const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 결과 · DR 이름 · 관리자 버튼'],['si.js','#7 S/I 쓰기 — 쓰기 전 저장 → 쓰기 → 다시 읽기 · 취소 · S/I 済 지금 표 먼저'],
@@ -46,6 +46,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v43.js','v0.43 — FD チェック (버튼 · 자동 0 · 鎖 fd 열) · 보험 CHECK-34 ~ 42C · 보험 탭 추천과 차이 · 당사 서류 ↔ B/L · 보험 · 요건 문구 · 통수 표 · 쓰기 함수 같음',[html]],
   ['v44.js','v0.44 — 판정 규칙 J1 ~ J6 (APPLICANT = 회사 이름 · 보험 날짜 · 번호 줄 · FREE TIME △ · 자유 줄 △ · 은행 도시 · Notify ✗ · B/L 형태) · 엔진 고정 (T2) · 별지 AI (T4) · 학습 L1 · L2 (누구나 · 기록 · 알림 · 되돌리기) · 바뀐 함수',[html]],
   ['v45.js','v0.45 — K1 L/C 지시 문장 = 값 · K2 S/I Consignee = L/C 글 그대로 (TO THE ORDER) · K3 ACL (D/R) B/L 형태 · K4 보험 날짜 · K5 前回 = 참고 (L/C どおり) · 바뀐 함수',[html]],
+  ['v47.js','v0.47 — V1 본선 · 컨테이너 · BKG = ✗ · V2 항구 · V3 당사 서류 B/L date · V4 COMPASS B/L date ✗ + 今日やること · V5 ETD 옆 표시 0 · Part ② S/I ↔ L/C 今日やること · Part ③ 이어짐 3 꼴 · 바뀐 함수',[html]],
   ['v46.js','v0.46 — P1 순서 다름 = ✗ · P2 라벨 빠짐 = ✗ (N111 구분) · P3 번호 자리 · P4 COMPASS 값 = △ · ACL 訂正依頼 下書き (빈 줄 · 같은 줄 · 기호 줄) · 바뀐 함수',[html]],
   ['v42.js','v0.42 — B/L の形 (bl_form · OBL / SWB / Surrendered / ANY · 不明) · _READ (lc_read/2 · エンジンには lc_read/1) · U1 ~ U4 · HS 엄격 · 보험 Goods L/C 번호 · rcp@ CC なし · 空白 △ · 증명서 7 종 · 새 종류 · 제3자 · 쓰기 함수 같음',[html]],
   ['v41.js','v0.41 — L/C 書類別の要件 (lc_req/1 · 配分率 · 47A 풀기 · 예외) · 직원 확인 = 피드백 (L/C 원문과 어긋남 반영 0 · 새 파일만) · 보험 단계 (D-04 v1.8 · v2.2 · v2.3 · 대응표 · Goods 되풀이 0 · 대리점 = 신청 할 일) · 쓰기 함수 같음',[html]],

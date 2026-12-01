@@ -9,7 +9,7 @@ const BL=b=>DOC.blkDocText('BILL OF LADING  B/L NO. TEST0001\nSHIPPER\nTEST SHIP
 const one=(txt,it)=>DOC.blkRun([it], BL(txt)).items[0], N=w=>({id:'notify', cls:'C1', label:'Notify', pos:'ntf', want:w});
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.46<\/title>/.test(HTML)&&(HTML.match(/version:'0\.46'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.46 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[6-9]<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[6-9]'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.46 · 푸터');
 
 console.log('P1 (N121) 순서 다름 = ✗');
 { const W='PT. TEST KIMIA, TBK., GEDUNG TEST PLAZA, KOTA ADM. JAKARTA PUSAT DKI JAKARTA INDONESIA 10350.';
@@ -67,7 +67,7 @@ console.log('P4 COMPASS 값 = △');
   const e=one('SEAL JPF000001', {id:'seal0', cls:'C2', label:'シール', want:'JPE000001', strict:true});
   ok(e.ok===false&&e.minor===true,'접두어 규칙은 남은 쪽도 글자로 시작할 때만 (JPE000001 ↔ JPF000001 = △ 확인 · ✓ 아님)',e);
   const v=one('VESSEL OTHER SHIP', {id:'vessel', cls:'C2', label:'本船', want:'TEST BAY'});
-  ok(v.ok===false&&v.minor===true&&v.why.indexOf(DOC.V46.COMPASS)===0,'본선 다름 = △ 「確認（COMPASS と違う）」',v);
+  ok(v.ok===false&&(DOC.V47?(v.minor===false&&v.why.indexOf('本船が違う')===0):(v.minor===true&&v.why.indexOf(DOC.V46.COMPASS)===0)),'본선 다름 = △ 「確認（COMPASS と違う）」 (v0.47 V1: ✗ 「本船が違う」)',v);
   const h=one('HS CODE 4707 30', {id:'hsno', cls:'C1', label:'HS CODE 番号', want:'4707 30 00', strict:true});
   ok(h.ok===false&&!h.minor,'L/C 원칙 항목 (HS) = ✗ 그대로',h);
   const it=[{id:'seal1', cls:'C2', label:'シール', want:'S0001', ok:false, why:'B/L にない'}]; DOC.blkV46(it, null);
@@ -103,7 +103,7 @@ console.log('v0.45 ↔ v0.46 — 바뀐 함수');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','b4b3f89:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const a=fns(old), b=fns(HTML), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
+  const a=fns(old), b=fns((()=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','5a3a4c5:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ return HTML; } })()),   /* v0.47: この版の commit と比べる */ changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined);
   const ALLOW=['doc-core:blkBox','doc-core:blkOutside','doc-core:blkBoxCheck','doc-core:blkRun','doc-core:blkQuoteOk','doc-core:blkAiCheck','doc-core:blkList','doc-core:fdcDocReq','doc-core:aclMailDraft','doc-core:mailDraft19','doc-app:aclCompareOne','doc-app:blChkAi'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = P1 ~ P4 · Part ② 만 ('+changed.length+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
   ok(b['doc-app:blChkAi'].replace("  DOC.blkV46(o.res.items, D);   /* v0.46 (P1 ~ P4) */\n",'')===a['doc-app:blChkAi'],'blChkAi = blkV46 한 줄만 더함 (AI 부르기 · 쓰기 그대로)');

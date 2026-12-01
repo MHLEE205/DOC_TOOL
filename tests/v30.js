@@ -10,7 +10,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 const at=DOC.at, V=DOC.V30, T=X.todayIso(), D=n=>X.addDays(T,n)+'T00:00:00Z';
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[0-9]|40|41|42|43|44|45|46)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[0-9]|40|41|42|43|44|45|46)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.30 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[0-9]|40|41|42|43|44|45|46|47)(?:\.1)?<\/title>/.test(HTML)&&/version:'0\.(?:3[0-9]|40|41|42|43|44|45|46|47)(?:\.1)?'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.30 · 푸터');
 
 console.log('E1 · E2 · E3 ETD = 늦은 쪽');
 const B=(e,b)=>({cr49f_etd:e, crcf9_bl_etd:b});
@@ -82,8 +82,8 @@ const w=await X.page(W,{first:true, ls:{doc_tool_who:'all'}}); const d=w.documen
 await X.until(()=>ev('TODO.mailSt')==='ok'||ev('TODO.mailSt')==='error',20000).catch(()=>{}); await X.until(()=>/読み込み完了/.test(ev('S.doneMsg')||''),20000).catch(()=>{}); await X.sleep(400); ev('render()'); await X.sleep(100);
 const tr=id=>d.querySelector('#dtTable tr.v8-r[data-id="'+id+'"]');
 const e31=tr('NAA2611-31'), e32=tr('NAA2611-32');
-ok(e31&&new RegExp(DOC.fmtMD(X.addDays(T,13)).replace('/','\\/')).test(e31.querySelector('[data-c=etd]').textContent)&&e31.querySelector('.v30-plan')&&e31.querySelector('.v30-plan').textContent==='B/L '+DOC.fmtMD(X.addDays(T,6)),'E3 표 ETD = 늦은 쪽 · 옆 회색 (v0.31 L1: 다른 쪽 = B/L date → 「B/L MM/DD」)',e31&&e31.querySelector('[data-c=etd]').innerHTML);
-ok(e32&&e32.querySelector('[data-c=etd]').textContent.indexOf(DOC.fmtMD(X.addDays(T,3)))===0&&e32.querySelector('.v30-plan').textContent==='計画 '+DOC.fmtMD(X.addDays(T,1)),'E3 B/L date 가 뒤 = B/L date 표시 · 計画 = 計画 ETD',e32&&e32.querySelector('[data-c=etd]').innerHTML);
+ok(e31&&new RegExp(DOC.fmtMD(X.addDays(T,13)).replace('/','\/')).test(e31.querySelector('[data-c=etd]').textContent)&&!e31.querySelector('.v30-plan'),'E3 표 ETD = 늦은 쪽 (v0.47 V5: 옆 「B/L MM/DD」 = 안 보임)',e31&&e31.querySelector('[data-c=etd]').innerHTML);
+ok(e32&&e32.querySelector('[data-c=etd]').textContent.indexOf(DOC.fmtMD(X.addDays(T,3)))===0&&!e32.querySelector('.v30-plan'),'E3 B/L date 가 뒤 = B/L date 표시 (v0.47 V5: 「計画 MM/DD」 = 안 보임)',e32&&e32.querySelector('[data-c=etd]').innerHTML);
 const ks=ev('V8.last.filter(o=>o.kind==="iv").map(o=>o.key.etd)'); ok(ks.every((e,i)=>i===0||!ks[i-1]||e>=ks[i-1]),'정렬 = 고른 ETD 오름차순',ks);
 { const cb=d.body.cloneNode(true); cb.querySelectorAll('script,style').forEach(e=>e.remove()); ok(!/14:30/.test(cb.textContent),'화면에 14:30 마감 문구 없음'); }
 const wr=W.req.filter(u=>!/^GET /.test(u)&&/^(?:PUT|POST|PATCH|DELETE) /.test(u)); eq((W.writes||[]).filter(x=>!/\/doc_tool\/(?:state|cp_trial_log|ai_cost)\//.test(decodeURIComponent(x.url))).length,0,'화면 = 쓰기 0 (메일 · COMPASS · PORTAL)'); ok(!(W.mailWrites||[]).length,'메일 下書き 0');
