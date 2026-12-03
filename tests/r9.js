@@ -5,6 +5,6 @@ const OLD_LINE="if(!me||!me.name||String(S.docStaff[DOC.ivCode(iv)]||'').indexOf
 const NEW_LINE="if(!S.me||!S.me.code||S.docStaff[DOC.ivCode(iv)]!==S.me.code) continue;   // 担当の人だけ (v0.48.2 #16: 担当コード同士 = 「自分の担当」 と同じ)";
 const fn = src => typeof src==='string'&&src.indexOf(NEW_LINE)>=0 ? src.replace(NEW_LINE, OLD_LINE) : src;
 /* 함수 목록 ({'doc-app:aclAutoDraftRun': 원문 …}) → aclAutoDraftRun 만 되돌림 */
-const fns = o => { const r=Object.assign({}, o); Object.keys(r).forEach(k=>{ if(/:aclAutoDraftRun$/.test(k)) r[k]=fn(r[k]); }); return r; };
+const fns = o => { const r=require('./r13').fns(o); Object.keys(r).forEach(k=>{ if(/:aclAutoDraftRun$/.test(k)) r[k]=fn(r[k]); }); return r; };   // v0.48.3 (R13): openSettings 의 dt-chk 2 곳도 되돌림
 const core = s => String(s).replace("AUTO_KEY:'doc_tool_acl_autodraft_v482'", "AUTO_KEY:'doc_tool_acl_autodraft_v40'");
 module.exports = {OLD_LINE, NEW_LINE, fn, fns, core};

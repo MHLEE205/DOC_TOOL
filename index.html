@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.2</title>
+<title>LEENAI D-00 書類ツール v0.48.3</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -51,6 +51,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',system-ui
 .si-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.si-pick.on{outline:2px solid var(--accent,currentColor)}.si-pick-bkg b{font-weight:700;margin-left:4px}   /* v0.37 (N73): 港の候補 */
 .v30-plan{margin-left:4px;font-size:12px;color:var(--text3);font-weight:400;white-space:nowrap}   /* v0.30 (E3): ETD の下に 選ばなかった方の日付 (参考 · 灰色) */
 .dt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dt-chk{flex-wrap:nowrap;align-items:flex-start}.dt-chk>input{flex:none;margin-top:3px}   /* v0.48.3 (R13 · 管理者 체크 줄) */
 .dt-between{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .dt-chip{height:34px;padding:0 14px;border-radius:999px;font-family:inherit;font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .dt-chip.on{border-color:var(--text);background:var(--text);color:var(--surface)}
@@ -5325,8 +5326,8 @@ function openSettings(){
     '<div><div style="font-weight:500;font-size:14px">ETD の既定の範囲</div><div class="dt-row" style="margin-top:6px">今日の <input type="number" id="dtBefore" min="0" max="365" value="'+(+rg.before||30)+'" style="width:80px"> 日前〜 <input type="number" id="dtAfter" min="0" max="365" value="'+(+rg.after||45)+'" style="width:80px"> 日後 <button class="dt-btn ghost sm" id="dtRgSave">保存して読み込む</button></div></div>'+
     (S.me.admin?'<div><div style="font-weight:500;font-size:14px">保存の入口（管理者）</div><div class="dt-note">試験モード = 保存先を doc_tool/save_test/{Invoice}/ にする（本当の Invoice フォルダには保存しない）。</div>'+
       '<div class="dt-row" style="margin-top:6px"><label class="dt-row"><input type="checkbox" id="dtSvTest"'+(lsGet(LS.saveTest,'0')==='1'?' checked':'')+'> 試験モード</label>'+
-      '<label class="dt-row"><input type="checkbox" id="dtSvAuto"'+(saveAuto()?' checked':'')+'> 確かなものは自動で保存（Invoice 番号が件名 · ファイル名にあり 1 つ · 種類が名前で分かる · 新しいファイルだけ）</label>'+
-      '<label class="dt-row"><input type="checkbox" id="dtPtAuto"'+(lsGet(DOC.V34.PT_AUTO_KEY,'1')==='1'?' checked':'')+'> 振込 · DEP を PORTAL に自動で書く（先の段階だけ · 人の値は下げない）</label></div></div>':'')+
+      '<label class="dt-row dt-chk"><input type="checkbox" id="dtSvAuto"'+(saveAuto()?' checked':'')+'> 確かなものは自動で保存（Invoice 番号が件名 · ファイル名にあり 1 つ · 種類が名前で分かる · 新しいファイルだけ）</label>'+
+      '<label class="dt-row dt-chk"><input type="checkbox" id="dtPtAuto"'+(lsGet(DOC.V34.PT_AUTO_KEY,'1')==='1'?' checked':'')+'> 振込 · DEP を PORTAL に自動で書く（先の段階だけ · 人の値は下げない）</label></div></div>':'')+
     (S.me.admin?'<div><button class="dt-a" id="dtSignAdm">署名の画像の確認（管理者）</button></div><div><button class="dt-a" id="dtLrnAdm">'+esc(DOC.V44.LEARN_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtNoReq">'+esc(DOC.V40A.NOREQ_TITLE)+'（管理者）</button></div><label class="dt-row"><input type="checkbox" id="dtAclAuto"'+(aclAutoOn()?' checked':'')+'> ACL の下書きを自動で作る（担当の Invoice · 照合済み · CUT+1 まで · 送るのは人）</label>':'')+   // v0.26 (N21)
     '<div><div style="font-weight:500;font-size:14px">'+esc(DOC.V38.L_TITLE)+'</div><div class="dt-note">'+esc(DOC.V38.L_NOTE)+'</div><div id="dtLearn" class="dt-note dt-tablewrap" style="margin-top:6px">…</div></div>'+   // v0.38 (N79 L5 · L6)
     '<div><button class="dt-a" id="dtMaster">マスター設定を開く（担当者 · 書類担当）</button></div>'+
@@ -8042,7 +8043,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.2', date:'2026-12-03',
+  sys:'D-00', name:'書類ツール', version:'0.48.3', date:'2026-12-03',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

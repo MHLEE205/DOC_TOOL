@@ -5,14 +5,14 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8'), HTML0=HTML;   // HTML0 = 원문 · 문자 대조만 r13 으로 v0.48.2 꼴
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const X=require('./fake');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 
 console.log('버전 · 푸터 · 키');
-ok(/<title>LEENAI D-00 書類ツール v0\.48\.2<\/title>/.test(HTML)&&(HTML.match(/version:'0\.48\.2'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.2 (title · CFG 1 곳) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.48\.([2-9]|[1-9]\d+)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.48\.([2-9]|[1-9]\d+)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.2 이상 (title · CFG 1 곳) · 푸터 (v0.48.3 R13)');
 ok(DOC.V40A.AUTO_KEY==='doc_tool_acl_autodraft_v482','AUTO_KEY = doc_tool_acl_autodraft_v482',DOC.V40A.AUTO_KEY);
 ok(HTML.indexOf("'doc_tool_acl_autodraft_v40'")<0,'옛 키 doc_tool_acl_autodraft_v40 을 읽는 곳 0');
 
@@ -109,7 +109,7 @@ ok(/<label class="dt-row"><input type="checkbox" id="dtAclAuto"'\+\(aclAutoOn\(\
 
 console.log('쓰기 함수 문자 대조 (v0.48.1 8cf4e77 ↔ v0.48.2)');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','8cf4e77:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
-if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
+if(old){ const HTML=require('./r13').html(HTML0); const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
   const A=fns(old), B=fns(HTML), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).sort(), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
   ok(JSON.stringify(changed)===JSON.stringify(['doc-app:aclAutoDraftRun'])&&!gone.length&&!added.length,'바뀐 함수 = aclAutoDraftRun 만 · 새 · 없어진 함수 0',{changed,gone,added});
