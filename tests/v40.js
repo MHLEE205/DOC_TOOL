@@ -57,7 +57,7 @@ ok(DOC.cutStage(Date.parse('2026-12-02T10:00:00Z'),'2026-12-03')==='before'&&DOC
   ok(rP&&/ACL 確認/.test(rP.what)&&rP.zone==='do','A6 CUT+1 = 할 일 유지',rP);
   ok(rL&&rL.what===DOC.V40A.CUT_LATE&&rL.zone==='wait'&&rL.cutLate,'A6 CUT+2 부터 = 할 일 0 (기록 「CUT 経過 · ACL 未確認」)',rL); }
 ok(/cutStage\(DOC\.jst\(new Date\(\)\.toISOString\(\)\), cut\)==='late'\) continue;/.test(fnSrc('aclAutoDraftRun')),'A1 · A6 CUT+2 부터 下書き 0');
-ok(/MAILD\.done\[iv\+'\|acl'\]/.test(fnSrc('aclAutoDraftRun'))&&/done>fm/.test(fnSrc('aclAutoDraftRun'))&&/n>=5/.test(fnSrc('aclAutoDraftRun'))&&/S\.docStaff\[DOC\.ivCode\(iv\)\]/.test(fnSrc('aclAutoDraftRun')),'A1 같은 ACL 에 두 번 0 · 그 Invoice 담당만 · 5 건까지');
+ok(/MAILD\.done\[iv\+'\|acl'\]/.test(fnSrc('aclAutoDraftRun'))&&/done>fm/.test(fnSrc('aclAutoDraftRun'))&&/n>=5/.test(fnSrc('aclAutoDraftRun'))&&/S\.docStaff\[DOC\.ivCode\(iv\)\]!==S\.me\.code\) continue;/.test(fnSrc('aclAutoDraftRun'))&&!/indexOf\(me\.name\)/.test(fnSrc('aclAutoDraftRun')),'A1 같은 ACL 에 두 번 0 · 그 Invoice 담당만 · 5 건까지');
 ok(!/graphMail\('POST','me\/messages\/[^']*\/send|sendMail/.test(fnSrc('mail30Auto'))&&/greetOk/.test(fnSrc('mail30Auto')),'A1 보내기 0 · 인사가 정해지지 않으면 안 만듦');
 ok(/DRAFT_READY/.test(fnSrc('todoRow40')),'A1 今日やること 「下書きあり — 確認して送信」');
 { const it=(a,e,key)=>({key, status:'DIFF', actual:a, expected:e}); const rec=fwd=>(iv,i)=>({fwd, iv, items:[{key:i.key, shape:DOC.aclShape(i)}]});

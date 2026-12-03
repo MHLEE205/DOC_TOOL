@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.1</title>
+<title>LEENAI D-00 書類ツール v0.48.2</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1458,7 +1458,7 @@ const DOC = (()=>{
     CUT_TODAY:'CUT 当日 — 許可書 · ACL を確認', CUT_LATE:'CUT 経過 · ACL 未確認', CUT_LATE_DIFF:'本登録後 · 相違あり — 訂正が必要か確認',
     DRAFT_READY:'下書きあり — 確認して送信', ALLOW_DIR:'acl_allow/', ALLOW_N:2, ALLOW_BTN:'このまま本登録依頼', ALLOWED:'許容（同じ乙仲 · 欄 · 形 2 回）',
     ALLOW_REASONS:['乙仲の表記のままで問題ない','書類上の影響がない','社長に確認済み','その他'], ALLOW_TITLE:'相違があるまま 本登録依頼', ALLOW_NOTE:'理由を 1 行。同じ乙仲 · 同じ欄 · 同じ形の相違を 2 回 許容すると 次から相違にしません（数字 · 番号が違うものは覚えません）。',
-    AUTO_KEY:'doc_tool_acl_autodraft_v40', AUTO_NOTE:'ACL の下書き（自動）', NOREQ_TITLE:'担当別 · 本登録依頼なしで本登録', CUR:'（現在）', FIX:'（訂正）'
+    AUTO_KEY:'doc_tool_acl_autodraft_v482', AUTO_NOTE:'ACL の下書き（自動）', NOREQ_TITLE:'担当別 · 本登録依頼なしで本登録', CUR:'（現在）', FIX:'（訂正）'
   };
   /* 許容の形 — ACL にだけある語 / S/I にだけある語 (数字 = #) · 両方に数字の語 = 番号の違い = 覚えない (null) */
   function aclShape(i){ const a=blkPT(i.actual), e=blkPT(i.expected), ea=e.slice(), only=[]; a.forEach(w=>{ const k=ea.indexOf(w); if(k>=0) ea.splice(k,1); else only.push(w); });
@@ -5881,10 +5881,10 @@ function aclAllowModal(r){ const res=r.x.acl&&r.x.acl.result; if(!res) return; c
     try{ await spPut(DOC.OUT_ROOT+V.ALLOW_DIR+DOC.utcStamp(new Date())+'_'+DOC.safeKey(r.iv)+'.json', JSON.stringify(rec)); S.aclAllow.recs.push(rec); S.aclAllow.rules=DOC.aclAllowRules(S.aclAllow.recs); }catch(e){ toast('許容の記録に失敗: '+e.message,'warn'); }
     closeModal(); S.aclForceHon[r.iv]=true; try{ await mailDraftModal(r.iv,'acl'); } finally{ S.aclForceHon[r.iv]=false; } }; }
 /* 自動の下書き (N80 ①) — その Invoice の担当が TOOL を開いた時 · 照合済みの新しい ACL · 下書きはまだ · CUT+1 まで · 1 回の読み込みで 5 件まで · 送るのは人 */
-const aclAutoOn = () => lsGet(DOC.V40A.AUTO_KEY,'1')!=='0';
+const aclAutoOn = () => lsGet(DOC.V40A.AUTO_KEY,'0')==='1';   // v0.48.2 (#16): 既定 = 切 · 新しいキー (旧キー v40 は読まない)
 async function aclAutoDraftRun(){ if(!aclAutoOn()||S.aclAutoBusy) return; S.aclAutoBusy=true; let n=0; const me=mailMe();
   try{ for(const b of S.bk){ if(n>=5) break; const r=ivRow(b), c=r.cells.acl, iv=r.iv; if(!c||!c.fresh||c.s==='done'||c.ref) continue;
-      if(!me||!me.name||String(S.docStaff[DOC.ivCode(iv)]||'').indexOf(me.name)<0) continue;   // 担当の人だけ
+      if(!S.me||!S.me.code||S.docStaff[DOC.ivCode(iv)]!==S.me.code) continue;   // 担当の人だけ (v0.48.2 #16: 担当コード同士 = 「自分の担当」 と同じ)
       const cut=DOC.isoDay(b.cr49f_cy_cut||''); if(cut&&DOC.cutStage(DOC.jst(new Date().toISOString()), cut)==='late') continue;
       const done=MAILD.done[iv+'|acl'], fm=c.pick&&c.pick.f&&c.pick.f.lastModified; if(done&&(!fm||done>fm)) continue;   // 同じ ACL に 2 回 0 (この ACL より後に下書きがある)
       try{ const d=await mailDraftBuild(iv,'acl'); if(await mail30Auto(d)) n++; }catch(e){} } }
@@ -8042,7 +8042,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.1', date:'2026-12-01',
+  sys:'D-00', name:'書類ツール', version:'0.48.2', date:'2026-12-03',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
