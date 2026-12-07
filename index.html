@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.4</title>
+<title>LEENAI D-00 書類ツール v0.48.5</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -351,6 +351,16 @@ button.mk{cursor:pointer}button.mk:hover{outline:2px solid var(--v8-line)}
 .dt-main.v8-split .dt-tabs button{height:36px;font-size:13px;padding:0 12px}
 .dt-tabs .mk{margin-right:2px}.dt-main:not(.v8-old) .dt-tabs .dot{display:none}
 @media (max-width:900px){.dt-main.v8-split .v8-pane{grid-template-columns:minmax(0,1fr)}.dt-main.v8-split #dtSide{display:none}.v8-q{width:100%}}
+/* v0.48.5 (R21 · REQ-5): 詳細画面 — 上の帯 (頭 · タブ) を固定 · 左の一覧は LEENAI の帯の下 · 一覧の頭も固定 · PDF 表示は帯の下 · 高さは v20Fit() が測る · 印刷 = 固定しない */
+.dt-main.v8-split{--v20-top:var(--ln-h,47px);--v20-band:calc(var(--v20-top) + var(--v20-ph,46px) + var(--v20-tabs,44px))}
+.dt-main.v8-split .v8-ph{position:sticky;top:var(--v20-top);z-index:6}
+.dt-main.v8-split .dt-tabs{position:sticky;top:calc(var(--v20-top) + var(--v20-ph,46px));z-index:5;background:var(--frame,var(--bg))}
+.dt-main.v8-split .v8-side{top:var(--v20-top);max-height:calc(100vh - var(--v20-top) - 16px)}
+.dt-main.v8-split .v8-side-h{position:sticky;top:0;z-index:1;background:var(--frame,var(--bg));padding-bottom:4px}
+.v8-side-k{font-size:12px;color:var(--text3);line-height:1.5;margin-top:2px}
+.dt-main.v8-split .dv-left{align-self:stretch}.dt-main.v8-split .dv{top:calc(var(--v20-band) + 8px)}.dt-main.v8-split .dv-stage{height:calc(100vh - var(--v20-band) - 80px)}
+@media (max-width:1100px){.dt-main.v8-split .dv{position:static}.dt-main.v8-split .dv-stage{height:60vh}}
+@media print{.dt-main.v8-split .v8-ph,.dt-main.v8-split .dt-tabs,.dt-main.v8-split .v8-side,.dt-main.v8-split .v8-side-h,.dt-main.v8-split .dv{position:static}}
 /* 形さん追加 (11/26): 今日の日付 — 黄色 (--v8-today-bg) · 黒の太字 · 小さい丸い角 (ダーク · ライト 同じ = どちらでも読める 15:1) */
 .v8-today{background:var(--v8-today-bg)!important;color:var(--v8-today-fg)!important;border-radius:4px;padding:1px 5px;font-weight:700}
 input.dt-in.v8-today{padding:0 4px;color-scheme:light}
@@ -4805,13 +4815,20 @@ function v8Help(){ const R=DOC.TODO_RULES, now=TODO.asof!=null?TODO.asof:DOC.jst
     '<div class="dt-actions"><a class="dt-btn ghost" href="'+esc(R.MANUAL)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">マニュアル</a><button class="dt-btn ghost" data-close>閉じる</button></div>'); bindClose(); }
 /* U5 右のパネル — 左 = 狭い一覧 (今の表と同じ行) · 頭 = Invoice · 契約 · 船社 本船 · 航路 · ETD · 条件 + ← → ⤢ ✕ */
 function v8SideList(){ return S.board==='ctt'?V8.lastCt:V8.last; }
+/* v0.48.5 (R21 · REQ-5): 左の一覧の頭に 「印の順」 1 行 — 順 · 印 · 言葉 = DOC.V28.ST_HEAD · LEGEND (契約 = V485.CT_HEAD) から作る */
+const V485 = { K:'印の順', HOVER:'マウスを乗せると理由', CT_HEAD:[['lc','L/C'],['si','S/I']] };
+function v485Key(ct){ const V=DOC.V28; return V485.K+': '+(ct?V485.CT_HEAD:V.ST_HEAD).map(x=>x[1]).join(' · ')+'（'+V.LEGEND.map(x=>x[1]+' '+x[2]).join(' ')+' · '+V485.HOVER+'）'; }
+function v20Fit(){ const m=$('dtMain'); if(!m) return; const vis=id=>{ const e=$(id); return e&&e.offsetHeight?e:null; }, hd=document.querySelector('.ln-header');
+  m.style.setProperty('--ln-h',(hd?hd.offsetHeight:0)+'px'); const ph=vis('dtIvHead')||vis('dtCtHead'), tb=vis('dtIvTabs')||vis('dtCtTabs');
+  if(ph) m.style.setProperty('--v20-ph',ph.offsetHeight+'px'); if(tb) m.style.setProperty('--v20-tabs',tb.offsetHeight+'px');
+  if(!v20Fit.ro&&typeof ResizeObserver==='function'){ v20Fit.ro=new ResizeObserver(()=>requestAnimationFrame(v20Fit)); [hd,$('dtIvHead'),$('dtCtHead'),$('dtIvTabs'),$('dtCtTabs')].forEach(e=>{ if(e) v20Fit.ro.observe(e); }); } }
 function v8CurKey(){ return S.cur?(S.cur.type==='iv'?'iv:'+S.cur.iv:'ct:'+S.cur.id):''; }
 function renderSide(){ const el=$('dtSide'); if(!el) return; el.hidden=false; const L=v8SideList(), cur=v8CurKey();
   const one=o=>{ const p=o.prim, bd=v8Band(p), k=o.kind+':'+o.id;
     if(o.kind==='iv'){ const x=o.x, cells=(x.r&&x.r.cells)||{}; return '<button class="v8-sr'+(k===cur?' on':'')+'" data-sk="'+k+'"><span class="bd'+(bd?' b-'+bd:'')+'"></span><span class="c" title="ETD">'+v8D(x.etd,DOC.ptDateS(x.etd,S.today))+'</span><span class="n"><b>'+esc(x.ivRaw||'—')+'</b> <span class="v8-sub">'+esc(p?p.what:'')+'</span></span><span class="mks">'+DOC.V28.ST_HEAD.map(([kk,n])=>cells[kk]?v8Mk(cells[kk],n,'',true):'').join('')+'</span></button>'; }
     const c=o.c, no=c?c.ct:(o.prim&&o.prim.ctRow?o.prim.ctRow.no:''), cut=o.key?o.key.cut:'';
-    return '<button class="v8-sr'+(k===cur?' on':'')+'" data-sk="'+k+'"><span class="bd'+(bd?' b-'+bd:'')+'"></span><span class="c">'+(c?(e=>e?v8D(e,DOC.ptDateS(e,S.today)):'—')(DOC.ctEtd(c.bks,S.today)):cut?v8D(cut,DOC.ptDateS(cut,S.today)):'')+'</span><span class="n"><b>'+esc(no)+'</b> <span class="v8-sub">'+esc(p?p.what:(c?c.buyer||'':''))+'</span></span><span class="mks">'+(c?v8Mk(c.cells.lc,'L/C','',true)+v8Mk(c.cells.si,'S/I','',true):'')+'</span></button>'; };
-  el.innerHTML='<div class="v8-side-h">'+esc((S.todoOnly?'要対応のみ ':'すべて ')+L.length+' 件'+(L.length?' — 押した行が右に開く':''))+'</div>'+L.map(one).join('');
+    return '<button class="v8-sr'+(k===cur?' on':'')+'" data-sk="'+k+'"><span class="bd'+(bd?' b-'+bd:'')+'"></span><span class="c">'+(c?(e=>e?v8D(e,DOC.ptDateS(e,S.today)):'—')(DOC.ctEtd(c.bks,S.today)):cut?v8D(cut,DOC.ptDateS(cut,S.today)):'')+'</span><span class="n"><b>'+esc(no)+'</b> <span class="v8-sub">'+esc(p?p.what:(c?c.buyer||'':''))+'</span></span><span class="mks">'+(c?V485.CT_HEAD.map(([kk,n])=>v8Mk(c.cells[kk],n,'',true)).join(''):'')+'</span></button>'; };
+  el.innerHTML='<div class="v8-side-h">'+esc((S.todoOnly?'要対応のみ ':'すべて ')+L.length+' 件'+(L.length?' — 押した行が右に開く':''))+(L.length?'<div class="v8-side-k">'+esc(v485Key(S.board==='ctt'))+'</div>':'')+'</div>'+L.map(one).join('');
   { const m=$('dtMain'); if(m) m.classList.toggle('v474-noside', !L.length); }   /* v0.47.4 (R2C Part ②): 一覧が空 = 左の欄を狭く */
   el.querySelectorAll('[data-sk]').forEach(b=>{ b.onclick=()=>{ const [kd,id]=[b.dataset.sk.slice(0,2), b.dataset.sk.slice(3)]; (kd==='iv'?openIv(id,''):openCt(id,'')).catch(e=>toast('開けません: '+e.message,'danger')); }; });
   const on=el.querySelector('.v8-sr.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({block:'nearest'}); }catch(e){} }
@@ -4822,9 +4839,9 @@ function v8HeadBind(el){ el.querySelectorAll('[data-v8nav]').forEach(b=>{ b.oncl
   el.querySelectorAll('[data-v8full]').forEach(b=>{ b.onclick=()=>{ S.pfull=!S.pfull; $('dtMain').classList.toggle('v8-full',S.pfull); }; });
   el.querySelectorAll('[data-v8close]').forEach(b=>{ b.onclick=()=>{ S.pfull=false; show('list'); }; }); }
 function v8IvPanelHead(r){ const el=$('dtIvHead'); if(!el) return; const b=r.b, c=S.ct[r.ctId]||{}, pay=DOC.up(FV(c,'cr49f_pay_cls')||c.cr49f_pay_cls), car=TODO.carriers[b._cr49f_carrier_id_value]||'', pol=S.pols[b._cr49f_region_japan_id_value]||DOC.ptPol(S.polRec&&S.polRec[b._cr49f_region_japan_id_value]);
-  el.innerHTML='<b>'+esc(r.iv)+'</b><span class="v8-sub">'+[esc(r.ct||'—'), esc([car, b.cr49f_main_ship_name||''].filter(Boolean).join(' ')), esc((pol&&pol!=='—'?pol:'?')+' → '+(r.pod||'?')), 'ETD '+v8D(r.etd,DOC.ptDateS(r.etd,S.today)), esc(r.term||''), esc(pay||'')].filter(Boolean).join(' · ')+'</span>'+V8_NAV; v8HeadBind(el); }
+  el.innerHTML='<b>'+esc(r.iv)+'</b><span class="v8-sub">'+[esc(r.ct||'—'), esc([car, b.cr49f_main_ship_name||''].filter(Boolean).join(' ')), esc((pol&&pol!=='—'?pol:'?')+' → '+(r.pod||'?')), 'ETD '+v8D(r.etd,DOC.ptDateS(r.etd,S.today)), esc(r.term||''), esc(pay||'')].filter(Boolean).join(' · ')+'</span>'+V8_NAV; v8HeadBind(el); v20Fit(); }
 function v8CtPanelHead(r){ const el=$('dtCtHead'); if(!el) return;
-  el.innerHTML='<b>'+esc(r.ct||'—')+'</b><span class="v8-sub">'+[r.buyer||r.buyerName, r.country, r.pod?'POD '+r.pod:'', r.term, r.pay].filter(Boolean).map(esc).concat(r.date?['契約日 '+v8D(r.date,DOC.ptDateS(r.date,S.today))]:[]).join(' · ')+'</span>'+V8_NAV; v8HeadBind(el); }
+  el.innerHTML='<b>'+esc(r.ct||'—')+'</b><span class="v8-sub">'+[r.buyer||r.buyerName, r.country, r.pod?'POD '+r.pod:'', r.term, r.pay].filter(Boolean).map(esc).concat(r.date?['契約日 '+v8D(r.date,DOC.ptDateS(r.date,S.today))]:[]).join(' · ')+'</span>'+V8_NAV; v8HeadBind(el); v20Fit(); }
 /* URL #iv=…&tab=… (新しく読み込んでも 同じ所) */
 function v8HashSet(h){ try{ history.replaceState(null,'',location.pathname+location.search+(h||'')); }catch(e){} }
 function v8HashOpen(){ const h=S.hashOpen; if(!h||!isNew()||S.view!=='list'||!S.bk.length) return; S.hashOpen=null;
@@ -7812,7 +7829,7 @@ function startPage(){
   S.hideFd=lsGet(LS.hidefd,'1')!=='0';   // 既定 ON (형님 D2)
   S.ctDays=+lsGet(LS.ctdays,String(DOC.CT_DAYS_DEFAULT)); if(!DOC.CT_PERIODS.some(p=>p[0]===S.ctDays)) S.ctDays=DOC.CT_DAYS_DEFAULT;   // v0.3 既定 直近1ヶ月 · v0.6: 日で数える (PORTAL と同じ · 前の 「月」 の記憶は使わない)
   S.ivMode=lsGet(LS.ivMode,'portal')==='etd'?'etd':'portal';   // v0.16: 既定 = PORTAL と同じ
-  let ptRz=0; window.addEventListener('resize',()=>{ if(ptRz) return; ptRz=1; requestAnimationFrame(()=>{ ptRz=0; ptFit(); }); });   // v0.16.1: 窓の幅が変わったら畳み直す
+  let ptRz=0; window.addEventListener('resize',()=>{ if(ptRz) return; ptRz=1; requestAnimationFrame(()=>{ ptRz=0; ptFit(); v20Fit(); }); });   // v0.16.1: 窓の幅が変わったら畳み直す
   $('dtIvPortal').onclick=()=>{ S.ivMode='portal'; lsSet(LS.ivMode,'portal'); render(); }; $('dtIvEtd').onclick=()=>{ S.ivMode='etd'; lsSet(LS.ivMode,'etd'); render(); };
   $('dtHideFd').onchange=()=>{ S.hideFd=$('dtHideFd').checked; lsSet(LS.hidefd,S.hideFd?'1':'0'); render(); };
   $('dtTodo').onclick=()=>{ S.todoOnly=true; render(); }; $('dtAll').onclick=()=>{ S.todoOnly=false; render(); };
@@ -8044,7 +8061,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.4', date:'2026-12-07',
+  sys:'D-00', name:'書類ツール', version:'0.48.5', date:'2026-12-07',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

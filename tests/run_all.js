@@ -1,7 +1,7 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.48.4']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.48.5']],
   ['core.js','#1~#5 상태 규칙 · 대상 외 · 담당 · 정렬/범위 · B/L 파일 고르기',[html]],
   ['app.js','#3 기억 · #4 · #9 화면 흐름 (현황판 → 상세 → 탭 → 돌아가기 · 검색 → 상세 · 설정 · 쓰기 0)',[html]]];
 const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 결과 · DR 이름 · 관리자 버튼'],['si.js','#7 S/I 쓰기 — 쓰기 전 저장 → 쓰기 → 다시 읽기 · 취소 · S/I 済 지금 표 먼저'],
@@ -46,6 +46,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v43.js','v0.43 — FD チェック (버튼 · 자동 0 · 鎖 fd 열) · 보험 CHECK-34 ~ 42C · 보험 탭 추천과 차이 · 당사 서류 ↔ B/L · 보험 · 요건 문구 · 통수 표 · 쓰기 함수 같음',[html]],
   ['v44.js','v0.44 — 판정 규칙 J1 ~ J6 (APPLICANT = 회사 이름 · 보험 날짜 · 번호 줄 · FREE TIME △ · 자유 줄 △ · 은행 도시 · Notify ✗ · B/L 형태) · 엔진 고정 (T2) · 별지 AI (T4) · 학습 L1 · L2 (누구나 · 기록 · 알림 · 되돌리기) · 바뀐 함수',[html]],
   ['v45.js','v0.45 — K1 L/C 지시 문장 = 값 · K2 S/I Consignee = L/C 글 그대로 (TO THE ORDER) · K3 ACL (D/R) B/L 형태 · K4 보험 날짜 · K5 前回 = 참고 (L/C どおり) · 바뀐 함수',[html]],
+  ['v485.js','v0.48.5 — R21 REQ-5 詳細画面: 왼쪽 목록 머리 「印の順」 1 줄 (ST_HEAD · LEGEND · 契約 = L/C · S/I) · 머리줄 · 탭 · 목록 머리 sticky (.dt-main.v8-split 안만) · PDF 보기 = 띠 아래 · print = static · 바뀐 함수 = renderSide · 머리 2 · startPage · 쓰기 함수 0'],
   ['v484.js','v0.48.4 — R18 결정 #17 · #18 「C」 ACL 自動 下書き 스위치 = 管理者 · 담당 설정 창 (補助 · 다른 직원 안 보임) · id 1 개 · 기본 끔 · 켬 = 저장 + aclAutoDraftRun 1 번 · 끔 = 0 번 · 바뀐 함수 = openSettings 만 (v0.48.3 5f508df 기준)',[html]],
   ['v483.js','v0.48.3 — R13 管理者 설정 창 체크 줄 줄바꿈: dt-chk = dtSvAuto · dtPtAuto 2 곳만 · dtSvTest · dtAclAuto 그대로 · 저장 키 그대로 · 직원 창 = v0.48.2 와 같음 · .dt-row 그대로 · 바뀐 함수 = openSettings 만 (v0.48.2 f1a2bec 기준)',[html]],
   ['v482.js','v0.48.2 — R9 결정 #16 ACL 自動 下書き: 담당 비교 = 코드끼리 (「自分の担当」 과 같음) · 기본 끔 · 새 키 _v482 (옛 키 안 읽음) · (a) ~ (g) · 가짜 mailDraftBuild · mail30Auto (Graph 0) · 바뀐 함수 = aclAutoDraftRun 만 (v0.48.1 8cf4e77 기준)',[html]],

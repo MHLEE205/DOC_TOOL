@@ -10,5 +10,6 @@ const OC_OLD="  if($('dtNoReq')) $('dtNoReq').onclick=()=>{ closeModal(); noReqM
 const fn = src => { if(typeof src!=='string') return src; return src.split(ADD_LINE).join('').split(ADM_NEW).join(ADM_OLD).split(OC_NEW).join(OC_OLD); };
 const fns = o => { const r=Object.assign({}, o); Object.keys(r).forEach(k=>{ if(/:openSettings$/.test(k)) r[k]=fn(r[k]); }); return r; };
 /* index.html 전체 → v0.48.3 꼴 */
-const html = h => fn(String(h)).replace('<title>LEENAI D-00 書類ツール v0.48.4</title>','<title>LEENAI D-00 書類ツール v0.48.3</title>').replace("version:'0.48.4', date:'2026-12-07'","version:'0.48.3', date:'2026-12-03'");
+const html = h => fn(String(require('./r21').html(h)))   /* v0.48.5 (R21): R21 바뀜 먼저 되돌림 */
+  .replace('<title>LEENAI D-00 書類ツール v0.48.4</title>','<title>LEENAI D-00 書類ツール v0.48.3</title>').replace("version:'0.48.4', date:'2026-12-07'","version:'0.48.3', date:'2026-12-03'");
 module.exports = {ADD_LINE, ADM_NEW, ADM_OLD, OC_NEW, OC_OLD, fn, fns, html};

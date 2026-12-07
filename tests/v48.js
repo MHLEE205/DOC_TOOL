@@ -57,7 +57,8 @@ console.log('쓰기 함수 문자 대조 (v0.47.4 60ddbd8 ↔ v0.48)');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','60ddbd8:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}   /* R3: 基準 = v0.47.4 (60ddbd8 · main) · R2C の変更は v474.js · R2B: 基準 = v0.47.3 (5eee2d4 · main) · R2A: 基準 = v0.47.2 (093ad84) — R2A の変更は v472.js の試験 */
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const A=fns(old), B=require('./r9').fns(fns(HTML)), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
+  const A=fns(old), B=require('./r9').fns(fns(require('./r21').html(HTML)))   /* v0.48.5 (R21): 詳細画面 위 띠 · 印の順 바뀜은 먼저 되돌림 (v485.js) */
+  , changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
   const ALLOW=['doc-app:v8Next','doc-app:blChkTbl'];
   ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length,'바뀐 함수 = 행의 버튼 2 곳 (v8Next · blChkTbl) 만 ('+changed.length+': '+changed.join(' ')+')',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone});
   ok(added.every(k=>/^doc-(?:core|app):(?:ask[A-Z][A-Za-z]*|guardAsk|urg[A-Z][A-Za-z]*|guardUrg|urgentPut|improvePut)$/.test(k)),'새 함수 = ask… · urg… (R3) 만 ('+added.join(' ')+')',added);

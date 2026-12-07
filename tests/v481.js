@@ -15,7 +15,8 @@ console.log('쓰기 함수 문자 대조 (v0.48 06cabc6 ↔ v0.48.1)');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','06cabc6:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const A=fns(old), B=require('./r9').fns(fns(HTML)), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).sort(), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
+  const A=fns(old), B=require('./r9').fns(fns(require('./r21').html(HTML)))   /* v0.48.5 (R21): 詳細画面 위 띠 · 印の順 바뀜은 먼저 되돌림 (v485.js) */
+  , changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).sort(), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined);
   ok(JSON.stringify(changed)===JSON.stringify(['doc-app:askLines','doc-app:urgOpen'])&&!gone.length&&!added.length,'바뀐 함수 = askLines · urgOpen 만 · 새 · 없어진 함수 0',{changed,gone,added});
   ['askPut','urgentPut','improvePut','urgSend','askSend','askWait','askShow','askBtnGo','askOpen','siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','ptSaveTs','graphMail','mail30Create','chainUpdate','spPut','stateWrite','manDoneWrite','autoRecord','spMoveOld','blChkSave','dropSave','learnSave','graphFetch','spText','spChildren']
     .forEach(n=>ok(A['doc-app:'+n]===undefined||B['doc-app:'+n]===A['doc-app:'+n],'같음 = '+n));
@@ -23,7 +24,7 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
   const strip=h=>h.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"`])\/\/[^\n]*/g,'$1');
   ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length,'PUT 줄 = 전과 같음');
   const core=h=>h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1];
-  ok(core(old)===require('./r9').core(core(HTML)),'doc-core (판정 · 문지기) = 문자 그대로 (v0.48.2 AUTO_KEY 새 키만 · v482.js)'); }
+  ok(core(old)===require('./r9').core(core(require('./r21').html(HTML))),'doc-core (판정 · 문지기) = 문자 그대로 (v0.48.2 AUTO_KEY 새 키만 · v482.js)'); }
 else console.log('  (git 기록 없음 — 비교 생략)');
 
 console.log('화면 — 가짜 세계 (example.test)');
