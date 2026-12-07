@@ -103,9 +103,11 @@ console.log('설정 창 체크박스 (가짜 세계 · 관리자) = 새 키');
   ok(w.localStorage.getItem('doc_tool_acl_autodraft_v482')==='0'&&ev('aclAutoOn()')===false,'체크 풀기 → 새 키 = 0 · 끔');
   ok(!W.writes.some(x=>/mail|messages/i.test(JSON.stringify(x))),'쓰기 기록에 메일 · 下書き 0');
   w.close(); }
-{ const W=X.world(); const w=await X.page(W,{email:'tester@example.test', ls:{doc_tool_who:'all'}}); const d=w.document;
-  w.eval('openSettings()'); await X.sleep(5); ok(!d.getElementById('dtAclAuto'),'담당 (관리자 아님) 화면 = 체크박스 없음 (위치 · 문구 그대로)'); w.close(); }
-ok(/<label class="dt-row"><input type="checkbox" id="dtAclAuto"'\+\(aclAutoOn\(\)\?' checked':''\)\+'> ACL の下書きを自動で作る（担当の Invoice · 照合済み · CUT\+1 まで · 送るのは人）<\/label>/.test(HTML),'체크박스 문구 · 자리 그대로');
+{ /* v0.48.4 (R18 · #18): 담당에게도 보임 (v484.js) — 여기서는 R18 바뀜만 되돌린 v0.48.3 꼴로 v0.48.2 의 뜻을 확인 */
+  const os=require('os'); const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v482-')), f=path.join(tmp,'r18rev.html'); fs.writeFileSync(f,require('./r18').html(HTML0));
+  const W=X.world(); const w=await X.page(W,{email:'tester@example.test', html:f, ls:{doc_tool_who:'all'}}); const d=w.document;
+  w.eval('openSettings()'); await X.sleep(5); ok(!d.getElementById('dtAclAuto'),'담당 (관리자 아님) 화면 = 체크박스 없음 (위치 · 문구 그대로 · v0.48.3 꼴)'); w.close(); try{ fs.rmSync(tmp,{recursive:true,force:true}); }catch(e){} }
+ok(/<label class="dt-row"><input type="checkbox" id="dtAclAuto"'\+\(aclAutoOn\(\)\?' checked':''\)\+'> ACL の下書きを自動で作る（担当の Invoice · 照合済み · CUT\+1 まで · 送るのは人）<\/label>/.test(require('./r18').html(HTML0)),'체크박스 문구 · 자리 그대로 (v0.48.3 꼴 · v0.48.4 = v484.js)');
 
 console.log('쓰기 함수 문자 대조 (v0.48.1 8cf4e77 ↔ v0.48.2)');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','8cf4e77:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}

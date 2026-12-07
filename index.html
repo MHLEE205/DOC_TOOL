@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.3</title>
+<title>LEENAI D-00 書類ツール v0.48.4</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -5324,11 +5324,12 @@ function openSettings(){
   modal('<div class="dt-h">設定</div>'+
     '<div><div style="font-weight:500;font-size:14px">Anthropic API キー</div><div class="dt-note">S/I 推薦で使います（このパソコンのブラウザだけに保存）</div><div class="dt-row" style="margin-top:6px"><input type="password" id="dtKey" autocomplete="off" placeholder="'+(key?'保存済み':'sk-…')+'" style="flex:1"><button class="dt-btn sm" id="dtKeySave">保存</button><button class="dt-btn ghost sm" id="dtKeyDel">消す</button></div><div class="dt-note" id="dtKeySt">'+(key?'✓ 保存済み':'未保存')+'</div></div>'+
     '<div><div style="font-weight:500;font-size:14px">ETD の既定の範囲</div><div class="dt-row" style="margin-top:6px">今日の <input type="number" id="dtBefore" min="0" max="365" value="'+(+rg.before||30)+'" style="width:80px"> 日前〜 <input type="number" id="dtAfter" min="0" max="365" value="'+(+rg.after||45)+'" style="width:80px"> 日後 <button class="dt-btn ghost sm" id="dtRgSave">保存して読み込む</button></div></div>'+
+    ((S.me.admin||(S.me.code&&Object.values(S.docStaff||{}).includes(S.me.code)))?'<div><div style="font-weight:500;font-size:14px">ACL の下書き（自動）</div><label class="dt-row dt-chk" style="margin-top:6px"><input type="checkbox" id="dtAclAuto"'+(aclAutoOn()?' checked':'')+'> 新しい ACL が届いたら、Outlook の下書きに自動で作る（自分の担当の Invoice だけ · 送るのは自分で確認してから）</label></div>':'')+   // v0.48.4 (R18 · #17 · #18): 管理者 · 担当 に見せる (補助 · 他の職員 = なし)
     (S.me.admin?'<div><div style="font-weight:500;font-size:14px">保存の入口（管理者）</div><div class="dt-note">試験モード = 保存先を doc_tool/save_test/{Invoice}/ にする（本当の Invoice フォルダには保存しない）。</div>'+
       '<div class="dt-row" style="margin-top:6px"><label class="dt-row"><input type="checkbox" id="dtSvTest"'+(lsGet(LS.saveTest,'0')==='1'?' checked':'')+'> 試験モード</label>'+
       '<label class="dt-row dt-chk"><input type="checkbox" id="dtSvAuto"'+(saveAuto()?' checked':'')+'> 確かなものは自動で保存（Invoice 番号が件名 · ファイル名にあり 1 つ · 種類が名前で分かる · 新しいファイルだけ）</label>'+
       '<label class="dt-row dt-chk"><input type="checkbox" id="dtPtAuto"'+(lsGet(DOC.V34.PT_AUTO_KEY,'1')==='1'?' checked':'')+'> 振込 · DEP を PORTAL に自動で書く（先の段階だけ · 人の値は下げない）</label></div></div>':'')+
-    (S.me.admin?'<div><button class="dt-a" id="dtSignAdm">署名の画像の確認（管理者）</button></div><div><button class="dt-a" id="dtLrnAdm">'+esc(DOC.V44.LEARN_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtNoReq">'+esc(DOC.V40A.NOREQ_TITLE)+'（管理者）</button></div><label class="dt-row"><input type="checkbox" id="dtAclAuto"'+(aclAutoOn()?' checked':'')+'> ACL の下書きを自動で作る（担当の Invoice · 照合済み · CUT+1 まで · 送るのは人）</label>':'')+   // v0.26 (N21)
+    (S.me.admin?'<div><button class="dt-a" id="dtSignAdm">署名の画像の確認（管理者）</button></div><div><button class="dt-a" id="dtLrnAdm">'+esc(DOC.V44.LEARN_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtNoReq">'+esc(DOC.V40A.NOREQ_TITLE)+'（管理者）</button></div>':'')+   // v0.26 (N21)
     '<div><div style="font-weight:500;font-size:14px">'+esc(DOC.V38.L_TITLE)+'</div><div class="dt-note">'+esc(DOC.V38.L_NOTE)+'</div><div id="dtLearn" class="dt-note dt-tablewrap" style="margin-top:6px">…</div></div>'+   // v0.38 (N79 L5 · L6)
     '<div><button class="dt-a" id="dtMaster">マスター設定を開く（担当者 · 書類担当）</button></div>'+
     '<div class="dt-actions"><button class="dt-btn" data-close="1">閉じる</button></div>');
@@ -5339,7 +5340,7 @@ function openSettings(){
   $('dtMaster').onclick=()=>{ closeModal(); try{ LEENAI._openMasterPanel(); }catch(e){} };
   if($('dtSignAdm')) $('dtSignAdm').onclick=()=>signAdminModal().catch(e=>toast(e.message,'warn'));   // v0.26 (N21)
   if($('dtLrnAdm')) $('dtLrnAdm').onclick=()=>{ closeModal(); lrnModal().catch(e=>toast(e.message,'warn')); };   /* v0.44 (N115) */
-  if($('dtNoReq')) $('dtNoReq').onclick=()=>{ closeModal(); noReqModal(); }; if($('dtAclAuto')) $('dtAclAuto').onchange=()=>lsSet(DOC.V40A.AUTO_KEY,$('dtAclAuto').checked?'1':'0');   // v0.40 (N84 · N80 ①)
+  if($('dtNoReq')) $('dtNoReq').onclick=()=>{ closeModal(); noReqModal(); }; if($('dtAclAuto')) $('dtAclAuto').onchange=()=>{ lsSet(DOC.V40A.AUTO_KEY,$('dtAclAuto').checked?'1':'0'); if($('dtAclAuto').checked) aclAutoDraftRun().catch(()=>{}); };   // v0.40 (N84 · N80 ①) · v0.48.4 (R18): 入にしたらすぐ 1 回
   /* v0.9: 保存の入口のスイッチ (管理者 · 既定 切) */
   if($('dtSvTest')) $('dtSvTest').onchange=()=>{ lsSet(LS.saveTest,$('dtSvTest').checked?'1':'0'); renderInbox(); };
   if($('dtSvAuto')) $('dtSvAuto').onchange=()=>{ lsSet(DOC.V34.AUTO_KEY,$('dtSvAuto').checked?'1':'0'); renderInbox(); };   /* v0.34 (N55) */
@@ -8043,7 +8044,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.3', date:'2026-12-03',
+  sys:'D-00', name:'書類ツール', version:'0.48.4', date:'2026-12-07',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

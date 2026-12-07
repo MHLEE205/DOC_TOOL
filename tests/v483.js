@@ -5,7 +5,8 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r18').html(fs.readFileSync(HFILE,'utf8'));   // v0.48.4 (R18): dtAclAuto 줄 옮김 · 판만 되돌린 v0.48.3 꼴로 봄 (새 줄 = v484.js)
+const CURD=fs.mkdtempSync(path.join(os.tmpdir(),'v483c-')), CUR=path.join(CURD,'cur.html'); fs.writeFileSync(CUR,HTML);
 const X=require('./fake'), R13=require('./r13');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -38,7 +39,7 @@ if(OLD){
 
 console.log('(a) (c) (d) 가짜 화면');
 const modalHtml=async(file,email)=>{ const W=X.world(); const w=await X.page(W,Object.assign({email, ls:{doc_tool_who:'all'}},file?{html:file}:{})); w.eval('openSettings()'); await X.sleep(5); return {w,W,h:w.document.getElementById('dtModalBox').innerHTML}; };
-{ const {w,W,h}=await modalHtml(null,'boss@example.test'); const d=w.document;
+{ const {w,W,h}=await modalHtml(CUR,'boss@example.test'); const d=w.document;
   eq([...d.querySelectorAll('#dtModalBox label.dt-chk')].map(l=>l.querySelector('input').id),['dtSvAuto','dtPtAuto'],'(a) 管理者 창 label.dt-chk = dtSvAuto · dtPtAuto 2 곳');
   ok(!!d.getElementById('dtSvTest')&&!!d.getElementById('dtAclAuto')&&!d.getElementById('dtSvTest').closest('label').classList.contains('dt-chk')&&!d.getElementById('dtAclAuto').closest('label').classList.contains('dt-chk'),'(b) dtSvTest · dtAclAuto = dt-chk 없음');
   /* label 동작: 글 (label) 을 눌러도 체크 바뀜 · 저장 키 그대로 */
@@ -49,7 +50,7 @@ const modalHtml=async(file,email)=>{ const W=X.world(); const w=await X.page(W,O
   ok(!W.writes.some(x=>/mail|messages/i.test(JSON.stringify(x))),'쓰기 기록에 메일 · 下書き 0');
   if(OLD){ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v483-')), f=path.join(tmp,'old.html'); fs.writeFileSync(f,OLD);
     const o=await modalHtml(f,'boss@example.test'); eq(h.replace(/ dt-chk/g,''),o.h,'管理者 창 HTML = v0.48.2 와 dt-chk 2 곳 말고 같음'); o.w.close();
-    const s1=await modalHtml(null,'tester@example.test'), s0=await modalHtml(f,'tester@example.test');
+    const s1=await modalHtml(CUR,'tester@example.test'), s0=await modalHtml(f,'tester@example.test');
     ok(s1.h.length>0&&s1.h===s0.h,'(d) 직원 (admin 아님) 설정 창 HTML = v0.48.2 와 같음',{len1:s1.h.length,len0:s0.h.length});
     ok(s1.h.indexOf('dt-chk')<0&&!s1.w.document.getElementById('dtSvAuto')&&!s1.w.document.getElementById('dtAclAuto'),'(d) 직원 창 = 管理者 체크 줄 없음 · dt-chk 0');
     s1.w.close(); s0.w.close(); try{ fs.rmSync(tmp,{recursive:true,force:true}); }catch(e){} }
@@ -68,6 +69,7 @@ if(OLD){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
   ok(HTML.split('\n').length===OLD.split('\n').length+1,'줄 수 = +1 (CSS 한 줄)'); }
 else console.log('  (git 기록 없음 — 비교 생략)');
 
+try{ fs.rmSync(CURD,{recursive:true,force:true}); }catch(e){}
 console.log(fail?'FAIL v483 — pass '+pass+' fail '+fail:'PASS v483 — pass '+pass+' fail 0');
 process.exit(fail?1:0);
 })().catch(e=>{ console.log('FAIL v483 — 예외',e&&e.stack||e); process.exit(1); });
