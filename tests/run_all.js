@@ -1,7 +1,7 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.5.1']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.5.2']],
   ['core.js','#1~#5 상태 규칙 · 대상 외 · 담당 · 정렬/범위 · B/L 파일 고르기',[html]],
   ['app.js','#3 기억 · #4 · #9 화면 흐름 (현황판 → 상세 → 탭 → 돌아가기 · 검색 → 상세 · 설정 · 쓰기 0)',[html]]];
 const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 결과 · DR 이름 · 관리자 버튼'],['si.js','#7 S/I 쓰기 — 쓰기 전 저장 → 쓰기 → 다시 읽기 · 취소 · S/I 済 지금 표 먼저'],
@@ -52,6 +52,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v493.js','v0.49.3 — R24F REQ-12 · REQ-13 엔진 고정 acl_bench v0.24 (HS Code(Main) ↔ S/I HS · NAHA 의 ACL = D/R 좌표 판독) · D/R 도 ACL 로 읽기 (aclTextFmt · aclRead) · 訂正依頼 下書き 줄 · 쓰기 함수 바뀜 0 · r24f 로 되돌리면 v0.49.2',[html],/v493 pass \d+ fail \d+/],
   ['v494.js','v0.49.4 — R24G REQ-11 보완 通関 탭 서류 = 직하 + 通関/ (通関/ 우선 · 합본 1 개 · OLD 제외) · ED 있는 폴더 = 탭을 열 때만 通関/ GET 1 번 (판정용 S.folders 그대로) · 쓰기 함수 바뀜 0 · r24g 로 되돌리면 v0.49.3',[html],/v494 \d+ \/ \d+/],
   ['v495.js','v0.49.5 — R26 결정 #21 呈示期限 = min(船積日 + L/C 48 (없으면 21 日 · 47A 도) , 31D) · 휴일 연장 0 · 社内 = −2 営業日 · ① L/C 要点 · L/C 탭 ② FD 탭 予定 ③ 確定 · 次にやること 기한 min · FD送付日 ✓△✗ · T/T 표시 0 · 쓰기 함수 바뀜 0 · r26 로 되돌리면 v0.49.4.2',[html],/v495 \d+ \/ \d+/],
+  ['v4952.js','v0.49.5.2 — R29 呈示期限 「N WORKING DAYS」 = 토 · 일만 빼고 셈 (wkadd · 일본 휴일은 셈 · 결정 #41) · 31D 먼저 · 48 달력 = 전과 같음 · 社内 −2 営業日 · 문구 (土日を除いて · ETD + n 営業日 · n 営業日（土日除く）) · 함수 비교 · 쓰기 함수 0'],
   ['v4951.js','v0.49.5.1 — R28 B/L チェック 欄 (pos) 없는 · strict 아닌 줄을 전체 글에서 못 찾으면 Consignee · Notify 칸 글 (칸마다) 에서 한 번 더 → ✓ + note (2 단 배치 거짓 ✗) · 없는 문 · 칸 판정 · strict · THE (#19) 그대로 · ✓ → ✗ 0 · 쓰기 함수 바뀜 0'],
   ['v4942.js','v0.49.4.2 — R24H2 「L/C と違う」 줄을 누르면 근거 3 칸 (L/C 원문 전부 · 서류 값 · 다른 곳 빨강) · 버튼 2 개 (L/C を開く · S/I / ACL を開く) · ACL 결과의 파일이 폴더에 없으면 남은 최신판 결과 · 쓰기 함수 바뀜 0 · r24h2 로 되돌리면 v0.49.4.1',[html],/v4942 \d+ \/ \d+/],
   ['v4941.js','v0.49.4.1 — R24H 保存の入口 ACL 의 Invoice = Booking No. · PDF 「Invoice No.」 칸 · 件名 이 갈리면 再確認 (자동 저장 0 · 후보 둘 다) · REV + コンテナ 0 겹침 = 再確認 · 왼쪽 목록 ACL ↔ L/C = 「ACL が L/C と違う」 (S/I 줄 0) · 쓰기 함수 바뀜 0 · r24h 로 되돌리면 v0.49.4',[html],/v4941 \d+ \/ \d+/],
