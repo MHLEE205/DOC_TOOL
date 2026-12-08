@@ -3,7 +3,7 @@
    HS Code(Main) 相違 → 訂正依頼 下書き 줄 (（現在）/（訂正）) · 함수 비교 (v0.49.2 8bfa4a7 ↔ 지금) · 쓰기 함수 바뀜 0 · r24f 로 되돌리면 v0.49.2 와 바이트 같음
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24g').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.4 (R24G): R24G 바뀜 되돌린 꼴 */
 const R=require('./r24f'), ENG=require('./engine');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);

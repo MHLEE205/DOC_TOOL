@@ -1,7 +1,7 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.3']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.4']],
   ['core.js','#1~#5 상태 규칙 · 대상 외 · 담당 · 정렬/범위 · B/L 파일 고르기',[html]],
   ['app.js','#3 기억 · #4 · #9 화면 흐름 (현황판 → 상세 → 탭 → 돌아가기 · 검색 → 상세 · 설정 · 쓰기 0)',[html]]];
 const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 결과 · DR 이름 · 관리자 버튼'],['si.js','#7 S/I 쓰기 — 쓰기 전 저장 → 쓰기 → 다시 읽기 · 취소 · S/I 済 지금 표 먼저'],
@@ -50,6 +50,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v490.js','v0.49.0 — R24C REQ-7 · 결정 #28 · #29 · #33 ④ 理由 칸 꺾임 · AI相談 자기 줄 ⑤ B/L Draft 의 B/L date ↔ COMPASS = △ (OBL · SWB · FD = ✗ · 次にやること 빨강 0) ⑥ 표 높이 = 화면 (가로 스크롤바 늘 보임 · 머리 줄 고정) ⑦ 保存の入口 띠 1 줄 · 1 건 이상 자동 열림 · やること · 쓰기 함수 그대로'],
   ['v492.js','v0.49.2 — R24E REQ-11 · 결정 #38 ① 通関 탭 왼쪽 서류 IV · PL · S/I (NAME.CUSTOMS · REV 우선 · 없음 안내) / ② 輸出許可 (ED) → PORTAL 通関依頼済 자동 (켜기만 · 사람이 끈 것 그대로 · eTag · 試験モード · 관리자 끔) · 쓰기 함수 = ptAutoRun 만'],
   ['v493.js','v0.49.3 — R24F REQ-12 · REQ-13 엔진 고정 acl_bench v0.24 (HS Code(Main) ↔ S/I HS · NAHA 의 ACL = D/R 좌표 판독) · D/R 도 ACL 로 읽기 (aclTextFmt · aclRead) · 訂正依頼 下書き 줄 · 쓰기 함수 바뀜 0 · r24f 로 되돌리면 v0.49.2',[html],/v493 pass \d+ fail \d+/],
+  ['v494.js','v0.49.4 — R24G REQ-11 보완 通関 탭 서류 = 직하 + 通関/ (通関/ 우선 · 합본 1 개 · OLD 제외) · ED 있는 폴더 = 탭을 열 때만 通関/ GET 1 번 (판정용 S.folders 그대로) · 쓰기 함수 바뀜 0 · r24g 로 되돌리면 v0.49.3',[html],/v494 \d+ \/ \d+/],
   ['v491.js','v0.49.1 — R24D REQ-7 ② ⑦ · REQ-8 · 결정 #30 · #31 · #34 · #35 Part 0 S/I 「**」 이어짐 여러 단계 · near 전체 · 全文 / ② AI相談 続けて質問 3 번 / ⑦ 保険 保留（出港後に申請） (insHoldPut · eTag) / ① 使い方 (manual.json · 목차 · 검색 · 탭 ？) / ② 直している所 / ③ 依頼の画像 · 쓰기 함수 = 허용만'],
   ['v4901.js','v0.49.0.1 — R24C1 REQ-9 · REQ-10 · 결정 #19 · #20 Consignee 기준 = L/C 46A 원문 (TOOL 이 THE 를 만들지 않음 · 못 찾음 = 노랑 판정 0) · 保険 港 = 国名まで (L/C 44E · 44F 원문 우선) · 쓰기 함수 그대로'],
   ['v489.js','v0.48.9 — R24B 결정 #24 · #25 · #26 메일 = 처음만 35 일 · 그 뒤 마지막 − 10 분 부터 새 메일만 (↻更新 · 날짜 · 실패 · 사람 = 다시 · 메모리만) · 읽기 표시 1 곳 · 保存の入口 카드 1 곳 · 帯 = 印 1 줄 · チェックポイント = 設定 · 振込 · DEP = 印 1 개 (autoDep) · 直す = 상세 · 쓰기 함수 그대로'],
