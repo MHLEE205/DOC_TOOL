@@ -68,7 +68,7 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
     .forEach(n=>ok(A['doc-app:'+n]===undefined||B['doc-app:'+n]===A['doc-app:'+n],'같음 = '+n));
   ['guardDv','guardMail','guardSave','guardPortal','guardChain','guardLc','guardReq','guardOut','guardLearn','guardUndo','judgeIv','todoRow'].forEach(n=>ok(A['doc-core:'+n]===undefined||B['doc-core:'+n]===A['doc-core:'+n],'같음 = '+n));
   const strip=h=>h.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"`])\/\/[^\n]*/g,'$1');
-  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length+3,'PUT 줄 = 전 + 3 (askPut · urgentPut · improvePut)');
+  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)&&!/^async function insHoldPut\(/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length+3,'PUT 줄 = 전 + 3 (askPut · urgentPut · improvePut) · v0.49.1 insHoldPut 은 v491 시험');
   /* R3: wip/R2 (1198b02 = R2 + v0.47.4) ↔ 지금 — 바뀐 함수 = askOpen (버튼 켬 · 안내) · askWait (停止中) 만 · askPut · guardAsk 문자 그대로 */
   let r2=''; try{ r2=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1198b02:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
   if(r2){ const C2=fns(r2), ch2=Object.keys(B).filter(k=>C2[k]!==undefined&&C2[k]!==B[k]), gone2=Object.keys(C2).filter(k=>B[k]===undefined);
@@ -176,7 +176,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,a);
     ['古紙/-. AI 活用/D-00/_actions/ask/2026-12-01/x.json',J,'urgent','ask/ 칸'],['古紙/-. AI 活用/D-00/doc_tool/urgent/20261201_003.json',J,'urgent','doc_tool/'],
     ['HANNYU_TOOL/_actions/urgent/20261201_003.json',J,'urgent','C-01 _actions'],['古紙/-. AI 活用/D-00/_actions/urgent/../doc_tool/20261201_003.json',J,'urgent','..'],[DOC.urgPath('urgent',d8,3)+'x',J,'urgent','이름 꼴']];
   bad.forEach(b=>{ let e=''; try{ DOC.guardUrg(b[0],b[1],b[2]); }catch(x){ e=x.message; } ok(!!e,'문지기 거부 — '+b[3],e); });
-  ok(/^async function urgentPut\(p, body\)\{ const kind=DOC\.guardUrg\(p, body, 'urgent'\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML)&&/^async function improvePut\(p, body\)\{ const kind=DOC\.guardUrg\(p, body, 'improve'\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML),'urgentPut · improvePut = 첫 줄에 문지기 · 새 파일만'); }
+  ok(/^async function urgentPut\(p, body(?:, type)?\)\{ const kind=DOC\.guardUrg\(p, body, 'urgent'\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML)&&/^async function improvePut\(p, body(?:, type)?\)\{ const kind=DOC\.guardUrg\(p, body, 'improve'\); const r=await graphFetch\([^\n]*conflictBehavior=fail',\{method:'PUT'/m.test(HTML),'urgentPut · improvePut = 첫 줄에 문지기 · 새 파일만 (v0.49.1: 그림 = type)'); }
 { const w2=await X.page(W,{first:true, ls:{doc_tool_who:'all'}}), d2=w2.document, e2=s=>w2.eval(s); e2('DOC.V48.POLL_MS=30');
   const hb2=w2.__btns.find(b=>b.label==='AI相談'); const urgPuts=()=>W.writes.filter(x=>x.method==='PUT'&&/_actions\/(?:urgent|improve)\//.test(decodeURIComponent(x.url)));
   const n0=urgPuts().length, wq=W.writes.length;

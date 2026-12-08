@@ -22,7 +22,7 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
     .forEach(n=>ok(A['doc-app:'+n]===undefined||B['doc-app:'+n]===A['doc-app:'+n],'같음 = '+n));
   ['guardAsk','guardUrg','guardDv','guardMail','guardSave','guardPortal','guardChain','guardLc','guardReq','guardOut','guardLearn','guardUndo','askMake','urgMake','judgeIv','todoRow'].forEach(n=>ok(A['doc-core:'+n]===undefined||B['doc-core:'+n]===A['doc-core:'+n],'같음 = '+n));
   const strip=h=>h.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"`])\/\/[^\n]*/g,'$1');
-  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length,'PUT 줄 = 전과 같음');
+  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)&&!/^async function insHoldPut\(/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length,'PUT 줄 = 전과 같음 (v0.49.1 insHoldPut 은 v491 시험)');
   const core=h=>h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1];
   ok(core(old)===require('./r9').core(core(require('./r21').html(HTML))),'doc-core (판정 · 문지기) = 문자 그대로 (v0.48.2 AUTO_KEY 새 키만 · v482.js)'); }
 else console.log('  (git 기록 없음 — 비교 생략)');

@@ -14,8 +14,8 @@ const txt=(w,id)=>w.document.getElementById(id).textContent;
   /* ── 일반 담당자 (STAFF_A) ── */
   let W=X.world(), w=await P(W,{html});
   ok(/読み込み完了/.test(txt(w,'dtProg')),'읽기 완료',txt(w,'dtProg'));
-  ok(w.document.title==='LEENAI D-00 書類ツール v0.49.0.1','title · version 0.49.0.1');
-  ok(w.__cfg.redirectUri==='https://mhlee205.github.io/DOC_TOOL/'&&w.__cfg.sys==='D-00'&&w.__cfg.version==='0.49.0.1','LEENAI.init 설정 (redirectUri · sys · version)');
+  ok(w.document.title==='LEENAI D-00 書類ツール v0.49.1','title · version 0.49.1');
+  ok(w.__cfg.redirectUri==='https://mhlee205.github.io/DOC_TOOL/'&&w.__cfg.sys==='D-00'&&w.__cfg.version==='0.49.1','LEENAI.init 설정 (redirectUri · sys · version)');
   ok(/試験運用/.test(txt(w,'ln-hdr-right'))&&/山田/.test(txt(w,'ln-hdr-right')),'오른쪽 위 試験運用 · 내 이름',txt(w,'ln-hdr-right'));
   ok(!w.document.querySelector('#dtMain input[type=password]'),'평소 화면에 API 키 칸 없음');
   ok(JSON.stringify(ivs(w))===JSON.stringify(['NAA2611-01','NAA2611-02']),'自分の担当 = 내 Invoice 만 (ETD 순)',ivs(w));
@@ -30,7 +30,7 @@ const txt=(w,id)=>w.document.getElementById(id).textContent;
   ok(JSON.stringify(ivs(w))===JSON.stringify(['NBB2611-01','NAA2611-01','NAA2611-02']),'全員 · ETD 순',ivs(w));
   ok(w.localStorage.getItem('doc_tool_who')==='all','고른 담당 기억 (localStorage)');
   ok(JSON.stringify(cellsOf(w,'NBB2611-01'))===JSON.stringify(['済','済','—','済','—','済','済']),'NBB2611-01 (KOREA · CFR · REV 照合 · SWB · RR · FD)',cellsOf(w,'NBB2611-01'));
-  const chips=[...w.document.querySelectorAll('#dtWho button')].map(b=>b.textContent);
+  const chips=[...w.document.querySelectorAll('#dtWho button')].map(b=>b.textContent.replace(/？/g,''));   // v0.49.1 (R24D): タブの 「？」 (使い方) は除いて比べる
   ok(chips[0]==='自分の担当'&&chips.includes('全員')&&chips.includes('山田 太郎')&&chips.includes('佐藤 花子')&&chips.includes('担当未登録'),'担当 버튼 줄 (v0.8 D6: 이름 전체)',chips);
   click(w,'#dtWho button[data-who="STAFF_B"]'); ok(JSON.stringify(ivs(w))===JSON.stringify(['NBB2611-01']),'담당자별 (佐藤)');
 
@@ -39,7 +39,7 @@ const txt=(w,id)=>w.document.getElementById(id).textContent;
   click(w,'#dtTable button[data-iv="NAA2611-01"]'); await X.until(()=>w.document.getElementById('dtIv').style.display==='flex'&&!!w.document.querySelector('#dtIvTabs button'));
   await X.until(()=>/40HC/.test(txt(w,'dtIvSum')));
   const sum=txt(w,'dtIvSum'); ok(/LRS-2611AA1/.test(sum)&&/VIETNAM/.test(sum)&&/SAMPLE POL → SAMPLE PORT VN/.test(sum)&&/CIF/.test(sum)&&/SAMPLE VESSEL 001/.test(sum)&&/2 本/.test(sum)&&/TESTLC001/.test(sum)&&/L\/C 原本を開く/.test(sum),'Invoice 요약 (契約 · 国 · POL→POD · 条件 · 本船 · コンテナ · LC)',sum);
-  const tabs=[...w.document.querySelectorAll('#dtIvTabs button')].map(b=>b.textContent);
+  const tabs=[...w.document.querySelectorAll('#dtIvTabs button')].map(b=>b.textContent.replace(/？/g,''));   // v0.49.1 (R24D): タブの 「？」 (使い方) は除いて比べる
   ok(JSON.stringify(tabs)===JSON.stringify(['通関','ACLいまここ','DEPO','B/L Draft','保険','FD','チェックの流れ','履歴']),'탭 — 대상 외 (RR) 숨김 · 「いまここ」 (v0.2)',tabs);
   const dots=[...w.document.querySelectorAll('#dtIvTabs button')].map(b=>{ const d=b.querySelector('.dot'); return d?d.dataset.st:''; });
   ok(JSON.stringify(dots)===JSON.stringify(['done','diff','wait','todo','done','not','','']),'탭 상태 점 (v0.2)',dots);
@@ -68,14 +68,14 @@ const txt=(w,id)=>w.document.getElementById(id).textContent;
   click(w,'#dtCtShips button[data-iv="NAA2611-02"]'); await X.until(()=>w.document.getElementById('dtIv').style.display==='flex'&&/NAA2611-02/.test(txt(w,'dtIvSum'))); ok(true,'계약 → 다른 Invoice');
   click(w,'#dtIvSum button[data-goct]'); await X.until(()=>w.document.getElementById('dtCt').style.display==='flex'&&!!w.document.querySelector('#dtCtTabs button'));
   click(w,'#dtCt [data-back]'); ok(w.document.getElementById('dtBCt').classList.contains('on'),'계약에서 ← 一覧へ = 계약별');
-  const cts=[...w.document.querySelectorAll('#dtTable button.dt-link[data-ct]')].map(b=>b.textContent);
+  const cts=[...w.document.querySelectorAll('#dtTable button.dt-link[data-ct]')].map(b=>b.textContent.replace(/？/g,''));   // v0.49.1 (R24D): タブの 「？」 (使い方) は除いて比べる
   /* v0.3 (형님 D5): 계약별 = 계약일 直近1ヶ月 (기본) · 계약일 역순 — 가짜 계약일: AA1 · BB1 = 120 일 전 · CC1 = 10 일 전 */
   ok(JSON.stringify(cts)===JSON.stringify(['LRS-2611CC1']),'v0.3 계약별 — 直近1ヶ月 (기본) = 10 일 전 계약만',cts);
   click(w,'#dtCtPeriod button[data-days="180"]');
   /* v0.22 (V7): L/C 済 (または —) + S/I 済 = 一番下 「完了 n 件（開く）」 (はじめは たたむ) → 開く */
   ok(/完了 2 件（開く）/.test(txt(w,'dtTable'))&&![...w.document.querySelectorAll('#dtTable button.dt-link[data-ct]')].some(b=>/AA1|BB1/.test(b.textContent)),'v0.22 V7 完了 2 件 = たたむ (はじめ)',txt(w,'dtTable').slice(0,200));
   click(w,'#dtCtDone'); ok(w.localStorage.getItem('dt_ct_done_open')==='1'&&/完了 2 件（閉じる）/.test(txt(w,'dtTable')),'v0.22 V7 開く = この PC に覚える');
-  const cts6=[...w.document.querySelectorAll('#dtTable button.dt-link[data-ct]')].map(b=>b.textContent);
+  const cts6=[...w.document.querySelectorAll('#dtTable button.dt-link[data-ct]')].map(b=>b.textContent.replace(/？/g,''));   // v0.49.1 (R24D): タブの 「？」 (使い方) は除いて比べる
   ok(JSON.stringify(cts6)===JSON.stringify(['LRS-2611CC1','LRS-2611BB1','LRS-2611AA1'])&&w.localStorage.getItem('doc_tool_ct_days')==='180','v0.3 直近6ヶ月 (v0.6: 180 日) → 계약일 역순 (같은 날 = 번호 역순) · 기억',cts6);
   const ctCell=no=>[...[...w.document.querySelectorAll('#dtTable tbody tr')].find(t=>t.textContent.indexOf(no)>=0).querySelectorAll('td.c .st')].map(s=>s.textContent);
   ok(JSON.stringify(ctCell('LRS-2611AA1'))===JSON.stringify(['済','済'])&&JSON.stringify(ctCell('LRS-2611BB1'))===JSON.stringify(['—','済'])&&JSON.stringify(ctCell('LRS-2611CC1'))===JSON.stringify(['待ち','待ち']),'계약 LC · S/I 칸',[ctCell('LRS-2611AA1'),ctCell('LRS-2611BB1'),ctCell('LRS-2611CC1')]);
@@ -90,7 +90,7 @@ const txt=(w,id)=>w.document.getElementById(id).textContent;
   await search('NZZ2611-99'); ok(/ありません/.test(txt(w,'dtQSt')),'검색 없음 → 안내',txt(w,'dtQSt'));
 
   /* ⚙ 設定 — API 키는 설정 안에만 · 이 브라우저에만 */
-  ok(w.__btns.length===3&&w.__btns.some(b=>b.label==='AI相談')&&/設定/.test(w.__btns[0].label)&&!w.__btns.some(b=>b.label==='チェックポイント')&&w.__btns.some(b=>b.label==='見落とし報告'),'헤더 ⚙ 設定 · 見落とし報告 버튼 (v0.11) · AI相談 (v0.48) · チェックポイント = 設定 안 (v0.48.9 · 결정 #25)');
+  ok(w.__btns.length===4&&w.__btns.some(b=>b.label==='使い方')&&w.__btns.some(b=>b.label==='AI相談')&&/設定/.test(w.__btns[0].label)&&!w.__btns.some(b=>b.label==='チェックポイント')&&w.__btns.some(b=>b.label==='見落とし報告'),'헤더 ⚙ 設定 · 見落とし報告 버튼 (v0.11) · AI相談 (v0.48) · チェックポイント = 設定 안 (v0.48.9 · 결정 #25)');
   w.__btns[0].onClick(); ok(!w.document.getElementById('dtModal').hidden&&w.document.getElementById('dtKey'),'설정 열기');
   w.document.getElementById('dtKey').value='TEST-KEY-0000'; click(w,'#dtKeySave'); ok(w.localStorage.getItem('leenai_apikey_v1')==='TEST-KEY-0000'&&w.document.getElementById('dtKey').value==='','키 저장 (a1_bench 와 같은 곳) · 입력칸 비움');
   ok(!/TEST-KEY-0000/.test(w.document.body.innerHTML),'키가 화면에 안 나옴');

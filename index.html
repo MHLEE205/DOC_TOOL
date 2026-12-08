@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.0.1</title>
+<title>LEENAI D-00 書類ツール v0.49.1</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -136,6 +136,9 @@ button.st:hover{border-color:currentColor}
 .dt-empty-v{color:var(--st-na-fg)}
 .dt-xx{background:var(--st-todo-bg);color:var(--st-todo-fg);padding:0 4px;border-radius:4px}
 .dt-modal{position:fixed;inset:0;background:rgba(15,17,23,.45);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px}
+/* v0.49.1 (R24D): 使い方 (#dtMan) · タブの ？ · 全文 · 続けて質問 · 依頼の画像 · 直している所 */
+#dtMan input{background:var(--surface);color:var(--text)}#dtMan .dt-card{background:var(--surface);color:var(--text)}.v491-toc a{color:var(--text);text-decoration:none;border-radius:4px}.v491-toc a.on,.v491-toc a:hover{background:var(--dt-now)}
+.v491-tq{font-size:12px;margin-left:4px;opacity:.75;cursor:help;border:1px solid var(--border);border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center}.v491-full summary{cursor:pointer;font-size:12px;color:var(--text3)}.v491-fixt td,.v491-fixt th{font-size:13px}.dt-modal .box.v491-wide{width:min(1100px,94vw);max-width:94vw}
 .dt-modal[hidden]{display:none}
 /* v0.25 LG を作る — 左 = 欄 · 右 = 訂正前 / 訂正後 (狭い画面は 1 列) · 確認 = 黄 */
 .dt-modal .box.lg-wide{max-width:1180px}
@@ -1422,18 +1425,64 @@ const DOC = (()=>{
     const an=x=>bkAN(abbr(x)).replace(/COMPANY/g,'CO').replace(/LIMITED/g,'LTD').replace(/CORPORATION/g,'CORP'), Q=an(q); return miss.every(pt=>(siFL||!/\bFLOOR\b/i.test(pt))&&Q.indexOf(an(pt))>=0)?'minor':''; }   /* 略語 + 空白 の両方 (… COM PANY) = △ · FL は N89 のまま */
   /* S/I に まず (N88 ②) — C1 だけ · S/I の欄を 1 つの文に (Consignee = consignee · Notify = notify_party + address + tel + fax) */
   /* S/I の欄 — 欄の文 + 「**」 の続き (B/L の欄 · 全体の欄で 同じ数の * から) · 全体 = B/L の欄 · 全体 · Invoice · 明細 (品名 · HS) · L/C 番号 */
+  /* v0.49.1 (R24D Part 0 · REQ-8): S/I の欄の 「**」 続きの印 = 行の終わり · 行の途中 (「… SELATAN **INDONESIA」 · 「FAX …, ** **TAX ID」) — 印の 「*」 の数だけ (同じ数の 「**」 で始まる行が続き) */
+  const V491 = {SI_CONT_MAX:5, NEAR_FOLD:160, NEAR_CAP:2000, FULL:'全文',
+    ASK_TURNS:3, ASK_PREV_A:1500, FOLLOW:'続けて質問', FOLLOW_PH:'この答えについて続けて質問（あと {n} 回）', FOLLOW_SEND:'送る', FOLLOW_END:'続けての質問は 3 回までです。新しく質問する時は「新しく質問」を押してください。', NEW_Q:'新しく質問', Q_LABEL:'質問'};
+  /* v0.49.1 (R24D Part ⑦ · 決定 #30 · REQ-7 ⑦): 保険 「保留（出港後に申請）」 — doc_tool/ins_hold/{IV}.json (試験モード = doc_tool/save_test/ins_hold/) · 上書き = 読んだ時の eTag · 初めて = 新規だけ · 解除 = on:false (記録は hist に残す · 消さない) */
+  const V491I = {DIR:'ins_hold/', SCHEMA:'d00_ins_hold/1', HIST_MAX:20, HOLD_BTN:'保留（出港後に申請）', UNHOLD_BTN:'保留を解除', WAIT:'保留 — 出港後に申請（ETD {d}）', GO:'保険 申請（保留 → 出港済）',
+    ON:'保留中 — 出港後に申請（ETD {d} · {by} {at}）', OFF_NOTE:'事前に作って 出港後に日付だけ変えて申請する時は「保留（出港後に申請）」', NG:'保存できません: ', BUSY:'保存中…', NO_ETD:'ETD 不明'};
+  const INS_HOLD_RE = /^(?:save_test\/)?ins_hold\/([A-Z0-9][A-Z0-9\-]{2,30})\.json$/;
+  function insHoldPath(iv, test){ return OUT_ROOT+(test?SAVE_RULES.TEST_DIR:'')+V491I.DIR+up(iv)+'.json'; }
+  function insHoldRec(o){ const x=o||{}, p=x.prev&&typeof x.prev==='object'?x.prev:null, ms=x.ms||Date.now(), hist=((p&&p.hist)||[]).slice();
+    if(p) hist.push({on:!!p.on, by:String(p.by||''), at:String(p.at||''), etd:String(p.etd||'')});
+    return {schema:V491I.SCHEMA, iv:up(x.iv), on:!!x.on, by:String(x.by||''), at:new Date(ms+9*3600e3).toISOString().slice(0,19)+'+09:00', etd:String(x.etd||'').slice(0,10), hist:hist.slice(-V491I.HIST_MAX), powered:'✦ Powered by LEENAI Automation System'}; }
+  /* 門番 — ins_hold/{IV}.json (本番 · 試験) の名前 · 中身の形だけ */
+  function guardInsHold(p, body){ const s=String(p||''), t=String(body||''); if(s.indexOf(OUT_ROOT)!==0) throw new Error('書き込み禁止の場所: '+s);
+    const m=INS_HOLD_RE.exec(s.slice(OUT_ROOT.length)); if(!m) throw new Error('書き込み禁止の名前: '+s); if(t.length>64*1024) throw new Error('保険の保留: 大きすぎます');
+    let j; try{ j=JSON.parse(t); }catch(e){ throw new Error('保険の保留: JSON ではありません'); }
+    if(!j||j.schema!==V491I.SCHEMA||j.iv!==m[1]||typeof j.on!=='boolean'||!Array.isArray(j.hist)) throw new Error('保険の保留: 形が違います'); return 'ins_hold'; }
+  /* 保 の欄 — 保留中 · 申請の終わり (今の判定 done) · 対象外 = そのまま / 今日 < ETD = ◐ (今やるから外す) / 今日 ≥ ETD (出港) = ● 「保険 申請（保留 → 出港済）」 */
+  function insHoldCell(c, h, o){ const x=o||{}; if(!c||!h||!h.on||c.s==='done'||c.s==='na') return c; const etd=String(x.etd||'').slice(0,10), today=String(x.today||'').slice(0,10);
+    if(!etd) return Object.assign({}, c, {why:(c.why?c.why+' · ':'')+V491I.ON.replace('{d}',V491I.NO_ETD).replace(' · {by} {at}',''), hold:true});
+    if(today&&today<etd) return Object.assign({}, c, {s:'wait', why:V491I.WAIT.replace('{d}',fmtMD(etd)), hold:true});
+    return Object.assign({}, c, {s:'todo', why:V491I.GO, hold:true}); }
+  /* v0.49.1 (R24D 束ね ① · ②): 「使い方」 (manual/manual.json · 原本 1 か所 = ask/manual_ja.md) · 「直している所」 (_actions/status/requests_status.json · runner が 10 分ごと) */
+  const V491M = {BTN:'使い方', TIP:'書類ツールの使い方（章 · 検索）', PATH:'manual/manual.json', IMG:'manual/', TITLE:'使い方', SEARCH_PH:'検索（例: 保留）', NONE:'見つかりません', CLOSE:'閉じる',
+    READ_NG:'使い方を読めません — 更新してください', LOADING:'読み込み中…', TAB_Q:'使い方: {t}',
+    TABS:{customs:'2-1', acl:'5', bl:'6', ins:'7', rr:'2-1', fd:'8', si:'4'},
+    FIX_BTN:'直している所', FIX_TIP:'今直している依頼（受付 · 対応中 · 反映済）', FIX_PATH:'古紙/-. AI 活用/D-00/_actions/status/requests_status.json', FIX_TITLE:'直している所',
+    FIX_COLS:['No','内容','依頼者','受付','状態','予定'], FIX_UPD:'更新 {t}', FIX_FOOT:'新しい依頼は Teams 「D-00　書類」 へ', FIX_NG:'読めません — 少し待ってから', FIX_NONE:'今 直している依頼はありません',
+    FIX_ORDER:{'対応中':0, '受付':1, '反映済':2, '対応しない':3}};
+  /* 検索 — 題 · keys · 本文 に 言葉 (空白で区切り · 全部) → 章の id (順 = 題に当たる → keys → 本文) */
+  function manSearch(man, q){ const ws=String(q||'').trim().split(/\s+/).filter(Boolean); const S=(man&&man.sections)||[]; if(!ws.length) return S.map(s=>s.id);
+    const sc=s=>ws.every(w=>(s.title+' '+(s.keys||[]).join(' ')+' '+s.md).indexOf(w)>=0)?(ws.some(w=>s.title.indexOf(w)>=0)?0:ws.some(w=>(s.keys||[]).join(' ').indexOf(w)>=0)?1:2):-1;
+    return S.map(s=>[sc(s), s.id]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
+  /* 答えの 「参考: マニュアル 4、6」 → [{t, id}] (id = 章 · 無い章は文字のまま) */
+  function manRefSplit(text, ids){ const s=String(text||''), m=s.match(/参考\s*[:：]\s*マニュアル\s*([0-9０-９\-－、,・\s]+)\s*$/); if(!m) return [{t:s}];
+    const head=s.slice(0, m.index), out=[{t:head+'参考: マニュアル '}], parts=m[1].split(/\s*[、,・]\s*/).map(x=>x.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace('－','-')).filter(Boolean);
+    parts.forEach((p,i)=>{ if(i) out.push({t:'、'}); out.push(ids&&ids.indexOf(p)<0?{t:p}:{t:p, id:p}); }); return out; }
+  /* 直している所 — 並び (対応中 → 受付 → 反映済) · 数 (受付 + 対応中) */
+  function fixRows(j){ return (((j&&j.items)||[]).filter(x=>x&&V491M.FIX_ORDER[x.state]!=null)).slice().sort((a,b)=>V491M.FIX_ORDER[a.state]-V491M.FIX_ORDER[b.state]||(+b.no)-(+a.no)); }
+  function fixCount(j){ return fixRows(j).filter(x=>x.state==='受付'||x.state==='対応中').length; }
+  function siContMarks(t){ const ms=[]; String(t||'').split('\n').forEach(l=>{ const e=l.match(/(\*{2,})\s*$/); if(e) ms.push(e[1]); const re=/[A-Za-z0-9.,:;)]\s*(\*{2,})(?=\s|[A-Za-z0-9])/g; let g; while((g=re.exec(l))){ ms.push(g[1]); } }); return ms.filter((x,i)=>ms.indexOf(x)===i); }
   function blkSiDoc(si, dets){ const s=si||{}, j=a=>a.map(k=>String(s[k]||'')).filter(Boolean).join('\n'), other=['crcf9_bl_text1','crcf9_bl_text2','crcf9_all','crcf9_invoicetext','crcf9_remark','crcf9_shipping_mark'].map(k=>String(s[k]||'')).join('\n').split('\n');
-    const cont=txt=>{ const st=(String(txt).match(/(\*{2,})\s*$/m)||[])[1]; if(!st) return txt; const re=new RegExp('^\\s*'+st.replace(/\*/g,'\\*')+'(?!\\*)'), out=[txt];
-      for(let i=0;i<other.length;i++){ if(!re.test(other[i])) continue; out.push(other[i].replace(/^\s*\*+/,'')); for(let k=i+1;k<other.length&&k<i+10;k++){ if(/^\s*\*{2,}/.test(other[k])) break; out.push(other[k]); } } return out.join('\n'); };
+    const cont=txt=>{ const used=new Set(), out=[String(txt)]; let cur=[String(txt)];   /* v0.49.1 (R24D Part 0): 「**」 の続きを 何段でも (最大 V491.SI_CONT_MAX) · 行の途中の 「**」 も (blkBox と同じ) */
+      for(let lv=0;lv<V491.SI_CONT_MAX&&cur.length;lv++){ const next=[];
+        siContMarks(cur.join('\n')).forEach(st=>{ const re=new RegExp('^\\s*'+st.replace(/\*/g,'\\*')+'(?!\\*)');
+          for(let i=0;i<other.length;i++){ if(used.has(i)||!re.test(other[i])) continue; used.add(i); const ch=[other[i].replace(/^\s*\*{2,}(?:\s*\*{2,})*\s*/,'')];
+            for(let k=i+1;k<other.length&&k<i+10;k++){ if(/^\s*\*{2,}/.test(other[k])) break; ch.push(other[k]); used.add(k); } next.push(ch.join('\n')); } });
+        next.forEach(x=>out.push(x)); cur=next; }
+      return out.join('\n'); };
     const dt=(dets||[]).map(d=>[d.crcf9_productname, d.crcf9_hs_code?'HS CODE '+d.crcf9_hs_code:''].filter(Boolean).join('\n')).join('\n');
     return {all:blkDocText([j(['crcf9_consignee']),j(['crcf9_notify_party','crcf9_address','crcf9_tel','crcf9_fax']),j(['crcf9_bl_text1','crcf9_bl_text2','crcf9_all','crcf9_invoicetext','crcf9_shipping_mark','cr49f_lc_no','crcf9_remark']),dt].join('\n')),
       con:cont(j(['crcf9_consignee'])), ntf:cont(j(['crcf9_notify_party','crcf9_address','crcf9_tel','crcf9_fax']))}; }
   /* S/I に まず (N88 ②) — 必須の文言 (C1) だけ · 船社が印字する ON BOARD · FREIGHT PREPAID は見ない · Consignee · Notify = 欄の中 (順は問わない) */
+  const siNear = t => String(t||'').replace(/\s+/g,' ').trim().slice(0,V491.NEAR_CAP);
   function blkRunSi(items, si, dets){ const S=blkSiDoc(si, dets), C1=items.filter(x=>x.cls==='C1'&&x.id!=='onboard'&&x.id!=='prepaid');
     const res=C1.map(it=>{ if(it.lcChk) return Object.assign({}, it, {pos:undefined, ok:null, near:''}); if(it.pos){ const B=blkDocText(S[it.pos]||''), r=Object.assign({}, it, {pos:undefined, ok:true, near:'', why:''});
-        { const th=theDiff(it.want, S[it.pos]||''); if(th){ r.ok=false; r.the=true; r.why=th.replace(/B\/L/g,'S/I'); r.near=String(S[it.pos]||'').replace(/\s+/g,' ').slice(0,V39.NEAR_MAX); return r; } }   /* v0.48.6 (#19): S/I も THE の有無 = ✗ */
+        { const th=theDiff(it.want, S[it.pos]||''); if(th){ r.ok=false; r.the=true; r.why=th.replace(/B\/L/g,'S/I'); r.near=siNear(S[it.pos]); return r; } }   /* v0.48.6 (#19): S/I も THE の有無 = ✗ · v0.49.1 (R24D): near = S/I の欄 全部 */
         if(blkFindAll(B, it.want).all.length) return r;
-        const miss=blkParts(it.want).filter(pt=>!blkFindAll(B, pt).all.length); if(!miss.length){ r.note=V39.WHY.ORDER; return r; } r.ok=false; r.why=V39.WHY.MISS.replace('{f}','S/I '+V39.LABEL_JA[it.pos]).replace('{p}',miss.slice(0,3).join(' / ')); const g=blkFindAll(B, miss[0]); r.near=g.best&&g.best.n?blkNear(B,g.best.s,g.best.e+30):String(S[it.pos]||'').replace(/\s+/g,' ').slice(0,V39.NEAR_MAX); return r; }
+        const miss=blkParts(it.want).filter(pt=>!blkFindAll(B, pt).all.length); if(!miss.length){ r.note=V39.WHY.ORDER; return r; } r.ok=false; r.why=V39.WHY.MISS.replace('{f}','S/I '+V39.LABEL_JA[it.pos]).replace('{p}',miss.slice(0,3).join(' / ')); r.near=siNear(S[it.pos]); return r; }   /* v0.49.1 (R24D Part 0): S/I の near = 欄 全部 (続きを含む · 160 字を超えると画面で折る) */
       const r=blkRun([it], S.all).items[0]; r.why=String(r.why||'').replace(/B\/L/g,'S/I'); return r; });
     const ng=res.filter(r=>r.ok===false); return {items:res, n:res.length, ok:res.length-ng.length, ng:ng.length}; }
   /* ── v0.39 (N88 ①): S/I の Consignee = L/C 46A の B/L 条項の文のまま (N76 を Consignee まで) · 比べ方 = 英数字そのまま (FL ≠ FLOOR · UCP600 14(j)) ── */
@@ -1488,7 +1537,7 @@ const DOC = (()=>{
   function chainNew(iv, meta){ const m=meta||{}; return {schema:'chain/1', iv:up(iv), contract:m.contract||'', buyer:m.buyer||'', pay:m.pay||'', lc:m.lc||'', created:m.at||'', updated:m.at||'', stages:[], rows:{}, order:[]}; }
   const stageRank = k => { const b=String(k).split('@')[0], i=V40.ORDER.indexOf(b); return (i<0?99:i)*1000+(+String(k).split('@')[1]||0); };
   /* 1 つの結果 (blkRun · blkRunSi の項目 / ACL の項目) → 欄 {st, why, near, src, at, file} */
-  function chainCell(r, meta){ const m=meta||{}; return {st:r.ok===true?'ok':r.ok===false?(r.minor?'minor':'ng'):'na', why:String(r.why||r.note||'').slice(0,160), near:String(r.near||'').slice(0,200), src:String(r.src||'').slice(0,80), at:m.at||'', file:m.file||''}; }
+  function chainCell(r, meta){ const m=meta||{}; return {st:r.ok===true?'ok':r.ok===false?(r.minor?'minor':'ng'):'na', why:String(r.why||r.note||'').slice(0,160), near:String(r.near||'').slice(0,m.nearCap||200), src:String(r.src||'').slice(0,80), at:m.at||'', file:m.file||''}; }
   /* 段階の列を その結果で置き換える (ほかの列は そのまま) · 行がなければ足す → 変わったか */
   function chainApply(chain, stage, items, meta){ const m=meta||{}, before=chainSig(chain);
     if(chain.stages.indexOf(stage)<0){ chain.stages.push(stage); chain.stages.sort((a,b)=>stageRank(a)-stageRank(b)); }
@@ -1496,7 +1545,7 @@ const DOC = (()=>{
     const seen=new Set();
     (items||[]).forEach(it=>{ const k=it.key||chainKey(it); if(seen.has(k)) return; seen.add(k); let row=chain.rows[k];
       if(!row){ row=chain.rows[k]={id:k, cls:it.cls||'ACL', label:String(it.label||k).slice(0,60), want:String(it.want||'').slice(0,300), src:String(it.src||'').slice(0,80), cells:{}}; chain.order.push(k); }
-      row.cells[stage]=chainCell(it, m); });
+      row.cells[stage]=chainCell(it, stage==='si'?Object.assign({}, m, {nearCap:V491.NEAR_CAP}):m); });   /* v0.49.1 (R24D Part 0): S/I の near = 欄 全部 */
     Object.keys(chain.rows).forEach(k=>{ if(!seen.has(k)&&chain.rows[k].cells[stage]) delete chain.rows[k].cells[stage]; });   // その段階で見なくなった行
     const ch=chainSig(chain)!==before; if(ch) chain.updated=m.at||chain.updated; return ch; }
   const chainSig = c => JSON.stringify((c.order||[]).map(k=>{ const r=c.rows[k]; return [k, Object.keys(r.cells).sort().map(s=>[s, r.cells[s].st, r.cells[s].why])]; }).concat([c.stages]));
@@ -4035,12 +4084,17 @@ const DOC = (()=>{
       if(Array.isArray(v)) o[k]=v.slice(0,20).map(x=>String(x).slice(0,300)); else if(typeof v==='object') return; else o[k]=typeof v==='string'?v.slice(0,1500):v; }); return o; }
   function askMake(o){ const x=o||{}, ms=x.ms||Date.now(), id=x.id||askId(x.code, ms, x.rnd);
     return {ask_id:id, who:String(x.who||''), scope:x.scope==='iv'?'iv':'global', iv:x.scope==='iv'?up(x.iv):'', tab:String(x.tab||''), card:askCardClean(x.card),
-      text:String(x.text||'').trim().slice(0,V48.MAX_TEXT), tool_version:String(x.ver||''), at:new Date(ms+9*3600e3).toISOString().slice(0,19)+'+09:00'}; }
+      text:String(x.text||'').trim().slice(0,V48.MAX_TEXT), tool_version:String(x.ver||''), at:new Date(ms+9*3600e3).toISOString().slice(0,19)+'+09:00',
+      ...(x.thread_id?{thread_id:String(x.thread_id), turn:Math.min(V491.ASK_TURNS, (x.prev||[]).length+1), prev:askPrev(x.prev)}:{})}; }
+  /* v0.49.1 (R24D Part ② · 決定 #31): 続けて質問 — 前の質問 · 答え (答え 1 つ 1,500 字まで · 2 つまで) */
+  function askPrev(p){ return (p||[]).slice(-(V491.ASK_TURNS-1)).map(t=>({q:String((t&&t.q)||'').slice(0,V48.MAX_TEXT), a:String((t&&t.a)||'').slice(0,V491.ASK_PREV_A)})); }
   /* 門番 — 質問 (ask/) · ボタンの記録 (ask_click/) の 決まった名前 · 中身の形 だけ */
   function guardAsk(p, body){ const t=String(body||''); if(t.length>V48.MAX_BYTES) throw new Error('AI 相談: 大きすぎます');
     let j; try{ j=JSON.parse(t); }catch(e){ throw new Error('AI 相談: JSON ではありません'); }
     let m=V48.ASK_RE.exec(String(p||''));
-    if(m){ if(!j||j.ask_id!==m[2]||V48.SCOPES.indexOf(j.scope)<0||!String(j.text||'').trim()||String(j.text).length>V48.MAX_TEXT||(j.scope==='iv'&&!V48.IV_RE.test(String(j.iv||'')))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('AI 相談: 質問の形が違います'); return 'ask'; }
+    if(m){ if(!j||j.ask_id!==m[2]||V48.SCOPES.indexOf(j.scope)<0||!String(j.text||'').trim()||String(j.text).length>V48.MAX_TEXT||(j.scope==='iv'&&!V48.IV_RE.test(String(j.iv||'')))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('AI 相談: 質問の形が違います');
+      if(j.thread_id!=null||j.prev!=null||j.turn!=null){ const pv=j.prev; if(!V48.ID_RE.test(String(j.thread_id||''))||!Array.isArray(pv)||pv.length<1||pv.length>V491.ASK_TURNS-1||+j.turn!==pv.length+1||pv.some(t=>!t||typeof t!=='object'||!String(t.q||'').trim()||String(t.q).length>V48.MAX_TEXT||String(t.a||'').length>V491.ASK_PREV_A)) throw new Error('AI 相談: 続けての質問の形が違います'); }   /* v0.49.1 (R24D · 決定 #31) */
+      return 'ask'; }
     m=V48.CLICK_RE.exec(String(p||''));
     if(m){ if(!j||j.ask_id!==m[2]||!V48.ACTIONS[j.action]) throw new Error('AI 相談: 記録の形が違います'); return 'click'; }
     throw new Error('AI 相談の場所ではありません: '+p); }
@@ -4057,8 +4111,16 @@ const DOC = (()=>{
     NOTE:'回答は 1〜5 分', STOP:'AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ',
     HINT:{urgent:'今日中に必要な時（CUT 当日 · 画面が止まって仕事が進まない）', improve:'1 日以上かかってよい直し · 使いにくい所'},
     REASON:'理由（1 行 · 必須）', REASON_PH:{urgent:'例: 今日 CUT の S/I が開けない', improve:'例: この表示が分かりにくい'}, GO:'依頼を送る', BACK:'やめる',
-    NO_REASON:'理由を 1 行で書いてください', SENT:{urgent:'急ぎ依頼を受け付けました（No.{n}）。管理者が確認します。', improve:'改善依頼を受け付けました（No.{n}）。'}, SENT_NG:'送れませんでした: '
+    NO_REASON:'理由を 1 行で書いてください', SENT:{urgent:'急ぎ依頼を受け付けました（No.{n}）。管理者が確認します。', improve:'改善依頼を受け付けました（No.{n}）。'}, SENT_NG:'送れませんでした: ',
+    /* v0.49.1 (R24D 束ね ③ · 決定 #35): 画像 = 同じフォルダの {yyyymmdd}_{nnn}_img{1-3}.png (JSON より先 · 失敗 = JSON も送らない) */
+    IMG_RE:/^古紙\/-\. AI 活用\/D-00\/_actions\/(urgent|improve)\/(\d{8})_(\d{3})_img([1-3])\.png$/, IMG_NAME_RE:/^(\d{8})_(\d{3})_img([1-3])\.png$/, IMG_N:3, IMG_SRC_MAX:3*1024*1024, IMG_LONG:1600, IMG_PUT_MAX:8*1024*1024,
+    IMG_TYPES:['image/png','image/jpeg'], IMG_LABEL:'画像を貼る（Ctrl+V · ドラッグ · 3 枚まで）', IMG_DEL:'外す', IMG_MANY:'画像は 3 枚までです', IMG_TYPE_NG:'PNG か JPEG だけです', IMG_READ_NG:'画像を読めません', IMG_SENDING:'画像を送っています…', IMG_NG:'画像を送れませんでした（依頼は送っていません）: '
   };
+  const urgImgPath = (kind, day8, n, k) => V48.ROOT+(kind==='urgent'?'urgent/':'improve/')+day8+'_'+String(n).padStart(3,'0')+'_img'+k+'.png';
+  /* 貼る · 落とす 画像を足す — PNG / JPEG だけ · 3 枚まで → {list, err} (中身の作り直しは画面側) */
+  function urgImgAdd(list, files){ const out=(list||[]).slice(); let err='';
+    (files||[]).forEach(f=>{ if(!f) return; if(V48R3.IMG_TYPES.indexOf(String(f.type||'').toLowerCase())<0){ err=V48R3.IMG_TYPE_NG; return; } if(out.length>=V48R3.IMG_N){ err=V48R3.IMG_MANY; return; } out.push(f); });
+    return {list:out, err}; }
   const urgDay8 = ms => new Date(ms+9*3600e3).toISOString().slice(0,10).replace(/-/g,'');   /* 日本の日付 yyyymmdd */
   const urgPath = (kind, day8, n) => V48.ROOT+(kind==='urgent'?'urgent/':'improve/')+day8+'_'+String(n).padStart(3,'0')+'.json';
   /* 次の番号 — その日の名前の最大 + 1 (同じ番号 = conflictBehavior=fail で 409 → もう 1 つ先) */
@@ -4067,16 +4129,21 @@ const DOC = (()=>{
     return {schema:V48R3.SCHEMA[k], source:'screen', kind:V48R3.KINDS[k], no:+x.no||0, at:new Date(ms+9*3600e3).toISOString().slice(0,19)+'+09:00', who:String(x.who||''),
       iv:x.iv?up(x.iv):'', tab:String(x.tab||''), ask_id:String(x.ask_id||''), reason:String(x.reason||'').replace(/\s+/g,' ').trim().slice(0,V48R3.REASON_MAX),
       question:String(x.question||'').trim().slice(0,V48R3.Q_MAX), answer:String(x.answer||'').slice(0,V48R3.A_MAX), card:askCardClean(x.card), tool_version:String(x.ver||''),
+      ...((x.images||[]).length?{images:(x.images||[]).slice(0,V48R3.IMG_N).map(String)}:{}),
       powered:'✦ Powered by LEENAI Automation System'}; }
   /* 門番 — urgent/ · improve/ の 決まった名前 · 中身の形 (種類 · 番号 = 名前 · 理由 1 行) だけ */
-  function guardUrg(p, body, want){ const t=String(body||''); if(t.length>V48.MAX_BYTES) throw new Error('依頼: 大きすぎます');
+  function guardUrg(p, body, want){
+    { const g=V48R3.IMG_RE.exec(String(p||'')); if(g){ if(want&&g[1]!==want) throw new Error('依頼の種類が違います: '+p);   /* v0.49.1 (R24D · 決定 #35): 画像 = _img1 ~ 3.png · 中身 = 文字ではない · 8 MB まで */
+        const n=body&&typeof body==='object'?(body.size!=null?+body.size:body.byteLength!=null?+body.byteLength:-1):-1; if(typeof body==='string'||!(n>0)||n>V48R3.IMG_PUT_MAX) throw new Error('依頼の画像の形が違います'); return g[1]; } }
+    const t=String(body||''); if(typeof body!=='string') throw new Error('依頼: JSON ではありません'); if(t.length>V48.MAX_BYTES) throw new Error('依頼: 大きすぎます');
     const m=V48R3.URG_RE.exec(String(p||'')); if(!m) throw new Error('依頼の場所ではありません: '+p);
     if(want&&m[1]!==want) throw new Error('依頼の種類が違います: '+p);
     let j; try{ j=JSON.parse(t); }catch(e){ throw new Error('依頼: JSON ではありません'); }
     const r=String((j&&j.reason)||'');
     if(!j||j.kind!==V48R3.KINDS[m[1]]||j.schema!==V48R3.SCHEMA[m[1]]||+j.no!==+m[3]||!r.trim()||/[\r\n]/.test(r)||r.length>V48R3.REASON_MAX||String(j.question||'').length>V48R3.Q_MAX||(j.iv&&!V48.IV_RE.test(String(j.iv)))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('依頼の形が違います');
+    if(j.images!=null&&(!Array.isArray(j.images)||j.images.length>V48R3.IMG_N||j.images.some(x=>{ const r=V48R3.IMG_NAME_RE.exec(String(x||'')); return !r||r[1]!==m[2]||r[2]!==m[3]; }))) throw new Error('依頼の画像の名前が違います');
     return m[1]; }
-  return {/* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -4184,6 +4251,7 @@ function prog(t){ const el=$('dtProg'); el.textContent=t||''; el.hidden=/^読み
 /* v0.17 (D2): 読み込み完了 — 職員 = 「読み込み完了 HH:MM」 だけ · 管理者 = 中身 (船積 · 契約 · 秒 · ACL 照合結果 · 本登録メール …) */
 function doneLine(){ const d=new Date(), hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); return S.me.admin?S.doneMsg:'読み込み完了 '+hm; }
 async function loadAll(){
+  insHoldLoad().catch(()=>{});   // v0.49.1 (R24D Part ⑦): 保険の保留
   aclAllowLoad().catch(()=>{});   // v0.40 (N80 ②): 許容の規則
   const seq=++S.loadSeq, t0=Date.now(); PERF.start(); S.doneMsg=''; S.folders={}; S.bk=[]; S.ct={}; S.ctBk={}; S.sis={}; S.saleDet={}; S.lcFiles=null; render();
   /* v0.3: ACL の名前の規則 · 照合 · 結果の見せ方 = acl_bench エンジン (v0.4: v0.6) — 最初に読み始める (読めなければ ACL の欄は ?) */
@@ -4441,6 +4509,7 @@ function ivRow(b){
   ivRow40(b, x);   // v0.40: 許容 (N80) · 乙仲 本登録済み (N82) · CUT 経過 (N83) · B/L チェック (N87)
   const cells=DOC.judgeIv(x);
   { const a=cells.acl; if(a&&a.s==='wait'&&!a.pick&&!a.hon){ const mm=DOC.aclMailIn(TODO.byBk&&TODO.byBk[b.cr49f_bookingid]); if(mm) cells.acl=Object.assign({},a,{s:'todo', aclMail:true, why:DOC.V34.ACL_MAIL.replace('{d}',DOC.dayOf(mm.t).slice(5).replace('-','/')).replace('{a}',mm.att)}); } }   /* v0.34 (N56-5) */
+  { const h=S.insHold&&S.insHold[iv]; if(h&&h.on) cells.ins=DOC.insHoldCell(cells.ins, h, {today:S.today, etd}); }   /* v0.49.1 (R24D Part ⑦ · 決定 #30): 保険の保留 */
   return {b, iv, ct:c.cr49f_sale_contract_no||'', ctId:b._cr49f_sale_contract_id_value, etd, country:x.country, pod:reg.pod, term:x.term, code, staff, cells, vchg:DOC.vesselChange(x), x};
 }
 function ctRow(id){
@@ -4645,6 +4714,7 @@ function renderMe(){
   if(!$('dtTrial')){ const sp=document.createElement('span'); sp.id='dtTrial'; sp.className='dt-row'; sp.style.gap='8px';
     sp.innerHTML='<span class="v8-tbadge" id="dtToday"></span><span class="dt-note" id="dtSync"></span><span class="dt-badge">試験運用</span><span class="dt-me" id="dtMeName"></span>'; r.insertBefore(sp, r.firstChild); renderToday(); renderSync(); }   // v0.28: 今日 (黄色) · 同期の一行
   const n=$('dtMeName'); if(n) n.textContent=S.me.code?(staffName(S.me.code)+(S.me.admin?'（管理者）':'')):'';
+  if(typeof fixBtnMount==='function'){ fixBtnMount(); if(!FIX.at||Date.now()-FIX.at>10*60e3) fixLoad(); }   // v0.49.1 (R24D): 直している所
 }
 function renderWho(){
   const used=[...new Set(Object.values(S.docStaff).filter(Boolean))];
@@ -5074,7 +5144,9 @@ function renderIvSum(){
 function tabsHtml(tabs, cells, now){
   return tabs.map(t=>{ const c=cells[t[0]], st=c?DOC.ST[c.s]||c.s:'';
     return '<button class="'+(t[0]===S.curTab?'on':'')+(t[0]===now?' now':'')+'" data-tab="'+t[0]+'"'+(c?' title="'+esc(st+(c.why?' — '+c.why:''))+'"':'')+'>'+esc(t[1])+
-      (c&&c.s!=='load'&&isNew()?v8Mk(c,'','',true):'')+(c&&c.s!=='load'?'<span class="dot st-'+c.s+'" data-st="'+c.s+'" aria-label="'+esc(st)+'"></span>':'')+(t[0]===now?'<span class="now-tag">いまここ</span>':'')+'</button>'; }).join(''); }
+      (c&&c.s!=='load'&&isNew()?v8Mk(c,'','',true):'')+(c&&c.s!=='load'?'<span class="dot st-'+c.s+'" data-st="'+c.s+'" aria-label="'+esc(st)+'"></span>':'')+(t[0]===now?'<span class="now-tag">いまここ</span>':'')+manTabQ(t)+'</button>'; }).join(''); }
+/* v0.49.1 (R24D 束ね ① Part ③): タブの名前の横の 小さな 「？」 → 「使い方」 のその章 (押しても タブは変わらない) */
+function manTabQ(t){ const id=DOC.V491M.TABS[t[0]]; return id?'<span class="v491-tq" data-man="'+esc(id)+'" role="link" title="'+esc(DOC.V491M.TAB_Q.replace('{t}',t[1]))+'">？</span>':''; }
 function renderIv(){
   renderIvSum(); const r=ivRow(S.cur.b);
   if(isNew()){ v8IvPanelHead(r); }   // v0.28 (U5)
@@ -6111,19 +6183,40 @@ async function reqMake(rec, lcText, say){ const Q=await loadLcReq(), key=lsGet(L
 function insTabHtml(r){ return '<div class="dt-box" id="dtInsBox"><div class="dt-h">'+esc(DOC.V41.INS.TAB)+'</div><div class="dt-note">読み込み中… (COMPASS · L/C の要件)</div></div>'; }
 function insFieldHtml(f){ const ok=f.st===DOC.V41.INS.ST_OK;
   return '<tr class="'+(ok?'':'v41-q')+'"><th style="white-space:nowrap">'+esc(f.label)+'</th><td><div style="white-space:pre-wrap;font-family:var(--mono,monospace);font-size:12px">'+esc(f.value||'—')+'</div><div class="dt-note" style="font-size:12px">'+esc(f.src)+(ok?'':' · <b class="dt-c-todo">'+esc(DOC.V41.INS.ST_Q)+'</b> '+esc(f.why))+'</div></td><td>'+(f.value?'<button class="dt-btn ghost" data-copy="'+esc(f.value)+'">コピー</button>':'')+'</td></tr>'; }
+/* ══════════ v0.49.1 (R24D Part ⑦ · 決定 #30) 保険 「保留（出港後に申請）」 — 書く = insHoldPut 1 か所 (門番 DOC.guardInsHold · 読んだ時の eTag · 初めて = 新規だけ) ══════════ */
+S.insHold={};
+async function insHoldPut(p, body, ifMatch){ const kind=DOC.guardInsHold(p, body); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content'+(ifMatch?'':'?@microsoft.graph.conflictBehavior=fail'),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ifMatch?{'If-Match':ifMatch}:{}),body:new Blob([body],{type:'application/json'})});
+  if(!r.ok){ const e=await r.json().catch(()=>({})); const x=new Error('SP PUT '+r.status+': '+(e.error&&e.error.message||'')); x.status=r.status; throw x; } return {kind, res:await r.json().catch(()=>({}))}; }
+async function insHoldLoad(){ const dir=DOC.insHoldPath('X00', saveTest()).replace(/\/X00\.json$/,''), out={};
+  const fs=((await spChildren(dir).catch(()=>[]))||[]).filter(f=>!f.folder&&/^[A-Z0-9][A-Z0-9\-]{2,30}\.json$/.test(f.name)).slice(0,300);
+  for(let i=0;i<fs.length;i+=6) await Promise.all(fs.slice(i,i+6).map(async f=>{ const t=await spText(dir+'/'+f.name).catch(()=>null); try{ const j=t&&JSON.parse(t); if(j&&j.iv) out[DOC.up(j.iv)]=j; }catch(e){} }));
+  S.insHold=out; if(S.view==='list') render(); else if(S.cur&&S.curTab==='ins') insRender(DOC.up(S.cur.iv)); return out; }
+/* 押す = 直前に読み直し (eTag) → on / off → 412 · 409 = もう一度読んで 1 回だけ */
+async function insHoldSave(iv, on){ const I=DOC.up(iv), path=DOC.insHoldPath(I, saveTest()), b=(S.bk||[]).find(x=>DOC.up(x.cr49f_invoice_no)===I), etd=b?DOC.etdOf(b):'';
+  for(let n=0;n<2;n++){ const meta=await graphJson(drv()+'/root:/'+spEnc(path)+'?$select=id,eTag').catch(()=>null); let prev=null;
+    if(meta){ const t=await spText(path).catch(()=>null); try{ prev=t?JSON.parse(t):null; }catch(e){ prev=null; } }
+    const rec=DOC.insHoldRec({prev, iv:I, on, by:S.me.code||(LEENAI.user&&LEENAI.user.email)||'', etd, ms:Date.now()});
+    try{ await insHoldPut(path, JSON.stringify(rec, null, 1), meta&&meta.eTag); S.insHold[I]=rec; return rec; }
+    catch(e){ if((e.status===412||e.status===409)&&n===0) continue; throw e; } } }
+function insHoldHtml(iv){ const F=DOC.V491I, h=S.insHold[DOC.up(iv)], b=(S.bk||[]).find(x=>DOC.up(x.cr49f_invoice_no)===DOC.up(iv)), etd=b?DOC.etdOf(b):'';
+  return '<div class="dt-row v491-hold" style="gap:8px;align-items:center;margin:4px 0">'+(h&&h.on?'<span class="st st-wait">'+esc(F.ON.replace('{d}',etd?DOC.fmtMD(etd):F.NO_ETD).replace('{by}',h.by||'').replace('{at}',jstHM(h.at)))+'</span><button class="dt-btn ghost sm" data-inshold="0">'+esc(F.UNHOLD_BTN)+'</button>'
+    :'<button class="dt-btn ghost sm" data-inshold="1">'+esc(F.HOLD_BTN)+'</button><span class="dt-note">'+esc(F.OFF_NOTE)+'</span>')+'<span class="dt-note" id="dtInsHoldSt"></span></div>'; }
+function insHoldBind(iv, box){ box.querySelectorAll('[data-inshold]').forEach(x=>{ x.onclick=async()=>{ const st=$('dtInsHoldSt'); x.disabled=true; if(st) st.textContent=DOC.V491I.BUSY;
+  try{ await insHoldSave(iv, x.dataset.inshold==='1'); insRender(DOC.up(iv)); } catch(e){ x.disabled=false; if(st){ st.textContent=DOC.V491I.NG+e.message; st.className='dt-note dt-c-diff'; } } }; }); }
 function insRender(iv){ const X=S.ins[iv], box=$('dtInsBox'); if(!box||!X) return; const I=DOC.V41.INS;
   if(X.err){ box.innerHTML='<div class="dt-h">'+esc(I.TAB)+'</div><div class="av-concl av-ng">'+esc(X.err)+'</div>'; return; }
   const auto=X.cifAuto>0&&+X.cif===X.cifAuto, P=DOC.insPlan(Object.assign({}, X.ctx, {cif:+(X.cif||0), cifAuto:auto}));   /* v0.47.3 (R2B H2) */
   let h='<div class="dt-between"><div class="dt-h">'+esc(I.TAB)+' <span class="dt-note">'+esc((P.country||'—')+' · ICC '+P.icc+' · '+I.ST_OK+' '+P.st.ok+' · '+I.ST_Q+' '+P.st.q)+'</span></div></div>';
   P.warn.forEach(w=>{ h+='<div class="dt-note dt-c-todo">'+esc(w)+'</div>'; });
   (P.info||[]).forEach(w=>{ h+='<div class="dt-note">'+esc(w)+'</div>'; });   /* v0.47.3 (R2B H3) */
+  h+=insHoldHtml(iv);   /* v0.49.1 (R24D Part ⑦ · 決定 #30) */
   h+=insDropHtml(X);   /* v0.44 (L1 · N115) */
   h+='<div class="dt-h" style="font-size:14px">① 保険基本情報</div><table class="dt-t v41-t">'+P.s1.map(insFieldHtml).join('')+'</table>';
   h+='<div class="dt-h" style="font-size:14px">② 本船 · 航路</div><table class="dt-t v41-t">'+P.s2.map(insFieldHtml).join('')+'</table>';
   h+='<div class="dt-h" style="font-size:14px">③ Goods · 保険金額</div><table class="dt-t v41-t">'+insFieldHtml(P.goods)+insFieldHtml(P.amount)+'</table><div class="dt-note">CIF (Invoice 金額) <input class="dt-in" id="dtInsCif" style="width:160px;height:30px" value="'+esc(X.cif||'')+'" placeholder="例 99200">'+(auto?' '+esc(DOC.V473.CIF_AUTO):'')+'</div>';
   if(P.todo.length) h+='<div class="dt-h" style="font-size:14px">申請の時にすること · 書類で対応</div><ul>'+P.todo.map(t=>'<li>'+esc(t.text)+' <span class="dt-note">'+esc(t.row)+'</span></li>').join('')+'</ul>';
   if(P.map.length) h+='<details><summary class="dt-note">L/C の保険の文言 → 申請画面の欄（対応表）</summary><table class="dt-t v41-t"><tr><th>L/C の文言</th><th>欄</th><th></th></tr>'+P.map.map(m=>'<tr><td style="font-size:12px">'+esc(m.elem)+'</td><td>'+esc(I.FIELD[m.field]||({ask:'申請時に依頼', doc:'書類で対応'})[m.field]||m.field)+'</td><td class="dt-note">'+esc((m.note||'')+(m.st?' '+m.st:''))+'</td></tr>').join('')+'</table></details>';
-  box.innerHTML=h; bindCommon(box); insDropBind(iv, box); const ci=$('dtInsCif'); if(ci) ci.onchange=()=>{ X.cif=ci.value.replace(/[^0-9.]/g,''); insRender(iv); };
+  box.innerHTML=h; bindCommon(box); insDropBind(iv, box); insHoldBind(iv, box); const ci=$('dtInsCif'); if(ci) ci.onchange=()=>{ X.cif=ci.value.replace(/[^0-9.]/g,''); insRender(iv); };
   if(blChkAutoOn()&&!X.chained){ X.chained=true; const items=[].concat(P.s1, P.s2, [P.goods]).map(f=>({id:'ins:'+f.key, key:'ins:'+f.key, cls:'INS', label:f.label, want:f.value, ok:f.st===I.ST_OK?true:null, why:f.why})); chainUpdate(iv, 'ins', items, {label:I.TAB}).catch(()=>{}); } }
 async function insTabAfter(r){ const iv=DOC.up(r.iv); if(S.ins[iv]&&!S.ins[iv].err){ insRender(iv); return; }
   try{ const cp=await aclFetchCompass(iv); if(!cp.ok) throw new Error(cp.reason);
@@ -6157,7 +6250,7 @@ function flowTabHtml(r){ const c=S.chain[DOC.up(r.iv)], V=DOC.V40;
     rows.forEach(x=>{ const fl=DOC.chainFlow(x, st);
       h+='<tr class="v40-r" data-v40="'+esc(x.id)+'"><td>'+esc(x.label)+'</td>'+st.map(s=>{ const e=x.cells[s]; if(!e) return '<td class="v40-c v40-na"></td>';
         return '<td class="v40-c v40-'+e.st+'" title="'+esc(e.why||'')+'">'+esc(V.ST_JA[e.st]||'')+(fl[s]?'<div class="v40-tag v40-'+fl[s]+'">'+esc(fl[s]==='fixed'?V.FIXED:V.BROKE)+'</div>':'')+'</td>'; }).join('')+'</tr>'+
-        '<tr class="v40-d" data-v40d="'+esc(x.id)+'" hidden><td colspan="'+(st.length+1)+'"><div class="dt-note"><b>'+esc(x.src||'')+'</b> '+esc(DOC.wantJa(x.want||''))+'</div>'+st.map(s=>{ const e=x.cells[s]; return e&&(e.why||e.near)?'<div class="dt-note">'+esc(lab(s))+': '+esc(V.ST_JA[e.st])+' '+esc(e.why||'')+(e.near?' — B/L 等: 「'+esc(e.near)+'」':'')+'</div>':''; }).join('')+'</td></tr>'; }); });
+        '<tr class="v40-d" data-v40d="'+esc(x.id)+'" hidden><td colspan="'+(st.length+1)+'"><div class="dt-note"><b>'+esc(x.src||'')+'</b> '+esc(DOC.wantJa(x.want||''))+'</div>'+st.map(s=>{ const e=x.cells[s]; return e&&(e.why||e.near)?'<div class="dt-note">'+esc(lab(s))+': '+esc(V.ST_JA[e.st])+' '+esc(e.why||'')+(e.near?' — B/L 等: 「'+nearHtml(e.near)+'」':'')+'</div>':''; }).join('')+'</td></tr>'; }); });
   return h+'</tbody></table></div><div class="dt-note">'+esc(jstHM(c.updated))+'</div></section>'; }
 function flowTabAfter(r){ const k=DOC.up(r.iv); flowReqAdd(r); if(S.chain[k]===undefined) chainLoad(r.iv).then(L=>{ S.chain[k]=L.chain||null; if(S.cur&&S.cur.iv===r.iv&&S.curTab==='flow') renderIv(); }).catch(()=>{ S.chain[k]=null; });
   document.querySelectorAll('#dtIvBody tr.v40-r').forEach(tr=>{ tr.onclick=()=>{ const d=document.querySelector('#dtIvBody [data-v40d="'+tr.dataset.v40+'"]'); if(d) d.hidden=!d.hidden; }; }); }
@@ -6229,9 +6322,12 @@ async function blChkRun(iv, opt){ const X=S.blChk[iv]=S.blChk[iv]||{}; if(X.busy
     if(!(opt&&opt.nosave)) for(const g of DOC.chainStagesFromRec(rec)){ try{ await chainUpdate(iv, g.stage, g.items, g.meta); }catch(e){ X.chainErr=e.message; } }   // v0.40: 鎖の S/I · Draft の列
   }
   catch(e){ X.err=String(e.message||e); } finally{ X.busy=false; } if(S.cur&&S.cur.iv===iv&&S.curTab==='bl') renderIv(); }
+/* v0.49.1 (R24D Part 0): いちばん近い文 — 160 字を超えると 折る (マウス = 全文 · 「全文」 で開く) */
+function nearHtml(t){ const s=String(t||''), F=DOC.V491; if(!s) return '—'; if(s.length<=F.NEAR_FOLD) return esc(s);
+  return '<span title="'+esc(s)+'">'+esc(s.slice(0,F.NEAR_FOLD))+'…</span><details class="v491-full"><summary>'+esc(F.FULL)+'</summary>'+esc(s)+'</details>'; }
 function blChkTbl(items, si){ const ng=items.filter(r=>r.ok===false||r.lcChk).sort((a,b)=>(a.minor?1:0)-(b.minor?1:0)); if(!ng.length) return ''; const siNg=new Set(((si&&si.items)||[]).filter(r=>r.ok===false).map(r=>r.id));
   return '<table class="dt-t v490-t" style="font-size:12px;margin-top:4px"><thead><tr><th style="width:18%">項目</th><th style="width:26%">L/C · S/I · COMPASS</th><th style="width:22%">B/L いちばん近い文</th><th>理由</th></tr></thead><tbody>'+
-    ng.map(r=>'<tr class="'+(r.minor||r.lcChk?'v40-mrow':'v40-nrow')+'"><td>'+esc(DOC.V39.CLS[r.cls]||r.cls)+'<div>'+esc(r.label)+'</div>'+(siNg.has(r.id)?'<div class="dt-c-diff">'+esc(DOC.V39.SI_TOO)+'</div>':'')+'</td><td style="white-space:pre-wrap;word-break:break-word">'+esc(r.src||'')+'<div><b>'+esc(String(r.want||'').slice(0,240))+'</b></div></td><td style="white-space:pre-wrap;word-break:break-word">'+esc(r.near||'—')+'</td><td class="v490-why">'+(r.lcChk?'？ ':r.minor?'△ ':'✗ ')+esc(r.why||'')+(r.minor||r.lcChk?'':'<button class="dt-btn ghost sm v490-ab" data-ask="bl" data-askid="'+esc(r.id)+'" title="'+esc(DOC.V48.TIP)+'">'+esc(DOC.V48.BTN)+'</button>')+'</td></tr>').join('')+'</tbody></table>'; }
+    ng.map(r=>'<tr class="'+(r.minor||r.lcChk?'v40-mrow':'v40-nrow')+'"><td>'+esc(DOC.V39.CLS[r.cls]||r.cls)+'<div>'+esc(r.label)+'</div>'+(siNg.has(r.id)?'<div class="dt-c-diff">'+esc(DOC.V39.SI_TOO)+'</div>':'')+'</td><td style="white-space:pre-wrap;word-break:break-word">'+esc(r.src||'')+'<div><b>'+esc(String(r.want||'').slice(0,240))+'</b></div></td><td style="white-space:pre-wrap;word-break:break-word">'+nearHtml(r.near)+'</td><td class="v490-why">'+(r.lcChk?'？ ':r.minor?'△ ':'✗ ')+esc(r.why||'')+(r.minor||r.lcChk?'':'<button class="dt-btn ghost sm v490-ab" data-ask="bl" data-askid="'+esc(r.id)+'" title="'+esc(DOC.V48.TIP)+'">'+esc(DOC.V48.BTN)+'</button>')+'</td></tr>').join('')+'</tbody></table>'; }
 function blChkLine(o){ if(o.notBl) return esc(DOC.V39.WHY.NOTBL); const r=o.res; return r?(r.scan?esc(DOC.V39.WHY.NOTEXT):esc(DOC.V39.SUM.replace('{n}',r.n).replace('{ok}',r.ok).replace('{ng}',r.ng)+(r.minor?DOC.V39.SUM_MINOR.replace('{m}',r.minor):''))):(o.err?'読めません: '+esc(o.err):''); }
 /* v0.40 (B1): 職員にも */
 function blChkPanel(iv){ const X=S.blChk[iv]||{}, rec=X.rec, V=DOC.V39; let h='<section class="dt-card dt-panel v39-chk" id="dtBlChk" style="border:1px dashed var(--st-unk-fg);gap:8px"><div class="dt-between"><div class="dt-h">'+esc(V.TITLE)+'</div><div class="dt-row" style="gap:6px"><button class="dt-btn ghost sm" id="dtBlChkRun"'+(X.busy?' disabled':'')+'>再チェック</button>'+(rec&&lsGet(LS.apikey,'')&&rec.files.some(o=>o.res&&(o.res.scan||o.res.items.some(r=>r.ok===false&&r.cls==='C1')))?'<button class="dt-btn ghost sm" id="dtBlChkAi">AI で確認</button>':'')+'</div></div><div class="dt-note">'+esc(V.NOTE)+'</div>';
@@ -7846,10 +7942,10 @@ async function saveDrop(files){
 }
 function saveDropZone(){
   const ov=$('dtDrop'); let n=0;
-  document.addEventListener('dragenter',e=>{ if(e.dataTransfer&&[...(e.dataTransfer.types||[])].indexOf('Files')>=0){ n++; ov.hidden=false; } });
+  document.addEventListener('dragenter',e=>{ if($('dtUrgImg')) return; if(e.dataTransfer&&[...(e.dataTransfer.types||[])].indexOf('Files')>=0){ n++; ov.hidden=false; } });   // v0.49.1 (R24D): 依頼の画像の欄が開いている間は 保存の入口 に落とさない
   document.addEventListener('dragleave',()=>{ n=Math.max(0,n-1); if(!n) ov.hidden=true; });
   document.addEventListener('dragover',e=>{ e.preventDefault(); });
-  document.addEventListener('drop',e=>{ e.preventDefault(); n=0; ov.hidden=true; const fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) saveDrop(fs).catch(x=>toast('保存の入口: '+x.message,'danger')); });
+  document.addEventListener('drop',e=>{ e.preventDefault(); n=0; ov.hidden=true; const fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length&&$('dtUrgImg')) return urgImgAddFiles([...fs]); if(fs&&fs.length) saveDrop(fs).catch(x=>toast('保存の入口: '+x.message,'danger')); });
 }
 const SAVE_CLS = {'L/C ですか？':'diff', 'どの契約？':'diff','添付名が違う':'diff','参考（添付名が違う）':'na','再確認':'diff','新規':'todo','重複':'na','同じ内容':'na','Invoice 不明':'diff','対象外':'na','保存済':'done','取消':'na','フォルダなし':'diff','名前が使われている':'todo'};
 /* v0.49.0 (R24C · 決定 #33): 保存の入口を開くか — 確認が必要な書類が 1 件以上 = 開く (人が閉じた件数 SAVE.v490Shut 以下なら閉じたまま · 減ったら その数を覚え直す) · 0 件 = 人の選んだまま (既定 = 閉じる) */
@@ -8105,24 +8201,35 @@ function askOpen(ctx){ const V=DOC.V48, x=ctx||{scope:'global'}; ASKS.cur={ctx:x
     '<button class="dt-btn ghost" data-close>'+esc(V.CLOSE)+'</button></div><div id="dtUrgBox"></div>'+
     '<div class="dt-note" id="dtAskNote">'+esc(DOC.V48R3.NOTE)+'</div>');
   $('dtAskSend').onclick=()=>askSend(seq); $('dtAskUrgent').onclick=()=>urgOpen('urgent', seq); $('dtAskImprove').onclick=()=>urgOpen('improve', seq); }
-async function askSend(seq){ const V=DOC.V48, C=ASKS.cur, q=$('dtAskQ'), st=$('dtAskSt'), b=$('dtAskSend'); if(!C||!q) return;
+async function askSend(seq, follow){ const V=DOC.V48, C=ASKS.cur, q=$(follow?'dtAskF':'dtAskQ'), st=$('dtAskSt'), b=$(follow?'dtAskFSend':'dtAskSend'); if(!C||!q) return;
   const text=q.value.trim(); if(!text){ st.textContent=V.EMPTY; return; }
-  const a=DOC.askMake({code:S.me.code||'X', who:(LEENAI.user&&LEENAI.user.email)||'', scope:C.ctx.scope, iv:C.ctx.iv, tab:C.ctx.tab||S.curTab||'', card:C.ctx.card, text, ver:CFG.version, ms:Date.now(), rnd:Math.random().toString(36).slice(2,6)});
+  if(follow&&(C.turns||[]).length>=DOC.V491.ASK_TURNS) return;   /* v0.49.1 (R24D · 決定 #31): 1 つの流れ 3 回まで */
+  const a=DOC.askMake(Object.assign({code:S.me.code||'X', who:(LEENAI.user&&LEENAI.user.email)||'', scope:C.ctx.scope, iv:C.ctx.iv, tab:C.ctx.tab||S.curTab||'', card:C.ctx.card, text, ver:CFG.version, ms:Date.now(), rnd:Math.random().toString(36).slice(2,6)},
+    follow?{thread_id:C.thread, prev:(C.turns||[]).map(t=>({q:t.q, a:t.a}))}:{}));
   b.disabled=true; q.disabled=true;
   try{ await askPut(DOC.askPath(DOC.askDay(Date.now()), a.ask_id), JSON.stringify(a, null, 1)); }catch(e){ st.textContent=V.SENT_NG+e.message; b.disabled=false; q.disabled=false; return; }
-  C.id=a.ask_id; C.t0=Date.now(); C.ask=a; st.textContent=V.WAIT; askWait(seq); }
+  if(!follow) C.thread=a.ask_id;
+  C.id=a.ask_id; C.t0=Date.now(); C.ask=a; C.rep=null; (C.turns=C.turns||[]).push({q:text, a:'', id:a.ask_id}); st.className='dt-note'; st.textContent=V.WAIT; askWait(seq); }
 async function askWait(seq){ const V=DOC.V48, C=ASKS.cur;
   while(ASKS.seq===seq&&C&&!C.rep){ const el=$('dtAskSt'); if(!el) return; const s=Math.round((Date.now()-C.t0)/1000);
     if(Date.now()-C.t0>V.MAX_MS){ el.textContent=DOC.V48R3.STOP; el.className='dt-note dt-c-diff'; return; } el.textContent=V.WAIT_N.replace('{s}',s);
     const r=await askReplyGet(C.id).catch(()=>null); if(ASKS.seq!==seq) return; if(r){ C.rep=r; askShow(r); return; }
     await sleep(V.POLL_MS); } }
-function askShow(rep){ const V=DOC.V48, C=ASKS.cur, el=$('dtAskA'), st=$('dtAskSt'); if(!el||!C) return; if(st) st.textContent='';
+function askShow(rep){ const V=DOC.V48, F=DOC.V491, C=ASKS.cur, el=$('dtAskA'), st=$('dtAskSt'); if(!el||!C) return; if(st) st.textContent='';
   const allow=[C.ctx.iv, C.ctx.card&&C.ctx.card.iv, C.ctx.card&&C.ctx.card.contract].filter(Boolean), bs=DOC.askBtns(rep, allow); C.btns=bs;
-  const ev=(rep.evidence||[]).filter(e=>e&&(e.file||e.field)).map(e=>esc([e.file,e.field].filter(Boolean).join(' · '))).join(' / ');
-  el.innerHTML='<div class="dt-card" style="padding:10px 12px;white-space:pre-wrap;word-break:break-word">'+esc(String(rep.answer||''))+'</div>'+
+  const T=C.turns=C.turns&&C.turns.length?C.turns:[{q:(C.ask&&C.ask.text)||'', a:'', id:C.id}]; T[T.length-1].a=String(rep.answer||'');
+  const ev=(rep.evidence||[]).filter(e=>e&&(e.file||e.field)).map(e=>esc([e.file,e.field].filter(Boolean).join(' · '))).join(' / '), seq=ASKS.seq, left=F.ASK_TURNS-T.length;
+  const card=t=>'<div class="dt-card" style="padding:10px 12px;white-space:pre-wrap;word-break:break-word">'+manRefHtml(t)+'</div>';
+  /* v0.49.1 (R24D Part ② · 決定 #31): 前の質問と答え (ボタンなし · 畳む) → 最後の答え (ボタン · 改善依頼 · 急ぎ = 最後の答え) → 続けて質問 (あと n 回) / 3 回目の後 = 新しく質問 */
+  el.innerHTML=T.slice(0,-1).map((t,i)=>(i?'<div class="dt-note v491-q">'+esc(F.Q_LABEL)+': '+esc(t.q)+'</div>':'')+'<details class="v491-old"><summary class="dt-note">'+esc(t.a.slice(0,60))+'…</summary>'+card(t.a)+'</details>').join('')+
+    (T.length>1?'<div class="dt-note v491-q">'+esc(F.Q_LABEL)+': '+esc(T[T.length-1].q)+'</div>':'')+card(String(rep.answer||''))+
     (ev?'<div class="dt-note">'+esc(V.REF)+': '+ev+'</div>':'')+
-    (bs.length?'<div class="dt-row" style="gap:6px;flex-wrap:wrap;margin-top:6px">'+bs.map((b,i)=>'<button class="dt-btn ghost sm" data-askbtn="'+i+'">'+esc(b.label)+'</button>').join('')+'<span class="dt-note">'+esc(V.BTN_NOTE)+'</span></div>':'');
-  el.querySelectorAll('[data-askbtn]').forEach(x=>{ x.onclick=()=>askBtnGo(C.btns[+x.dataset.askbtn], x); }); }
+    (bs.length?'<div class="dt-row" style="gap:6px;flex-wrap:wrap;margin-top:6px">'+bs.map((b,i)=>'<button class="dt-btn ghost sm" data-askbtn="'+i+'">'+esc(b.label)+'</button>').join('')+'<span class="dt-note">'+esc(V.BTN_NOTE)+'</span></div>':'')+
+    (left>0?'<div class="v491-follow" style="margin-top:8px"><label class="dt-note">'+esc(F.FOLLOW)+'</label><textarea class="dt-in" id="dtAskF" rows="2" style="width:100%" maxlength="'+V.MAX_TEXT+'" placeholder="'+esc(F.FOLLOW_PH.replace('{n}',left))+'"></textarea><div class="dt-actions"><button class="dt-btn" id="dtAskFSend">'+esc(F.FOLLOW_SEND)+'</button></div></div>'
+      :'<div class="dt-note v491-end" style="margin-top:8px">'+esc(F.FOLLOW_END)+' <button class="dt-btn ghost sm" id="dtAskNew">'+esc(F.NEW_Q)+'</button></div>');
+  el.querySelectorAll('[data-askbtn]').forEach(x=>{ x.onclick=()=>askBtnGo(C.btns[+x.dataset.askbtn], x); });
+  el.querySelectorAll('[data-man]').forEach(x=>{ x.onclick=e=>{ e.preventDefault(); manOpen(x.dataset.man); }; });
+  const fs=$('dtAskFSend'); if(fs) fs.onclick=()=>askSend(seq, true); const nw=$('dtAskNew'); if(nw) nw.onclick=()=>askOpen(C.ctx); }
 /* 答えのボタン — 押した記録 (ask_click/ · 新しいファイル) → 今のボタンと同じ道 (済にする = その窓 · チェックし直す = その Invoice のタブ + 再チェック) */
 async function askBtnGo(b, el){ const C=ASKS.cur; if(!b||!C||!C.id) return; if(el) el.disabled=true;
   const n=ASKS.clicks[C.id]=(ASKS.clicks[C.id]||0)+1, rec={ask_id:C.id, action:b.action, iv:b.iv, tab:b.tab, who:(LEENAI.user&&LEENAI.user.email)||'', at:new Date().toISOString()};
@@ -8134,35 +8241,106 @@ async function askBtnGo(b, el){ const C=ASKS.cur; if(!b||!C||!C.id) return; if(e
       if(tab==='bl'){ S.blChkPdf={}; await blChkRun(DOC.up(b.iv)); } else { const r=$('dtAclRun'); if(r) r.click(); } } }
   catch(e){ toast('開けません: '+e.message,'danger'); } }
 /* ══════════ v0.48 R3 — 「急ぎで依頼」 · 「改善依頼」 (理由 1 行 · 必須) — 書く = urgentPut · improvePut (門番 DOC.guardUrg · 新しいファイルだけ) ══════════ */
-async function urgentPut(p, body){ const kind=DOC.guardUrg(p, body, 'urgent'); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':'application/json'},body:new Blob([body],{type:'application/json'})});
+async function urgentPut(p, body, type){ const kind=DOC.guardUrg(p, body, 'urgent'); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':typeof body==='string'?'application/json':(type||'image/png')},body:typeof body==='string'?new Blob([body],{type:'application/json'}):body});
   if(!r.ok){ const e=await r.json().catch(()=>({})); const x=new Error('SP PUT '+r.status+': '+(e.error&&e.error.message||'')); x.status=r.status; throw x; } return {kind, res:await r.json().catch(()=>({}))}; }
-async function improvePut(p, body){ const kind=DOC.guardUrg(p, body, 'improve'); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':'application/json'},body:new Blob([body],{type:'application/json'})});
+async function improvePut(p, body, type){ const kind=DOC.guardUrg(p, body, 'improve'); const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content?@microsoft.graph.conflictBehavior=fail',{method:'PUT',headers:{'Content-Type':typeof body==='string'?'application/json':(type||'image/png')},body:typeof body==='string'?new Blob([body],{type:'application/json'}):body});
   if(!r.ok){ const e=await r.json().catch(()=>({})); const x=new Error('SP PUT '+r.status+': '+(e.error&&e.error.message||'')); x.status=r.status; throw x; } return {kind, res:await r.json().catch(()=>({}))}; }
+/* v0.49.1 (R24D 束ね ③ · 決定 #35): 依頼の画像 — 貼る (Ctrl+V) · 落とす · 3 枚まで · 小さな見本 · 外す · 3 MB を超える = 長い辺 1600 px の PNG · それ以外も PNG に (名前 = .png) */
+const URGI = {list:[], urls:[],
+  prep:async f=>{ const R=DOC.V48R3; if(String(f.type).toLowerCase()==='image/png'&&f.size<=R.IMG_SRC_MAX) return f;
+    const bm=await createImageBitmap(f), big=f.size>R.IMG_SRC_MAX, sc=big?Math.min(1, R.IMG_LONG/Math.max(bm.width, bm.height)):1, cv=document.createElement('canvas');
+    cv.width=Math.max(1, Math.round(bm.width*sc)); cv.height=Math.max(1, Math.round(bm.height*sc)); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+    return await new Promise((ok, ng)=>cv.toBlob(b=>b?ok(b):ng(new Error('png')), 'image/png')); }};
+function urgImgAddFiles(files){ const st=$('dtUrgSt'), r=DOC.urgImgAdd(URGI.list, files); URGI.list=r.list; if(st){ st.textContent=r.err||''; st.className=r.err?'dt-note dt-c-diff':'dt-note'; } urgImgShow(); }
+function urgImgShow(){ const el=$('dtUrgImgs'); if(!el) return; URGI.urls.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); URGI.urls=[];
+  el.innerHTML=URGI.list.map((f,i)=>{ let u=''; try{ u=URL.createObjectURL(f); URGI.urls.push(u); }catch(e){} return '<span class="v491-th" style="position:relative;display:inline-block">'+(u?'<img src="'+esc(u)+'" alt="" style="height:48px;max-width:96px;border:1px solid var(--line,#999)">':'<span class="dt-note">'+esc(f.name||('img'+(i+1)))+'</span>')+'<button class="dt-btn ghost sm" data-urgdel="'+i+'" title="'+esc(DOC.V48R3.IMG_DEL)+'">✕</button></span>'; }).join('');
+  el.querySelectorAll('[data-urgdel]').forEach(b=>{ b.onclick=()=>{ URGI.list.splice(+b.dataset.urgdel, 1); urgImgShow(); }; }); }
+function urgImgBind(){ const z=$('dtUrgImg'), box=$('dtUrgBox'); if(!z||!box) return;
+  box.onpaste=e=>{ const it=[...((e.clipboardData&&e.clipboardData.items)||[])].filter(x=>x.kind==='file').map(x=>x.getAsFile()).filter(Boolean); if(it.length){ e.preventDefault(); urgImgAddFiles(it); } };
+  z.ondragover=e=>{ e.preventDefault(); e.stopPropagation(); }; z.ondrop=e=>{ e.preventDefault(); e.stopPropagation(); urgImgAddFiles([...((e.dataTransfer&&e.dataTransfer.files)||[])]); }; urgImgShow(); }
 function urgOpen(kind, seq){ const R=DOC.V48R3, box=$('dtUrgBox'); if(!box||ASKS.seq!==seq) return;
   box.innerHTML='<div class="dt-card" style="padding:8px 10px;margin-top:6px"><div class="dt-h">'+esc(kind==='urgent'?DOC.V48.URGENT:DOC.V48.IMPROVE)+'</div>'+
     '<div class="dt-note">'+esc(R.HINT[kind])+'</div><label class="dt-note">'+esc(R.REASON)+'</label>'+
     '<input class="dt-in" id="dtUrgReason" style="width:100%;height:34px;font-size:14px" maxlength="'+R.REASON_MAX+'" placeholder="'+esc(R.REASON_PH[kind])+'">'+
+    '<div id="dtUrgImg" class="v491-img" tabindex="0" style="margin-top:6px;padding:6px 8px;border:1px dashed var(--line,#999);border-radius:6px;font-size:12px"><span class="dt-note">'+esc(R.IMG_LABEL)+'</span><div id="dtUrgImgs" class="dt-row" style="gap:6px;flex-wrap:wrap"></div></div>'+
     '<div id="dtUrgSt" class="dt-note"></div><div class="dt-actions"><button class="dt-btn" id="dtUrgGo">'+esc(R.GO)+'</button><button class="dt-btn ghost" id="dtUrgBack">'+esc(R.BACK)+'</button></div></div>';
-  $('dtUrgBack').onclick=()=>{ box.innerHTML=''; };
+  $('dtUrgBack').onclick=()=>{ box.innerHTML=''; URGI.list=[]; };
+  URGI.list=[]; urgImgBind();
   $('dtUrgGo').onclick=()=>{ const s=$('dtUrgSt'); if(s){ s.textContent=''; s.className='dt-note'; } const p=urgSend(kind, seq); if(s&&s.textContent===R.NO_REASON) s.className='dt-note dt-c-diff'; return p; }; }   // v0.48.1 (R4): 理由なし = 赤
 async function urgSend(kind, seq){ const R=DOC.V48R3, C=ASKS.cur, st=$('dtUrgSt'), g=$('dtUrgGo'), inp=$('dtUrgReason'); if(!C||!inp||ASKS.seq!==seq) return;
   const reason=inp.value.replace(/\s+/g,' ').trim(); if(!reason){ st.textContent=R.NO_REASON; return; }
   const q=$('dtAskQ'), ms=Date.now(), day8=DOC.urgDay8(ms), put=kind==='urgent'?urgentPut:improvePut; g.disabled=true; inp.disabled=true;
   let names=[]; try{ names=((await spChildren(DOC.V48.ROOT+kind))||[]).map(x=>x.name); }catch(e){}
-  let n=DOC.urgNext(names, day8);
-  for(let k=0;k<5;k++,n++){ const o=DOC.urgMake({kind, no:n, ms, who:(LEENAI.user&&LEENAI.user.email)||'', iv:C.ctx.iv, tab:C.ctx.tab||S.curTab||'', ask_id:C.id||'', reason,
-      question:(C.ask&&C.ask.text)||(q?q.value:''), answer:C.rep&&C.rep.answer, card:C.ctx.card, ver:CFG.version});
-    try{ await put(DOC.urgPath(kind, day8, n), JSON.stringify(o, null, 1)); st.textContent=R.SENT[kind].replace('{n}', day8+'_'+String(n).padStart(3,'0')); return; }
-    catch(e){ if(e.status===409) continue; st.textContent=R.SENT_NG+e.message; g.disabled=false; inp.disabled=false; return; } }
+  let n=DOC.urgNext(names, day8), imgs=[];
+  try{ imgs=await Promise.all((URGI.list||[]).map(f=>URGI.prep(f))); }catch(e){ st.textContent=R.IMG_NG+R.IMG_READ_NG; st.className='dt-note dt-c-diff'; g.disabled=false; inp.disabled=false; return; }
+  for(let k=0;k<5;k++,n++){ const nm=imgs.map((b,i)=>DOC.urgImgPath(kind, day8, n, i+1).split('/').pop());
+    if(imgs.length){ st.textContent=R.IMG_SENDING; let clash=false;   /* v0.49.1 (R24D · 決定 #35): 画像が先 · 1 枚でも失敗 = JSON を送らない */
+      for(let i=0;i<imgs.length;i++){ try{ await put(DOC.urgImgPath(kind, day8, n, i+1), imgs[i], 'image/png'); }catch(e){ if(e.status===409&&i===0){ clash=true; break; } st.textContent=R.IMG_NG+e.message; st.className='dt-note dt-c-diff'; g.disabled=false; inp.disabled=false; return; } }
+      if(clash) continue; }
+    const o=DOC.urgMake({kind, no:n, ms, who:(LEENAI.user&&LEENAI.user.email)||'', iv:C.ctx.iv, tab:C.ctx.tab||S.curTab||'', ask_id:C.id||'', reason,
+      question:(C.ask&&C.ask.text)||(q?q.value:''), answer:C.rep&&C.rep.answer, card:C.ctx.card, ver:CFG.version, images:nm});
+    try{ await put(DOC.urgPath(kind, day8, n), JSON.stringify(o, null, 1)); st.textContent=R.SENT[kind].replace('{n}', day8+'_'+String(n).padStart(3,'0')); URGI.list=[]; return; }
+    catch(e){ if(e.status===409&&!imgs.length) continue; st.textContent=R.SENT_NG+e.message; g.disabled=false; inp.disabled=false; return; } }
   st.textContent=R.SENT_NG+'409'; g.disabled=false; inp.disabled=false; }
 /* 行の 「AI相談」 (Invoice の行 · B/L チェックの ✗ の行) — 文書全体で 1 か所 (行を作る関数の中のボタンは data-ask だけ) */
 document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-ask]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const iv=b.dataset.askiv||(S.cur&&S.cur.iv)||''; if(b.dataset.ask==='bl') askOpen({scope:'iv', iv:DOC.up(iv), tab:'bl', card:askCardBl(iv, b.dataset.askid)});
   else askOpen({scope:'iv', iv:DOC.up(iv), tab:'', card:askCardIv(iv)}); }, true);
+/* ══════════ v0.49.1 (R24D 束ね ① Part ③) 「使い方」 — manual/manual.json (Pages · 読むだけ · キャッシュなし) · 目次 (左) · 本文 (右) · 検索 · 上に lead · 画像
+   AI相談 の窓の上にも重ねて開く (#dtMan · 自分の重ね · modal() を使わない) ══════════ */
+const MAN = {data:null, err:'', cur:'0', q:''};
+async function manLoad(){ if(MAN.data) return MAN.data; const r=await fetch(DOC.V491M.PATH+'?v='+encodeURIComponent(CFG.version),{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); if(!j||!Array.isArray(j.sections)||!j.sections.length) throw new Error('形'); MAN.data=j; return j; }
+function manMd(md){ return String(md||'').split('\n').map(l=>{ const m=l.match(/^!\[([^\]]*)\]\((img\/[A-Za-z0-9_\-]+\.png)\)\s*$/); return m?'\u0000IMG'+m[2]+'\u0000'+m[1]:l; }).join('\n'); }
+function manBody(s){ const parts=manMd(s.md).split('\n'), out=[]; let buf=[];
+  const flush=()=>{ if(buf.length) out.push(DOC.mdHtml(buf.join('\n'))); buf=[]; };
+  parts.forEach(l=>{ if(l.indexOf('\u0000IMG')===0){ flush(); const k=l.indexOf('\u0000',4), src=l.slice(4,k), alt=l.slice(k+1); out.push('<figure class="v491-fig"><img src="'+esc(DOC.V491M.IMG+src)+'" alt="'+esc(alt)+'" style="max-width:100%;border:1px solid var(--border)"><figcaption class="dt-note">'+esc(alt)+'</figcaption></figure>'); } else buf.push(l); });
+  flush(); return '<div class="dt-md-h2">'+esc(s.id+(s.level===2?'. ':' ')+s.title)+'</div>'+out.join(''); }
+function manRender(){ const el=$('dtManBox'); if(!el) return; const F=DOC.V491M;
+  if(!MAN.data){ el.innerHTML='<div class="dt-between"><div class="dt-h">'+esc(F.TITLE)+'</div><button class="dt-btn ghost sm" data-manclose>'+esc(F.CLOSE)+'</button></div><div class="av-concl av-ng v491-ng">'+esc(MAN.err?F.READ_NG:F.LOADING)+'</div>'; manBind(); return; }
+  const D=MAN.data, hit=DOC.manSearch(D, MAN.q), S2=D.sections, cur=S2.find(s=>s.id===MAN.cur)||S2.find(s=>s.id===hit[0])||S2[0];
+  el.innerHTML='<div class="dt-between"><div class="dt-h">'+esc(F.TITLE)+'</div><button class="dt-btn ghost sm" data-manclose>'+esc(F.CLOSE)+'</button></div>'+
+    '<div class="dt-note v491-lead" style="margin:2px 0 6px">'+esc(D.lead||'')+'</div>'+
+    '<input class="dt-in" id="dtManQ" style="width:100%;height:32px;font-size:14px" placeholder="'+esc(F.SEARCH_PH)+'" value="'+esc(MAN.q)+'">'+
+    '<div class="v491-man" style="display:flex;gap:12px;margin-top:8px;min-height:0;flex:1 1 auto;overflow:hidden">'+
+    '<nav class="v491-toc" style="flex:0 0 220px;overflow:auto;font-size:13px">'+(hit.length?S2.filter(s=>hit.indexOf(s.id)>=0).map(s=>'<a href="#" class="v491-ti'+(s.id===cur.id?' on':'')+'" data-mansec="'+esc(s.id)+'" style="display:block;padding:3px 6px;'+(s.level===3?'padding-left:18px;':'')+(s.id===cur.id?'font-weight:600;':'')+'">'+esc(s.id+(s.level===2?'. ':' ')+s.title)+'</a>').join(''):'<div class="dt-note">'+esc(F.NONE)+'</div>')+'</nav>'+
+    '<article class="v491-body" style="flex:1 1 auto;min-width:0;overflow:auto;font-size:14px;line-height:1.7;word-break:break-word">'+manBody(cur)+'</article></div>';
+  manBind(); }
+function manBind(){ const el=$('dtManBox'); if(!el) return;
+  el.querySelectorAll('[data-manclose]').forEach(b=>{ b.onclick=()=>manClose(); });
+  el.querySelectorAll('[data-mansec]').forEach(a=>{ a.onclick=e=>{ e.preventDefault(); MAN.cur=a.dataset.mansec; manRender(); }; });
+  const q=$('dtManQ'); if(q) q.oninput=()=>{ MAN.q=q.value; const h=DOC.manSearch(MAN.data, MAN.q); if(h.length) MAN.cur=h[0]; const pos=q.selectionStart; manRender(); const q2=$('dtManQ'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos,pos); }catch(e){} } }; }
+function manClose(){ const o=$('dtMan'); if(o) o.remove(); }
+async function manOpen(id){ let o=$('dtMan'); if(!o){ o=document.createElement('div'); o.id='dtMan'; o.className='v491-ov'; o.setAttribute('role','dialog');
+    o.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
+    o.innerHTML='<div class="dt-card" id="dtManBox" style="width:min(1100px,94vw);height:min(720px,90vh);display:flex;flex-direction:column;padding:12px 14px;overflow:hidden;box-sizing:border-box"></div>';
+    o.onclick=e=>{ if(e.target===o) manClose(); }; document.body.appendChild(o); }
+  if(id) MAN.cur=String(id); MAN.q=''; manRender();
+  try{ await manLoad(); MAN.err=''; }catch(e){ MAN.err=e.message||'NG'; } manRender(); }
+/* AI相談 の答え — 「参考: マニュアル n」 = 「使い方」 のその章へ */
+function manRefHtml(t){ const ids=MAN.data?MAN.data.sections.map(s=>s.id):null; return DOC.manRefSplit(t, ids).map(p=>p.id?'<a href="#" class="v491-ref" data-man="'+esc(p.id)+'">'+esc(p.t)+'</a>':esc(p.t)).join(''); }
+document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-man]'); if(!b) return; e.stopPropagation(); e.preventDefault(); manOpen(b.dataset.man); }, true);
+LEENAI.addHeaderButton({label:DOC.V491M.BTN, title:DOC.V491M.TIP, onClick:()=>manOpen('')});   // v0.49.1 (R24D): 「AI相談」 の左
+
+/* ══════════ v0.49.1 (R24D 束ね ② Part ②) 「直している所 n」 — 版の表示の横の 小さな文字のボタン (新しい頭のボタンは増やさない) · 読む = Graph GET (キャッシュなし) ══════════ */
+const FIX = {data:null, err:'', at:0};
+async function fixLoad(){ try{ const t=await spText(DOC.V491M.FIX_PATH); FIX.data=t?JSON.parse(t):{items:[]}; FIX.err=''; }catch(e){ FIX.err=e.message||'NG'; } FIX.at=Date.now(); fixBtnMount(); return FIX.data; }
+function fixBtnMount(){ const F=DOC.V491M; let b=$('dtFixBtn');
+  if(!b){ const ver=document.querySelector('.ln-hdr-ver'), host=ver||document.getElementById('ln-hdr-right'); if(!host) return; b=document.createElement('button'); b.id='dtFixBtn'; b.type='button'; b.className='v491-fix'; b.title=F.FIX_TIP;
+    b.style.cssText='background:none;border:none;padding:0 0 0 8px;margin:0;cursor:pointer;font:inherit;font-size:'+(ver?getComputedStyle(ver).fontSize:'12px')+';text-decoration:underline;color:inherit';
+    if(ver) ver.insertAdjacentElement('afterend', b); else host.insertBefore(b, host.firstChild); b.onclick=()=>fixOpen(); }
+  const n=FIX.data?DOC.fixCount(FIX.data):0; b.textContent=F.FIX_BTN+(n?' '+n:''); b.style.opacity=n?'1':'.55'; }
+function fixHtml(){ const F=DOC.V491M, rows=FIX.data?DOC.fixRows(FIX.data):[]; const one=s=>'<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0" title="'+esc(s||'')+'">'+esc(s||'—')+'</td>';
+  if(FIX.err) return '<div class="av-concl av-ng v491-ng">'+esc(F.FIX_NG)+'</div>';
+  return '<div class="dt-note">'+esc(F.FIX_UPD.replace('{t}', FIX.data&&FIX.data.updated_at?jstHM(FIX.data.updated_at):'—'))+'</div>'+
+    (rows.length?'<table class="dt-t v491-fixt" style="table-layout:fixed;width:100%;font-size:13px"><colgroup><col style="width:48px"><col><col style="width:110px"><col style="width:112px"><col style="width:72px"><col style="width:24%"></colgroup><thead><tr>'+F.FIX_COLS.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+      rows.map(r=>'<tr class="v491-st-'+esc(r.state)+'">'+one(String(r.no))+one(r.title)+one(r.by)+one(r.at?jstHM(r.at):'')+one(r.state)+one(r.plan)+'</tr>').join('')+'</tbody></table>':'<div class="dt-note">'+esc(F.FIX_NONE)+'</div>')+
+    '<div class="dt-note" style="margin-top:6px">'+esc(F.FIX_FOOT)+'</div>'; }
+async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FIX_TITLE)+'</div><div id="dtFixBody">'+esc(DOC.V491M.LOADING)+'</div><div class="dt-actions"><button class="dt-btn ghost" data-close>閉じる</button></div>'); bindClose(); $('dtModalBox').classList.add('v491-wide');
+  await fixLoad(); const el=$('dtFixBody'); if(el) el.innerHTML=fixHtml(); }
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.0.1', date:'2026-12-08',
+  sys:'D-00', name:'書類ツール', version:'0.49.1', date:'2026-12-08',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
