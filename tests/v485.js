@@ -6,7 +6,8 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML0=fs.readFileSync(HFILE,'utf8'), HTML=HTML0;
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML0=fs.readFileSync(HFILE,'utf8'), HTML=require('./r24').html(HTML0);   /* v0.48.8 (R24): 「印の順」 줄 → 見出しの行 (v488.js) 바뀜을 되돌린 꼴로 v0.48.5 시험 */
+const HF24=require('path').join(require('os').tmpdir(),'doc_tool_r24_'+process.pid+'.html'); fs.writeFileSync(HF24,HTML); process.on('exit',()=>{ try{ fs.unlinkSync(HF24); }catch(e){} });
 const X=require('./fake'), R21=require('./r21');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -36,7 +37,7 @@ ok(!/font-size:(\d|1[01])(\.\d+)?px/.test(cssBlock),'(a) 새 CSS 12 px 미만 0'
 ok(!HANGUL.test(cssBlock.replace(/\/\*[\s\S]*?\*\//g,'')),'CSS 한글 0');
 
 console.log('(a) (d) 가짜 화면');
-const W=X.world(); const w=await X.page(W,{ls:{doc_tool_who:'all', doc_tool_board_v28:'main'}}); const d=w.document, ev=s=>w.eval(s);
+const W=X.world(); const w=await X.page(W,{html:HF24, ls:{doc_tool_who:'all', doc_tool_board_v28:'main'}}); const d=w.document, ev=s=>w.eval(s);
 await X.until(()=>d.querySelectorAll('#dtTable tbody tr.v8-r[data-row=iv]').length>0,10000);
 const V=ev('DOC.V28'), KEY_IV='印の順: '+V.ST_HEAD.map(x=>x[1]).join(' · ')+'（'+V.LEGEND.map(x=>x[1]+' '+x[2]).join(' ')+' · マウスを乗せると理由）';
 eq(KEY_IV,'印の順: 通関 · ACL · B/L · DEP · 保険 · RR · FD（✓ 済 ● 今やる ◆ 相違 · 期限切れ ◐ 相手待ち ○ まだ ― 対象外 · マウスを乗せると理由）','(a) 글 = 지시서 그대로 (ST_HEAD · LEGEND 에서 만듦)');

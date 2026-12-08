@@ -1,7 +1,7 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.48.7']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.48.8']],
   ['core.js','#1~#5 상태 규칙 · 대상 외 · 담당 · 정렬/범위 · B/L 파일 고르기',[html]],
   ['app.js','#3 기억 · #4 · #9 화면 흐름 (현황판 → 상세 → 탭 → 돌아가기 · 검색 → 상세 · 설정 · 쓰기 0)',[html]]];
 const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 결과 · DR 이름 · 관리자 버튼'],['si.js','#7 S/I 쓰기 — 쓰기 전 저장 → 쓰기 → 다시 읽기 · 취소 · S/I 済 지금 표 먼저'],
@@ -46,6 +46,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v43.js','v0.43 — FD チェック (버튼 · 자동 0 · 鎖 fd 열) · 보험 CHECK-34 ~ 42C · 보험 탭 추천과 차이 · 당사 서류 ↔ B/L · 보험 · 요건 문구 · 통수 표 · 쓰기 함수 같음',[html]],
   ['v44.js','v0.44 — 판정 규칙 J1 ~ J6 (APPLICANT = 회사 이름 · 보험 날짜 · 번호 줄 · FREE TIME △ · 자유 줄 △ · 은행 도시 · Notify ✗ · B/L 형태) · 엔진 고정 (T2) · 별지 AI (T4) · 학습 L1 · L2 (누구나 · 기록 · 알림 · 되돌리기) · 바뀐 함수',[html]],
   ['v45.js','v0.45 — K1 L/C 지시 문장 = 값 · K2 S/I Consignee = L/C 글 그대로 (TO THE ORDER) · K3 ACL (D/R) B/L 형태 · K4 보험 날짜 · K5 前回 = 참고 (L/C どおり) · 바뀐 함수',[html]],
+  ['v488.js','v0.48.8 — R24 REQ-5 · 결정 #23 詳細画面 왼쪽 목록 맨 위 칸 이름 줄 「通 AC BL DE 保 RR FD」 (DOC.V488.SHORT · title = 원래 이름 · 행과 같은 grid · 칸 폭 18px) · 契約 = L/C · S/I · 셀 빠진 행 = 빈 칸 · 설명 줄 「印の順」 뺌 · 바뀐 함수 renderSide · v485Key · 쓰기 함수 0'],
   ['v487.js','v0.48.7 — R23 결정 #22 保存の入口: 메일에서 온 L/C (案 · 正本らしい · 스캔 · その他 · 이름만 DRAFT) = 対象外 (묻기 · 저장 · 판독 0 · 접힌 済み 안) · 置いた = 그대로 · 메일 ACL · B/L = 그대로 · 바뀐 함수 saveProcess 하나 · 쓰기 함수 0'],
   ['v486.js','v0.48.6 — R22 결정 #19 · REQ-6 B/L Consignee · Notify 「TO THE ORDER OF」 ↔ 「TO ORDER OF」 (THE 유무) = ✗ 두 방향 (문자 · 欄 없는 様式 · AI 인용 · S/I 체크) · 다른 略語 · 空白 = △ 그대로 · S/I 추천 N118 그대로 · 바뀐 함수 = 판정 5 + theDiff (v0.48.5 9957f96 기준)',[html]],
   ['v485.js','v0.48.5 — R21 REQ-5 詳細画面: 왼쪽 목록 머리 「印の順」 1 줄 (ST_HEAD · LEGEND · 契約 = L/C · S/I) · 머리줄 · 탭 · 목록 머리 sticky (.dt-main.v8-split 안만) · PDF 보기 = 띠 아래 · print = static · 바뀐 함수 = renderSide · 머리 2 · startPage · 쓰기 함수 0'],
