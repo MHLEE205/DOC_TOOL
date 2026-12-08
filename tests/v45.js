@@ -33,7 +33,7 @@ console.log('K2 (N118) S/I Consignee = L/C 글 그대로 · B/L THE 차이 = △
   const res2={rec:{sinos:{1:{crcf9_consignee:'TO THE ORDER OF SAMPLE BANK, TEST CITY'}}, basis:{}}}; DOC.siConsignee39(res2,{raw}); ok(res2.rec.sinos[1].crcf9_consignee==='TO THE ORDER OF SAMPLE BANK, TEST CITY','이미 L/C 글 = 그대로'); }
 { const raw2=raw.replace('TO THE ORDER OF SAMPLE BANK','TO ORDER OF SAMPLE BANK'), res={rec:{sinos:{1:{crcf9_consignee:'TO THE ORDER OF SAMPLE BANK, TEST CITY'}}, basis:{}}}; DOC.siConsignee39(res,{raw:raw2}); ok(res.rec.sinos[1].crcf9_consignee==='TO ORDER OF SAMPLE BANK, TEST CITY','L/C 가 「TO ORDER OF」 면 그대로 (THE 넣지 않음)',res.rec.sinos[1]); }
 { const its=DOC.blkList({lc:L, lcText:raw, kind:'draft', si:{}, cp:{booking:{}, containers:[]}}).filter(x=>x.id==='consignee'), r=DOC.blkRun(its, D('BILL OF LADING\nCONSIGNEE\nTO ORDER OF SAMPLE BANK, TEST CITY\nNOTIFY PARTY\nX'));
-  ok(r.items[0].ok===false&&r.items[0].minor===true,'B/L 「TO ORDER OF」 ↔ L/C 「TO THE ORDER OF」 = △ (그대로)',r.items[0]); }
+  ok(r.items[0].ok===false&&!r.items[0].minor&&r.items[0].the===true,'B/L 「TO ORDER OF」 ↔ L/C 「TO THE ORDER OF」 = ✗ (v0.48.6 결정 #19 · 전 △)',r.items[0]); }
 
 console.log('K3 (N119) ACL (D/R) 의 B/L 형태');
 { ok(DOC.aclBlKind('DOCK RECEIPT B/L SURRENDERED',{})==='SURRENDERED'&&DOC.aclBlKind('ACL ... TELEX RELEASE',{})==='SURRENDERED'&&DOC.aclBlKind('SEA WAYBILL',{})==='SWB'&&DOC.aclBlKind('ACL',{originals:{text:'3'}})==='OBL'&&DOC.aclBlKind('ACL',{originals:{text:'0'}})==='SWB'&&DOC.aclBlKind('ACL',{})===''&&DOC.aclBlKind('B/L MUST BE SURRENDERED',{originals:{text:'3'}})==='OBL','D/R 글자 · 원본 통수 → 형태 (약관 「MUST BE SURRENDERED」 = 형태 아님)');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.5</title>
+<title>LEENAI D-00 書類ツール v0.48.6</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1209,9 +1209,16 @@ const DOC = (()=>{
   /* L/C の文を 部分 (「,」 · TEL · FAX · TAX ID の前) に分けて 欄の中に全部あるか (順は問わない · 語はそのまま) */
   const blkParts = s => String(s||'').replace(V43.SEE47A,' ').replace(V43.HEX,'$1#').split(/,\s*|#|\s{2,}|\s+(?=\b(?:TEL|FAX|TAX\s+ID|EMAIL|E-MAIL|NPWP|ATTN)\b)/i).map(x=>x.trim().replace(V40B.ADD_HEAD,'')).filter(x=>bkAN(x).length>=3&&!V40B.PLACEHOLDER.test(x));
   /* v0.40 (B2): 表現だけの違い (略語) — 両方を同じ形にして比べる · FL ↔ FLOOR は S/I も FL のときだけ 経微 (N89) */
-  const ABBR = [[/\bTO THE ORDER OF\b/g,'TO ORDER OF'],[/\bFLOOR\b/g,'FL'],[/\bNUMBER\b/g,'NO'],[/\bNO\.\s*/g,'NO '],[/\bDATED\b/g,'DATE'],[/\bSTREET\b/g,'ST'],[/\bROAD\b/g,'RD'],[/\bAVENUE\b/g,'AVE'],[/\bBUILDING\b/g,'BLDG'],[/\bCOMPANY\b/g,'CO'],[/\bLIMITED\b/g,'LTD'],[/\bCORPORATION\b/g,'CORP'],[/\bJALAN\b/g,'JL']];
+  const ABBR = [[/\bFLOOR\b/g,'FL'],[/\bNUMBER\b/g,'NO'],[/\bNO\.\s*/g,'NO '],[/\bDATED\b/g,'DATE'],[/\bSTREET\b/g,'ST'],[/\bROAD\b/g,'RD'],[/\bAVENUE\b/g,'AVE'],[/\bBUILDING\b/g,'BLDG'],[/\bCOMPANY\b/g,'CO'],[/\bLIMITED\b/g,'LTD'],[/\bCORPORATION\b/g,'CORP'],[/\bJALAN\b/g,'JL']];
   const abbr = s => { let x=bkU(s); ABBR.forEach(([re,w])=>{ x=x.replace(re,w); }); return x; };
   const hasFL = s => /\bFL\b/.test(bkU(s))&&!/\bFLOOR\b/.test(bkU(s));
+  /* v0.48.6 (R22 · 決定 #19 · REQ-6): Consignee · Notify の 「TO THE ORDER (OF)」 ↔ 「TO ORDER (OF)」 = THE の有無も L/C 原文どおり — 違えば ✗ (略語の △ ではない · ABBR から外した)
+     theDiff = THE の有無だけが L/C と違う (THE をそろえると 略語 · 空白 の外は同じ) → ✗ の理由 · そうでなければ '' */
+  const V486 = {THE_RE:/\bTO\s+THE\s+ORDER(?:\s+OF)?\b/, NO_RE:/\bTO\s+ORDER(?:\s+OF)?\b/, LACK:'L/C は {a}、B/L は {b}（THE が抜けています · L/C 原文どおりではありません）', EXTRA:'L/C は {a}、B/L は {b}（THE が入っています · L/C 原文どおりではありません）'};
+  function theDiff(want, text){ const w=bkU(want).replace(/\s+/g,' '), t=bkU(text).replace(/\s+/g,' '), wt=w.match(V486.THE_RE), wn=w.match(V486.NO_RE), tt=t.match(V486.THE_RE), tn=t.match(V486.NO_RE); let a, b, k;
+    if(wt&&!wn&&tn&&!tt){ a=wt[0]; b=tn[0]; k='LACK'; } else if(wn&&!wt&&tt&&!tn){ a=wn[0]; b=tt[0]; k='EXTRA'; } else return '';
+    const nt=x=>abbr(x.replace(/\bTO\s+THE\s+ORDER\b/g,'TO ORDER')); if(!blkFindAll(blkDocText(nt(t)), nt(w)).all.length) return '';
+    return V486[k].replace('{a}',a).replace('{b}',b); }
   /* 経微か — 足りない部分が 略語をそろえると 欄 (または全文) にある · FL が関わるときは opt.siFL (S/I も FL) のときだけ */
   function blkMinor(miss, text, opt){ const B=blkDocText(abbr(text)); const ok=miss.every(pt=>blkFindAll(B, abbr(pt)).all.length>0); if(!ok) return false;
     const fl=miss.some(pt=>/\bFLOOR\b/.test(bkU(pt)))&&hasFL(text); return fl?!!(opt&&opt.siFL):true; }
@@ -1321,7 +1328,8 @@ const DOC = (()=>{
       if(it.id==='obdate'){ const i=D.U.search(/ON\s*BOARD/); if(i<0){ r.ok=false; r.why=V39.WHY.NOTFOUND; return r; } const ds=blkDatesIn(D.U.slice(i, i+400)); if(!ds.length){ r.ok=false; r.why=V39.WHY.DATE; r.near=blkNear(D,i,i+80); return r; }
         r.near=ds[0]; r.ok=!it.latest||ds[0]<=it.latest; if(!r.ok) r.why=V39.WHY.LATE.replace('{d}',ds[0]).replace('{l}',it.latest); return r; }
       if(it.id==='norig'){ const n=+it.want, w=V39.NUMW[n]||'', re=new RegExp('(?:\\b'+w+'\\s*\\(\\s*'+n+'\\s*\\)|\\b'+n+'\\s*\\/\\s*'+n+'\\b|ORIGINAL[^\\n]{0,40}\\b(?:'+n+'|'+w+')\\b|\\b(?:'+n+'|'+w+')\\b[^\\n]{0,20}ORIGINAL)'); r.ok=re.test(D.U); if(!r.ok) r.why=V39.WHY.ORIG.replace('{n}',n); return r; }
-      if(it.pos){ const bc=blkBoxCheck(D, it, o); if(bc){ r.ok=bc.ok; r.pos=it.pos; if(!bc.ok){ r.near=bc.near; r.box=bc.box; r.miss=bc.miss; r.minor=!!bc.minor; r.space=!!bc.space; r.order=!!bc.order; r.why=bc.space?V42.SPACE.replace('{p}',bc.miss.slice(0,3).join(' / ')):bc.minor?V40B.MINOR.replace('{p}',bc.miss.slice(0,3).join(' / ')):bc.cut?V40B.CUT.replace('{p}',bc.miss[0]):V39.WHY.MISS.replace('{f}',V39.LABEL_JA[it.pos]).replace('{p}',bc.miss.slice(0,3).join(' / ')); } else if(bc.gap) r.note=V46.GAP; else if(bc.cont) r.note=bc.note; return r; } }   // 欄の題が見つからない様式 = 下の全文の探し
+      if(it.pos){ const bc=blkBoxCheck(D, it, o); if(bc){ { const th=theDiff(it.want, bc.box); if(th){ r.ok=false; r.pos=it.pos; r.box=bc.box; r.miss=[]; r.the=true; r.why=th; r.near=bc.box.replace(/\s+/g,' ').slice(0,V39.NEAR_MAX); return r; } }   /* v0.48.6 (#19): THE の有無 = ✗ (両方向) */
+        r.ok=bc.ok; r.pos=it.pos; if(!bc.ok){ r.near=bc.near; r.box=bc.box; r.miss=bc.miss; r.minor=!!bc.minor; r.space=!!bc.space; r.order=!!bc.order; r.why=bc.space?V42.SPACE.replace('{p}',bc.miss.slice(0,3).join(' / ')):bc.minor?V40B.MINOR.replace('{p}',bc.miss.slice(0,3).join(' / ')):bc.cut?V40B.CUT.replace('{p}',bc.miss[0]):V39.WHY.MISS.replace('{f}',V39.LABEL_JA[it.pos]).replace('{p}',bc.miss.slice(0,3).join(' / ')); } else if(bc.gap) r.note=V46.GAP; else if(bc.cont) r.note=bc.note; return r; } }   // 欄の題が見つからない様式 = 下の全文の探し
       const wants=[it.want].concat(it.alt||[]).filter(Boolean);
       for(const w of wants){ const f=it.strict?blkFindStrict(D,w):blkFindAll(D,w); if(f.all.length){
           if(it.pos&&f.all[0].s!=null){ const own=f.all.map(a=>blkOwner(D,a.s)); const good=own.indexOf(it.pos);
@@ -1332,9 +1340,11 @@ const DOC = (()=>{
               else { r.why=V39.WHY.POS.replace('{f}',V39.LABEL_JA[it.pos]).replace('{g}',V39.LABEL_JA[r.pos]); r.near=blkNear(D,f.all[0].s,f.all[0].e); }
               return r; }
             r.pos=good>=0?it.pos:''; }
+          if(it.pos&&f.all[0].s!=null){ const th=theDiff(it.want, D.text.slice(f.all[0].s, f.all[0].e+1)); if(th){ r.ok=false; r.the=true; r.why=th; r.near=blkNear(D,f.all[0].s,f.all[0].e); return r; } }   /* v0.48.6 (#19): 欄の題がない様式 — 緩い探しが THE を飛ばして見つけた = ✗ */
           r.ok=true; return r; } }
       /* 見つからない → いちばん近い (緩い探しの途中) */
       const f=blkFindAll(D, it.want, {gap:it.strict?0:V39.K_GAP}); r.ok=false;
+      if(it.pos){ const th=theDiff(it.want, D.text); if(th){ r.the=true; r.why=th; return r; } }   /* v0.48.6 (#19) */
       if(it.pos){ const g=blkFindAll(D, it.want, {startOk:s=>blkOwner(D,s)===it.pos}); if(g.best&&g.best.n>=2){ f.best=g.best; f.P=g.P; } }
       if(it.strict){ const a=bkAN(it.want), head=a.slice(0,Math.max(4,Math.floor(a.length/2))), i=D.an.indexOf(head); if(i>=0){ const s=D.amap[i], e=D.amap[Math.min(D.amap.length-1,i+a.length+2)]; r.near=blkNear(D,s,e); r.why=V39.WHY.PART.replace('{a}',it.want).replace('{b}',D.text.slice(s,e+1).replace(/\s+/g,' ')); } else r.why=V39.WHY.NOTFOUND; return r; }
       if(!it.strict&&bkAN(it.want).length>=6&&D.an.indexOf(bkAN(it.want))>=0&&!blkFindAll(blkDocText(abbr(D.text)), abbr(it.want)).all.length){ r.minor=true; r.space=true; r.why=V42.SPACE.replace('{p}',String(it.want).slice(0,40)); return r; }   // v0.42 (N106): 空白だけ
@@ -1356,16 +1366,18 @@ const DOC = (()=>{
     return blkRun([Object.assign({}, it, {pos:undefined})], B).items[0].ok===true; }
   function blkAiCheck(D, it, quote){ const q=String(quote||'').trim(); if(!q) return {ok:false, why:V39.WHY.AI_NG};
     const inDoc=!D||blkFindAll(D,q,{gap:V39.K_GAP}).all.length>0||blkFindStrict(D,q).all.length>0; if(!inDoc) return {ok:false, why:V39.WHY.AI_NG, quote:q, fake:true};
+    if(it.pos){ const th=theDiff(it.want, q); if(th) return {ok:false, quote:q, miss:[], the:true, why:th+'（AI '+(D?'':'· スキャン')+'）'}; }   /* v0.48.6 (#19): AI の引用も THE の有無 = ✗ (両方向) */
     const same=blkQuoteOk(it, q);
     const miss=(!same&&it.pos)?blkParts(it.want).filter(pt=>!blkFindAll(blkDocText(q), pt).all.length):[];
     if(!same&&it.pos&&!miss.length){ const ph=phCheck(it.want, q), t=(ph&&!ph.ok)?V46.PH.replace('{p}',ph.ph):V46.ORDER.replace('{p}',V46.ORDER_BOX); return {ok:false, quote:q, miss:ph&&!ph.ok?[ph.ph]:[], order:!(ph&&!ph.ok), why:t+'（AI '+(D?'':'· スキャン')+'）'}; }   /* v0.46 */
     { const mw=!same&&it.pos?missWhy(miss, q):null; if(mw) return {ok:false, quote:q, miss, why:missText(mw)+'（AI '+(D?'':'· スキャン')+'）'}; }
     return {ok:same, quote:q, miss, why:same?V39.WHY.AI_OK.replace('{q}',q.slice(0,80)):miss.length?V39.WHY.MISS.replace('{f}',V39.LABEL_JA[it.pos]).replace('{p}',miss.slice(0,3).join(' / '))+'（AI '+(D?'':'· スキャン')+'）':V39.WHY.AI_DIFF.replace('{q}',q.slice(0,80))}; }
-  /* v0.43 (M3 · 토르_43 測定): スキャンの B/L (AI の引用) も 文字の B/L と同じ 「表現だけ」 の規則 — 空白だけ = 'space' · 略語 (TO THE ORDER OF ↔ TO ORDER OF · FL は S/I も FL の時) = 'minor' */
+  /* v0.43 (M3 · 토르_43 測定): スキャンの B/L (AI の引用) も 文字の B/L と同じ 「表現だけ」 の規則 — 空白だけ = 'space' · 略語 (FL は S/I も FL の時 · v0.48.6: TO THE ORDER OF ↔ TO ORDER OF は ✗ = theDiff) = 'minor' */
   function blkAiMinor(it, quote, siFL){ const q=String(quote||'').trim(); if(!q||!it||!it.want) return ''; const parts=it.pos?blkParts(it.want):[it.want];
     const miss=parts.filter(pt=>!blkFindAll(blkDocText(q), pt).all.length); if(!miss.length) return '';
+    if(it.pos&&theDiff(it.want, q)) return '';   /* v0.48.6 (#19): THE の有無 = △ にしない */
     if(spaceOnly(miss, q)) return 'space'; if(blkMinor(miss, q, {siFL})) return 'minor';
-    const an=x=>bkAN(abbr(x)).replace(/TOTHEORDEROF/g,'TOORDEROF').replace(/COMPANY/g,'CO').replace(/LIMITED/g,'LTD').replace(/CORPORATION/g,'CORP'), Q=an(q); return miss.every(pt=>(siFL||!/\bFLOOR\b/i.test(pt))&&Q.indexOf(an(pt))>=0)?'minor':''; }   /* 略語 + 空白 の両方 (TO ORDER OF … COM PANY) = △ · FL は N89 のまま */
+    const an=x=>bkAN(abbr(x)).replace(/COMPANY/g,'CO').replace(/LIMITED/g,'LTD').replace(/CORPORATION/g,'CORP'), Q=an(q); return miss.every(pt=>(siFL||!/\bFLOOR\b/i.test(pt))&&Q.indexOf(an(pt))>=0)?'minor':''; }   /* 略語 + 空白 の両方 (… COM PANY) = △ · FL は N89 のまま */
   /* S/I に まず (N88 ②) — C1 だけ · S/I の欄を 1 つの文に (Consignee = consignee · Notify = notify_party + address + tel + fax) */
   /* S/I の欄 — 欄の文 + 「**」 の続き (B/L の欄 · 全体の欄で 同じ数の * から) · 全体 = B/L の欄 · 全体 · Invoice · 明細 (品名 · HS) · L/C 番号 */
   function blkSiDoc(si, dets){ const s=si||{}, j=a=>a.map(k=>String(s[k]||'')).filter(Boolean).join('\n'), other=['crcf9_bl_text1','crcf9_bl_text2','crcf9_all','crcf9_invoicetext','crcf9_remark','crcf9_shipping_mark'].map(k=>String(s[k]||'')).join('\n').split('\n');
@@ -1376,7 +1388,9 @@ const DOC = (()=>{
       con:cont(j(['crcf9_consignee'])), ntf:cont(j(['crcf9_notify_party','crcf9_address','crcf9_tel','crcf9_fax']))}; }
   /* S/I に まず (N88 ②) — 必須の文言 (C1) だけ · 船社が印字する ON BOARD · FREIGHT PREPAID は見ない · Consignee · Notify = 欄の中 (順は問わない) */
   function blkRunSi(items, si, dets){ const S=blkSiDoc(si, dets), C1=items.filter(x=>x.cls==='C1'&&x.id!=='onboard'&&x.id!=='prepaid');
-    const res=C1.map(it=>{ if(it.pos){ const B=blkDocText(S[it.pos]||''), r=Object.assign({}, it, {pos:undefined, ok:true, near:'', why:''}); if(blkFindAll(B, it.want).all.length) return r;
+    const res=C1.map(it=>{ if(it.pos){ const B=blkDocText(S[it.pos]||''), r=Object.assign({}, it, {pos:undefined, ok:true, near:'', why:''});
+        { const th=theDiff(it.want, S[it.pos]||''); if(th){ r.ok=false; r.the=true; r.why=th.replace(/B\/L/g,'S/I'); r.near=String(S[it.pos]||'').replace(/\s+/g,' ').slice(0,V39.NEAR_MAX); return r; } }   /* v0.48.6 (#19): S/I も THE の有無 = ✗ */
+        if(blkFindAll(B, it.want).all.length) return r;
         const miss=blkParts(it.want).filter(pt=>!blkFindAll(B, pt).all.length); if(!miss.length){ r.note=V39.WHY.ORDER; return r; } r.ok=false; r.why=V39.WHY.MISS.replace('{f}','S/I '+V39.LABEL_JA[it.pos]).replace('{p}',miss.slice(0,3).join(' / ')); const g=blkFindAll(B, miss[0]); r.near=g.best&&g.best.n?blkNear(B,g.best.s,g.best.e+30):String(S[it.pos]||'').replace(/\s+/g,' ').slice(0,V39.NEAR_MAX); return r; }
       const r=blkRun([it], S.all).items[0]; r.why=String(r.why||'').replace(/B\/L/g,'S/I'); return r; });
     const ng=res.filter(r=>r.ok===false); return {items:res, n:res.length, ok:res.length-ng.length, ng:ng.length}; }
@@ -3867,6 +3881,7 @@ const DOC = (()=>{
         r.minor=true; r.compass=true; r.why=V46.COMPASS+(r.why?' · '+r.why:''); return; }
       if(r.minor) return;
       const text=r.box||(r.ai&&r.ai.q)||'';
+      if(r.the||(r.pos&&theDiff(r.want, text))) return;   /* v0.48.6 (#19): THE の有無の理由はそのまま */
       if(r.order){ r.why=V46.ORDER.replace('{p}',V46.ORDER_BOX); return; }
       if(r.pos){ const miss=(r.miss&&r.miss.length?r.miss:(text?blkParts(r.want).filter(pt=>!blkFindAll(blkDocText(text), pt).all.length):[]));
         if(miss.some(pt=>V40B.PLACEHOLDER.test(pt))){ const ph=miss.find(pt=>V40B.PLACEHOLDER.test(pt)); r.why=V46.PH.replace('{p}',ph); phWait(r, ph); return; }
@@ -4011,7 +4026,7 @@ const DOC = (()=>{
     const r=String((j&&j.reason)||'');
     if(!j||j.kind!==V48R3.KINDS[m[1]]||j.schema!==V48R3.SCHEMA[m[1]]||+j.no!==+m[3]||!r.trim()||/[\r\n]/.test(r)||r.length>V48R3.REASON_MAX||String(j.question||'').length>V48R3.Q_MAX||(j.iv&&!V48.IV_RE.test(String(j.iv)))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('依頼の形が違います');
     return m[1]; }
-  return {/* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -8061,7 +8076,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.5', date:'2026-12-07',
+  sys:'D-00', name:'書類ツール', version:'0.48.6', date:'2026-12-08',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

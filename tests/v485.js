@@ -6,7 +6,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML0=fs.readFileSync(HFILE,'utf8'), HTML=HTML0;
 const X=require('./fake'), R21=require('./r21');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -14,7 +14,7 @@ let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show
 const HANGUL=/[ᄀ-ᇿ㄰-㆏가-힯]/;
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.48\.5<\/title>/.test(HTML)&&(HTML.match(/version:'0\.48\.5'/g)||[]).length===1,'버전 0.48.5 (title · CFG 1 곳)');
+{ const HTML=require('./r22').html(HTML0);   /* v0.48.6 (R22): 판만 되돌린 꼴 */ ok(/<title>LEENAI D-00 書類ツール v0\.48\.5<\/title>/.test(HTML)&&(HTML.match(/version:'0\.48\.5'/g)||[]).length===1,'버전 0.48.5 (title · CFG 1 곳)'); }
 ok((HTML.match(/✦ Powered by LEENAI Automation System/g)||[]).length>=1,'푸터 ✦');
 
 console.log('(b) (c) CSS');
@@ -68,17 +68,17 @@ ok(W.writes.every(x=>/doc_tool\//.test(decodeURIComponent(x.url))),'쓰기 = doc
 w.close();
 
 console.log('(e) 함수 문자 대조 (v0.48.4 1489959 ↔ v0.48.5)');
-if(OLD){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
+if(OLD){ const acorn=require('acorn');   /* v0.48.6 (R22): THE の判定 바뀜은 먼저 되돌림 (r22.js · v486.js) */ const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
-  const A=fns(OLD), B=fns(HTML), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).sort(), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined).sort();
+  const H22=require('./r22').html(HTML), A=fns(OLD), B=fns(H22), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).sort(), gone=Object.keys(A).filter(k=>B[k]===undefined), added=Object.keys(B).filter(k=>A[k]===undefined).sort();
   eq({changed,gone,added},{changed:['doc-app:renderSide','doc-app:startPage','doc-app:v8CtPanelHead','doc-app:v8IvPanelHead'],gone:[],added:['doc-app:v20Fit','doc-app:v485Key']},'바뀐 함수 = renderSide · 머리 2 · startPage (창 크기 줄) · 새 = v20Fit · v485Key');
   changed.forEach(k=>ok(R21.fn(B[k])===A[k],'바뀜 = R21 허용 줄뿐: '+k));
   ['spPut','ptSave','ptSaveTs','ptAutoRun','mailDraftBuild','mail30Auto','mailDraftLog','urgentPut','improvePut','aclAutoDraftRun','askPut','siWrite','siWrite0','dvWrite','siExecute','saveDo','graphMail','mail30Create','chainUpdate','stateWrite','manDoneWrite','openSettings','autoSaveRun','svAutoRun']
     .forEach(n=>ok(A['doc-app:'+n]===undefined||B['doc-app:'+n]===A['doc-app:'+n],'같음 = '+n));
   ok(Object.keys(A).filter(k=>/:guard/.test(k)).every(k=>A[k]===B[k]),'guard* = 문자 그대로');
-  const core=h=>h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]; ok(core(OLD)===core(HTML),'doc-core = 문자 그대로 (ST_HEAD · LEGEND · 판정)');
+  const core=h=>h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]; ok(core(OLD)===core(H22),'doc-core = 문자 그대로 (ST_HEAD · LEGEND · 판정)');
   ok(R21.html(HTML)===OLD,'index.html 전체 = v0.48.4 + R21 허용 바뀜뿐');
-  eq(HTML.split('\n').length-OLD.split('\n').length,17,'줄 수 = +17 (CSS 10 · JS 7)'); }
+  eq(H22.split('\n').length-OLD.split('\n').length,17,'줄 수 = +17 (CSS 10 · JS 7)'); }
 else console.log('  (git 기록 없음 — 비교 생략)');
 
 console.log(fail?'FAIL v485 — pass '+pass+' fail '+fail:'PASS v485 — pass '+pass+' fail 0');

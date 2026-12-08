@@ -89,7 +89,7 @@ ok(/r\.box=bc\.box/.test(HTML)&&/r\.box&&r\.miss/.test(fnSrc("blChkMailBody")),'
 { const V=DOC.V40B; ok(V.NTF_APPL.test('NOTIFY THE APPLICANT WITH FULL NAME AND ADDRESS')&&V.NTF_APPL.test('NOTIFYING APPLICANT IN FULL NAME AND ADDRESS')&&!V.NTF_APPL.test('APPLICANT AS FOLLOWING FORMAT')&&!V.NTF_APPL.test('PT TEST CO, JL. TEST'),'B 헛 ✗ — Notify 지시문 (APPLICANT WITH FULL NAME) = :50 의 이름 · 주소로');
   ok('ADD.: LOT 1'.replace(V.ADD_HEAD,'')==='LOT 1'&&'ADDRESS: X'.replace(V.ADD_HEAD,'')==='X','B 「ADD.:」 머리말은 떼고 찾음');
   ok(V.PLACEHOLDER.test('SECURITY DEPOSIT NUMBER')&&V.PLACEHOLDER.test('DEPOSIT NO.')&&!V.PLACEHOLDER.test('DEPOSIT 123'),'B 헛 ✗ — L/C 자리표 (SECURITY DEPOSIT NUMBER) 는 찾지 않음');
-  ok(DOC.abbr('TO THE ORDER OF TEST BANK')===DOC.abbr('TO ORDER OF TEST BANK'),'B TO THE ORDER OF = TO ORDER OF (△ 표현만)');
+  ok(DOC.abbr('TO THE ORDER OF TEST BANK')!==DOC.abbr('TO ORDER OF TEST BANK'),'B TO THE ORDER OF ≠ TO ORDER OF (v0.48.6 결정 #19 · 略語 아님 · ✗ = v486.js)');
   ok(V.FC_LABEL.test('TOTAL ')&&V.FC_LABEL.test('FREIGHT PREPAID ')&&!V.FC_LABEL.test('MARKED '),'B 용지 칸 이름 「Total Freight Collect」 = 금지 문구 아님'); }
 ok(/noReqModal/.test(HTML)&&/NOREQ_TITLE/.test(fnSrc('noReqModal'))&&/S\.docStaff/.test(fnSrc('noReqModal')),'A7 관리자 「担当別 · 本登録依頼なしで本登録」');
 ok(/lateOrder=V40A\.LATE_ORDER/.test(HTML),'A5 일관성 — 뒤 서류가 먼저 = 「後の書類が先に来ています」');

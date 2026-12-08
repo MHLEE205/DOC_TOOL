@@ -85,10 +85,11 @@ const s=DOC.fdcSummary([{ok:true},{ok:false},{ok:false,minor:true},{ok:null}]); 
 ok(/FD:'FD チェック/.test(HTML)&&/'C5','FD'\]/.test(HTML),'鎖 「チェックの流れ」 에 FD 줄');
 
 console.log('M3 スキャン B/L の 表現だけ');
-{ const it={id:'consignee', pos:'con', want:'TO THE ORDER OF SAMPLE BANK, TEST CITY'}; ok(DOC.blkAiMinor(it,'TO ORDER OF SAMPLE BANK,TEST CITY',false)==='minor','AI の引用 「TO ORDER OF」 = △ (文字の B/L と同じ規則)');
+{ const it={id:'consignee', pos:'con', want:'TO THE ORDER OF SAMPLE BANK, TEST CITY'}; ok(DOC.blkAiMinor(it,'TO ORDER OF SAMPLE BANK,TEST CITY',false)==='','AI の引用 「TO ORDER OF」 = △ にしない (v0.48.6 결정 #19 · 文字の B/L と同じ規則 · ✗)');
   ok(DOC.blkAiMinor({id:'notify', pos:'ntf', want:'SAMPLE CO, EMAIL OLS@EXAMPLE.TEST'},'SAMPLE CO, EMAILOLS@EXAMPLE.TEST',false)==='space','AI の引用 空白だけ = △ 表記: 空白');
   ok(DOC.blkAiMinor({id:'x', pos:'con', want:'SAMPLE BANK, 9TH FLOOR'},'SAMPLE BANK, 9TH FL',false)===''&&DOC.blkAiMinor({id:'x', pos:'con', want:'SAMPLE BANK, 9TH FLOOR'},'SAMPLE BANK, 9TH FL',true)==='minor','FL ↔ FLOOR = S/I も FL の時だけ △ (N89 そのまま)');
-ok(DOC.blkAiMinor({id:'consignee', pos:'con', want:'TO THE ORDER OF SAMPLE BANK PUBLIC COMPANY LIMITED, TEST CITY'},'TO ORDER OF SAMPLE BANK PUBLIC COM PANY LIMITED, TEST CITY',false)==='minor'&&DOC.blkAiMinor({id:'consignee', pos:'con', want:'TO THE ORDER OF SAMPLE BANK, BEN TRE BRANCH'},'TO ORDER OF SAMPLE BANK, BENTRE BRANCH',false)==='minor','略語 + 空白 の両方 = △');
+ok(DOC.blkAiMinor({id:'consignee', pos:'con', want:'TO ORDER OF SAMPLE BANK PUBLIC COMPANY LIMITED, TEST CITY'},'TO ORDER OF SAMPLE BANK PUBLIC COM PANY LTD, TEST CITY',false)==='minor'&&DOC.blkAiMinor({id:'consignee', pos:'con', want:'TO ORDER OF SAMPLE BANK LIMITED, BEN TRE BRANCH'},'TO ORDER OF SAMPLE BANK LTD, BENTRE BRANCH',false)==='minor','略語 + 空白 の両方 = △ (v0.48.6: 略語 = LTD · THE の有無は ✗ なので例から外した)');
+ok(DOC.blkAiMinor({id:'consignee', pos:'con', want:'TO THE ORDER OF SAMPLE BANK PUBLIC COMPANY LIMITED, TEST CITY'},'TO ORDER OF SAMPLE BANK PUBLIC COM PANY LIMITED, TEST CITY',false)==='','THE 抜け + 空白 = △ にしない (v0.48.6 결정 #19)');
 ok(DOC.blkAiMinor({id:'consignee', pos:'con', want:'TO THE ORDER OF SAMPLE BANK SEOUL'},'TO THE ORDER OF SAMPLE BANK',false)===''&&DOC.blkAiMinor({id:'x', pos:'con', want:'SAMPLE BANK, 9TH FLOOR'},'SAMPLE BANK,9TH FL',false)==='','都市名がない · FL (S/I が FLOOR) = ✗ のまま');
 console.log('FD 実例で見つけた 誤 ✗');
 { const c=DOC.fdcCross({hsLc:'4707 20 00 AND 4707 30 00'},{IV:'INVOICE\nHS CODE: 4707 30 00\n',BL:'B/L\nHS CODE 4707 20 00'}); ok(c.filter(x=>/^x_hs_/.test(x.id)).length===2&&c.filter(x=>/^x_hs_/.test(x.id)).every(x=>x.ok===true),'L/C の HS 候補 全部 (どれか 1 つ) = ✓',c);
