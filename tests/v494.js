@@ -5,7 +5,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24h').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.4.1 (R24H): R24H 바뀜 되돌린 꼴 */
 const X=require('./fake'), R=require('./r24g'), PR=require('./acl_fx/pdfread');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
