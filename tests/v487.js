@@ -28,7 +28,7 @@ ok((HTML.match(/L\/C の案（メール）— 保存しません/g)||[]).length=
 const LCP=await BF.mkPdf([[{x:40,y:60,t:'ISSUE OF A DOCUMENTARY CREDIT'},{x:40,y:80,t:':20: DOCUMENTARY CREDIT NUMBER TESTLC2699001'},{x:40,y:100,t:':27: SEQUENCE OF TOTAL 1/1'},{x:40,y:120,t:':50: APPLICANT SAMPLE BUYER CO LTD'}]]);
 const SCAN=await BF.mkPdf([[]]);
 const OTH=await BF.mkPdf([[{x:40,y:60,t:'SAMPLE BUYER CO LTD REVISED TERMS FOR REFERENCE'}]]);
-const W=X.world(); const w=await X.page(W,{...INIT, html:HFILE, ls:{doc_tool_who:'all'}}); w.pdfjsLib=R.pdfjsForWindow();
+const W=X.world(); const w=await X.page(W,{...INIT, html:require('./r24c').tmp(), ls:{doc_tool_who:'all'}});   /* v0.49.0 (R24C): 保存の入口 の帯 (v490.js) を 되돌린 꼴 (임시 파일) で */ w.pdfjsLib=R.pdfjsForWindow();
 await X.until(()=>w.eval('typeof saveProcess==="function"'),5000).catch(()=>{});
 w.eval("window.__LCP=[]; lcProcess=(o=>async(r,lk)=>{ window.__LCP.push(r.name); r.res='LCP'; return r; })(lcProcess)");   /* L/C 판독 길 = 부른 것만 기록 (판독 · 저장 0) */
 let n=900; const run=async(src, name, bytes)=>{ w.__O={src, name, attName:name, subject:'', mailId:src==='置いた'?'':'m'+n, at:new Date().toISOString(), id:++n}; w.__O.bytes=Uint8Array.from(bytes).buffer; await w.eval('saveProcess(window.__O)'); return w.__O; };

@@ -14,7 +14,7 @@ const fsrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; cons
 const V=DOC.V474||{};
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[4-9]|48)(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[4-9]|48|49)(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터');
 ok(DOC.V474&&['reqExpJa','wantJa','reqView','reqNeed','reqLcOk','lcPoints','siMergeRows','lcDupMsg','lcOrigNote','otherLcAsk'].every(k=>typeof DOC[k]==='function'),'DOC 에 V474 · 새 함수');
 
 /* 가짜 요구사항 표 (lc_req/1 꼴 · TEST) */
@@ -120,7 +120,7 @@ if(prev){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAl
   const a=fns(prev), b=require('./r9').fns(fns(HTML)), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined), added=Object.keys(b).filter(k=>a[k]===undefined);
   const ALLOW=['doc-app:renderSide','doc-app:draw','doc-app:blFormTodo','doc-app:reqHtml','doc-app:certHtml','doc-app:reqBind','doc-app:insFieldHtml','doc-app:insRender','doc-app:flowTabHtml','doc-app:fdcHtml','doc-app:siTabHtml','doc-app:siPills','doc-app:siTabAfter','doc-app:saveProcess','doc-app:lcJudge','doc-app:lcNeedRead','doc-app:renderInbox'];
   const ADD=['doc-core:reqExpJa','doc-core:reqView','doc-core:reqNeed','doc-core:reqLcOk','doc-core:lcPoints','doc-core:siMergeRows','doc-core:lcOrigNote','doc-app:siRecHas'];
-  const later=/version:'0\.(?:48|47\.[5-9])/.test(HTML);
+  const later=/version:'0\.(?:49|48|47\.[5-9])/.test(HTML);
   if(!later) ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length&&added.every(k=>ADD.indexOf(k)>=0),'바뀐 함수 · 더한 함수 = 이 판의 것만 (화면 · 판단 표시)',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone,added:added.filter(k=>ADD.indexOf(k)<0)});
   else ok(ADD.every(k=>b[k]),'(뒤 판) R2C 의 함수가 들어 있음');
   const W8=['siWrite','siWrite0','dvWrite','siExecute','siRun','siLoadSaved','saveDo','saveLog','saveRemember','lcSaveDo','lcScanAnswer','autoRecord','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','mailDraftBuild','mailDraftLog','stateWrite','saveAutoPass','saveDupLog','lcAfterSave','autoUndo','chainReqItems'];

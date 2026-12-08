@@ -3,14 +3,14 @@
    V5 ETD 옆 「B/L · 計画」 표시 0 · Part ② S/I ↔ L/C 차이 = 今日やること (乙仲 下書き 0) · Part ③ 이어짐 꼴 3 가지 · v0.46 ↔ v0.47 바뀐 함수 */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24c').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.0 (R24C · 決定 #29): Draft 근거 = 빨강 0 (v490.js) — 되돌린 꼴로 옛 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const HEAD='BILL OF LADING  B/L NO. TEST0001\nSHIPPER\nTEST SHIPPER CO\nCONSIGNEE\nTO ORDER\nNOTIFY PARTY\nTEST NOTIFY CO\n';
 const BL=b=>DOC.blkDocText(HEAD+b), one=(txt,it)=>DOC.blkRun([it], BL(txt)).items[0];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[78](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[78](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.47 (title · CFG) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[789](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[789](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.47 (title · CFG) · 푸터');
 ok(typeof DOC.blkV47==='function'&&typeof DOC.stageRank==='function'&&DOC.V47,'DOC 에 V47 · blkV47 · stageRank');
 
 console.log('V1 (N123) 본선 · 컨테이너 · BKG 다름 = ✗');

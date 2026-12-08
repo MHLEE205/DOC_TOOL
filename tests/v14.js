@@ -6,7 +6,7 @@
    5 속도 (폴더 = $batch 20 개씩 · 안은 GET 만 · 실패 → 1 건씩 · 이 브라우저에 기억 → 두 번째는 바뀐 폴더만) */
 const fs=require('fs'),path=require('path');
 const X=require('./fake'), ENG=require('./engine'), FX=require('./acl_fx/fixtures'), N=require('./acl_fx/fake_naccs'), PR=require('./acl_fx/pdfread');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=require('./r24c').tmp(), HTML=require('./r24c').html(fs.readFileSync(process.argv[2]||path.join(__dirname,'../index.html'),'utf8'));   /* v0.49.0 (R24C): 保存の入口 の帯 · 表の高さ (v490.js) を 되돌린 꼴로 옛 화면 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const E=ENG.engine(HTML); DOC.useAclEngine(E);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };

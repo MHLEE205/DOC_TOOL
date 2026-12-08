@@ -8,8 +8,9 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24c').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.0 (R24C): R24C 바뀜 (v490.js) 을 되돌린 꼴로 v0.48.9 시험 */
 const X=require('./fake'), R24B=require('./r24b');
+{ const _pg=X.page; X.page=(W,o)=>_pg(W,Object.assign({html:require('./r24c').tmp()},o||{})); }   /* v0.49.0 (R24C): 화면 시험도 되돌린 꼴 (임시 파일) */
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','30e1982:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}

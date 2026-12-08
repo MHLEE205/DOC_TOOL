@@ -15,7 +15,7 @@ const FVK='@OData.Community.Display.V1.FormattedValue', V=DOC.V473||{};
 const VER=(HTML.match(/version:'([\d.]+)'/)||[])[1];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[3-9]|48)(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[3-9]|48|49)(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
 ok(DOC.V473&&['insItems','insCif','verOf','verNewer','d01Index','lcDraftName','saveDupKey','saveDupMerge'].every(k=>typeof DOC[k]==='function'),'DOC 에 V473 · 새 함수');
 
 console.log('Part 0 H1 — 모든 S/I 明細 (sino 순 · D-04 v2.2)');
@@ -139,7 +139,7 @@ if(prev){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAl
   const a=fns(prev), b=require('./r9').fns(fns(HTML)), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined), added=Object.keys(b).filter(k=>a[k]===undefined);
   const ALLOW=['doc-core:judgeCt','doc-core:siState38','doc-core:ttRecommend','doc-core:ttTodo','doc-core:insPlan','doc-app:loadLcFiles','doc-app:ctRow','doc-app:renderWho','doc-app:v8Next','doc-app:renderCtTable','doc-app:insRender','doc-app:insTabAfter','doc-app:cpTrialStatsModal','doc-app:autoRefresh','doc-app:saveMailScan','doc-app:renderInbox','doc-app:saveClassify','doc-app:saveProcess','doc-app:lcJudge'];
   const ADD=['doc-core:insItems','doc-core:insCif','doc-core:d01Index','doc-core:saveDupMerge','doc-app:verCheck','doc-app:renderNewVer','doc-app:loadD01','doc-app:insPrices','doc-app:saveDupLog','doc-app:saveCompare'];
-  const v48=/version:'0\.(?:48|47\.[4-9])/.test(HTML);   /* v0.47.4: R2C 의 변경도 있음 → R2B 함수가 들어 있는지만 (R2C 는 v474.js) */
+  const v48=/version:'0\.(?:49|48|47\.[4-9])/.test(HTML);   /* v0.47.4: R2C 의 변경도 있음 → R2B 함수가 들어 있는지만 (R2C 는 v474.js) */
   if(!v48) ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length&&added.every(k=>ADD.indexOf(k)>=0),'바뀐 함수 · 더한 함수 = 이 판의 것만',{changed:changed.filter(k=>ALLOW.indexOf(k)<0),gone,added:added.filter(k=>ADD.indexOf(k)<0)});
   else ok(ADD.every(k=>b[k]),'(v0.48) R2B 의 함수가 들어 있음');
   const W8=['siWrite','siWrite0','dvWrite','siExecute','siRun','siLoadSaved','saveDo','saveLog','saveRemember','lcSaveDo','lcScanAnswer','autoRecord','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','stateWrite','saveAutoPass'];

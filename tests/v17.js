@@ -3,7 +3,7 @@
    B9 保存の入口 FD · TO BANK · IV · PL · F1 待ち / 未 · F2 保険 · F4 일본 시간 · F6 L/C 요약 · F8 実例 · 1-2 문구 표 각 줄 */
 const fs=require('fs'),path=require('path'),nodeCrypto=require('crypto');
 const X=require('./fake'), ENG=require('./engine'), R=require('./acl_fx/pdfread'), BF=require('./bl_fx/draft');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=require('./r24c').tmp(), HTML=require('./r24c').html(fs.readFileSync(process.argv[2]||path.join(__dirname,'../index.html'),'utf8'));   /* v0.49.0 (R24C): 保存の入口 の帯 · 表の高さ (v490.js) を 되돌린 꼴로 옛 화면 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const E=ENG.engine(HTML); DOC.useAclEngine(E);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };

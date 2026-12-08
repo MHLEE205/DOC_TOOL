@@ -5,7 +5,7 @@
    8 확인 → 저장 (새 파일만 · 409 → 다음 이름 다시 제안) · 9 저장 기록 (1 건 = 새 파일 1 개) · 10 자동 저장 스위치 = 기본 끔 (관리자만) · 11 쓰기 범위 grep */
 const fs=require('fs'),path=require('path'),nodeCrypto=require('crypto');
 const X=require('./fake'), ENG=require('./engine'), FX=require('./acl_fx/fixtures'), N=require('./acl_fx/fake_naccs'), R=require('./acl_fx/pdfread');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=require('./r24c').tmp(), HTML=require('./r24c').html(fs.readFileSync(process.argv[2]||path.join(__dirname,'../index.html'),'utf8'));   /* v0.49.0 (R24C): 保存の入口 の帯 · 表の高さ (v490.js) を 되돌린 꼴로 옛 화면 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const E=ENG.engine(HTML); DOC.useAclEngine(E);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };

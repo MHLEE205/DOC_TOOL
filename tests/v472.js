@@ -13,7 +13,7 @@ const G=(p,n)=>(p+'00000000').slice(0,8)+'-0000-4000-8000-'+String(n).padStart(1
 const VER=(HTML.match(/version:'([\d.]+)'/)||[])[1];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[78](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[78](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
+ok(/<title>LEENAI D-00 書類ツール v0\.4[789](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[789](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
 ok(DOC.V472&&typeof DOC.siRecOld==='function'&&typeof DOC.siRecKind==='function','DOC 에 V472 · siRecOld · siRecKind');
 
 console.log('① 옛 저장본 판별 (siRecOld)');
@@ -120,7 +120,7 @@ if(prev){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAl
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };
   const a=fns(prev), b=require('./r9').fns(fns(HTML)), changed=Object.keys(b).filter(k=>a[k]!==undefined&&a[k]!==b[k]), gone=Object.keys(a).filter(k=>b[k]===undefined), added=Object.keys(b).filter(k=>a[k]===undefined);
   const ALLOW=['doc-core:siState38','doc-app:siTabHtml','doc-app:siTabAfter'], ADD=['doc-core:siRecKind','doc-core:siRecOld'];
-  const v48=/version:'0\.(?:48|47\.[3-9])/.test(HTML);   /* v0.47.3: R2B の変更もある → この版 (R2A) の関数が入っていることだけ (R2B は v473.js) */   // wip/R2 (v0.48) = R2 の変更もある → この版の 3 関数が入っていることだけ
+  const v48=/version:'0\.(?:49|48|47\.[3-9])/.test(HTML);   /* v0.47.3: R2B の変更もある → この版 (R2A) の関数が入っていることだけ (R2B は v473.js) */   // wip/R2 (v0.48) = R2 の変更もある → この版の 3 関数が入っていることだけ
   if(!v48) ok(changed.every(k=>ALLOW.indexOf(k)>=0)&&!gone.length&&added.every(k=>ADD.indexOf(k)>=0),'바뀐 함수 = siState38 · siTabHtml · siTabAfter · 더한 함수 = siRecKind · siRecOld 만',{changed,gone,added});
   else ok(ADD.every(k=>b[k])&&ALLOW.every(k=>changed.indexOf(k)>=0),'(v0.48) R2A 의 함수가 들어 있음',{changed});
   ['siWrite','siWrite0','dvWrite','siExecute','siRun','siLoadSaved','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave'].forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
