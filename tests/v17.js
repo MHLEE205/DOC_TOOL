@@ -151,7 +151,7 @@ function world17(){
   w.eval('openSettings()'); ok(/S\/I 推薦で使います（このパソコンのブラウザだけに保存）/.test(txt(w,'dtModalBox'))&&!/P3|a1_bench|D-01/.test(txt(w,'dtModalBox')),'F9 API 키 설명 (P3 · a1_bench 없음)'); w.eval('closeModal()');
   /* F10 保存の入口 */
   await X.until(()=>w.eval('SAVE.mailSt')==='ok'||w.eval('SAVE.mailSt')==='error',20000);
-  ok(/新しい書類 \d+ 件（直近 5 営業日のメールを確認 · \d\d:\d\d）/.test(txt(w,'dtInbox')),'F10 「新しい書類 0 件（直近 5 営業日のメールを確認 · 21:58）」',txt(w,'dtInbox').slice(0,120));
+  ok(/新しい書類 \d+ 件/.test(txt(w,'dtInbox'))&&/^直近 5 営業日のメールを確認 · \d\d:\d\d$/.test(w.document.getElementById('dtSvFold').title),'F10 「新しい書類 0 件（直近 5 営業日のメールを確認 · 21:58）」',txt(w,'dtInbox').slice(0,120));
   /* D3 */
   ok(/'確認しました'|>確認しました</.test(HTML)&&!/>確認した</.test(HTML),'D3 「確認しました」');
   w.close(); }

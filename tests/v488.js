@@ -8,7 +8,8 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.48.9 (R24B): R24B 바뀜을 되돌린 꼴로 v0.48.8 시험 */
+const HF24B=path.join(require('os').tmpdir(),'doc_tool_r24b_'+process.pid+'.html'); fs.writeFileSync(HF24B,HTML); process.on('exit',()=>{ try{ fs.unlinkSync(HF24B); }catch(e){} });
 const X=require('./fake'), R24=require('./r24');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -19,7 +20,7 @@ console.log('버전 · 푸터');
 ok(/<title>LEENAI D-00 書類ツール v0\.48\.8<\/title>/.test(HTML)&&(HTML.match(/version:'0\.48\.8'/g)||[]).length===1,'버전 0.48.8 (title · CFG 1 곳)');
 ok(/✦ Powered by LEENAI Automation System/.test(HTML),'푸터 ✦');
 
-const W=X.world(); const w=await X.page(W,{ls:{doc_tool_who:'all', doc_tool_board_v28:'main'}}); const d=w.document, ev=s=>w.eval(s);
+const W=X.world(); const w=await X.page(W,{html:HF24B, ls:{doc_tool_who:'all', doc_tool_board_v28:'main'}}); const d=w.document, ev=s=>w.eval(s);
 await X.until(()=>d.querySelectorAll('#dtTable tbody tr.v8-r[data-row=iv]').length>0,10000);
 const V=ev('DOC.V28'), SH=ev('DOC.V488.SHORT');
 eq(SH,{customs:'通',acl:'AC',bl:'BL',depo:'DE',ins:'保',rr:'RR',fd:'FD'},'(a) DOC.V488.SHORT = 지시서 그대로 (한 곳)');

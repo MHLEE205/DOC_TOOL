@@ -2,7 +2,7 @@
    A1 자동 저장 조건 · A2 같은 묶음 · A3 取り消す 문지기 / B1 ~ B8 / 띠 / D1 ~ D4 / Part ⑤ NAMSUNG · PAN OCEAN / Part ⑥ L/C 공장 */
 const fs=require('fs'),path=require('path');
 const X=require('./fake');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.48.9 (R24B): 帯 · 振込 · DEP の 바뀜 (v489.js) 을 되돌린 꼴로 옛 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -109,7 +109,7 @@ ok(/await spPut\(bp, JSON\.stringify\(\{contract:no, contract_id:id, at, user:lo
 
 console.log('화면 (가짜 세계)');
 const W=X.world();
-const w=await X.page(W,{first:true, ls:{doc_tool_who:'all'}}); const d=w.document, ev=s=>w.eval(s);
+const w=await X.page(W,{html:require('./r24b').tmp(), first:true, ls:{doc_tool_who:'all'}}); const d=w.document, ev=s=>w.eval(s);
 await X.until(()=>ev('TODO.mailSt')==='ok'||ev('TODO.mailSt')==='error',20000).catch(()=>{}); await X.until(()=>/読み込み完了/.test(ev('S.doneMsg')||''),20000).catch(()=>{}); await X.sleep(400); ev('render()'); await X.sleep(100);
 ok(!d.querySelector('#dtTable select[data-f=furikomi]')&&!!d.querySelector('#dtTable .v34-auto'),'D1 振込 = 고르는 칸 없이 글자');
 ok(!d.querySelector('#dtTable tr.v8-r[data-row=ct]'),'B2 Invoice 화면에 계약 줄 없음');

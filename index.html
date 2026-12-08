@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.8</title>
+<title>LEENAI D-00 書類ツール v0.48.9</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -310,6 +310,7 @@ button.st:hover{border-color:currentColor}
 .v8-iv{line-height:1.25}.v8-iv .dt-link{display:block;font-weight:700;padding:0;font-size:13px;color:var(--v8-link);white-space:nowrap;text-align:left}.v8-ct{display:block;color:var(--v8-sub);font-size:12px;white-space:nowrap}
 .v8-sub{color:var(--v8-sub);font-size:12px}
 .v8-t th.v8-s,.v8-t td.v8-s{text-align:center;padding:4px 3px}.v8-t th.v8-s0,.v8-t td.v8-s0{border-left:1px solid var(--border)}.v8-t th.v8-s6,.v8-t td.v8-s6{border-right:1px solid var(--border)}
+.v8-t th.v8-pk,.v8-t td.v8-pk{text-align:center;padding:4px 3px}   /* v0.48.9 (R24B · 決定 #26): 振込 の欄 = 段階の欄と同じ (印 1 つ) */
 .mk{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-size:13px;border:0;padding:0;font-family:inherit;line-height:1;vertical-align:middle}
 button.mk{cursor:pointer}button.mk:hover{outline:2px solid var(--v8-line)}
 .mk.sm{width:18px;height:18px;font-size:12px;border-radius:4px}
@@ -1039,6 +1040,19 @@ const DOC = (()=>{
   function mailLcName(name, fm, kind){ const k=kind||{}; return V36.SCAN_NAME.test(String(name||''))&&fm!=='NACCS'&&fm!=='BLDRAFT'&&!k.skip&&(k.key==='X'||(k.key==='BL'&&!V487.BL_WORD.test(String(name||'')))); }
   /* v0.48.8 (R24 · REQ-5 · 決定 #23): 左の一覧の見出し = 短い名前 (決定 #23 · 正式な名前 = V28.ST_HEAD の title) */
   const V488 = {SHORT:{customs:'通', acl:'AC', bl:'BL', depo:'DE', ins:'保', rr:'RR', fd:'FD'}};
+  /* v0.48.9 (R24B · 決定 #24 · #25 · #26): メールの重なり 10 分 · 帯の印の説明 (短い名前 1 行) · 振込 · DEP の欄 = 印 1 つ (日付 · 意味 = title) */
+  const V489 = {MAIL_OVERLAP:10*60e3, KEY:[['ok','✓','済'],['now','●','今やる'],['ng','◆','相違'],['wait','◐','待ち'],['todo','○','まだ']],
+    PAY_OK:'振込 確認 {d}（{s}）', PAY_PLAN:'振込 予定 {d}（COMPASS）', PAY_POST:'振込 後払い', PAY_NONE:'振込 まだ（COMPASS の支払日 · 振込のメールなし）', DEP_OK:'Deposit 確認メール {d}', DEP_REQ:'Deposit 依頼メール {d}（返信待ち）', MAN:'入力: {v}'};
+  /* 振込 = autoPay の判定 → 印 (✓ 確認 · ○ 予定 / まだ · ― 後払い) · 判定が無く 人が入れた値 = 同じ印 (title = 入力) */
+  function payMk(a, cur){ const A=a||{}, md=d=>String(d||'').slice(5).replace('-','/');
+    if(A.post) return {s:'na', tip:V489.PAY_POST};
+    if(A.val) return {s:'done', tip:V489.PAY_OK.replace('{d}',md(A.d)).replace('{s}',A.by==='mail'?'メール':'COMPASS')};
+    if(cur&&cur!=='未') return {s:'done', tip:V489.MAN.replace('{v}',cur), man:true};
+    return A.plan?{s:'not', tip:V489.PAY_PLAN.replace('{d}',md(A.d))}:{s:'not', tip:V489.PAY_NONE}; }
+  /* DEP (ベトナム) = autoDep の判定 1 つ → 印 (✓ 確認 · ◐ 依頼中) · 無ければ 入力の値 · どちらも無い = null (段階の印のまま) · ベトナムでない = null */
+  function depMk(a, cur){ if(!a) return null; const d=(String(a.txt||'').match(/\d{2}\/\d{2}/)||[''])[0];
+    if(a.val==='確認') return {s:'done', tip:V489.DEP_OK.replace('{d}',d)}; if(a.val==='依頼中') return {s:'wait', tip:V489.DEP_REQ.replace('{d}',d)};
+    if(cur==='確認'||cur==='依頼中') return {s:cur==='確認'?'done':'wait', tip:V489.MAN.replace('{v}',cur), man:true}; return null; }
 
   /* ══════════ v0.47.3 (指示書 R2B · 決定 #10 ~ #12) — 保険タブ (D-04 v2.2 の明細 · CIF 自動) · 新しい版の帯 · 担当の名前 · 期限なし · D-01 で読んだ L/C · 保存の入口の言葉 · S/I 推薦の 不明 2 つ ══════════ */
   const V473 = { CIF_AUTO:'CIF 自動 (N/W × 単価) · 手で直せます', TT_NOLC:'T/T（L/C なし）— 国の既定の値と COMPASS で作りました',
@@ -4034,7 +4048,7 @@ const DOC = (()=>{
     const r=String((j&&j.reason)||'');
     if(!j||j.kind!==V48R3.KINDS[m[1]]||j.schema!==V48R3.SCHEMA[m[1]]||+j.no!==+m[3]||!r.trim()||/[\r\n]/.test(r)||r.length>V48R3.REASON_MAX||String(j.question||'').length>V48R3.Q_MAX||(j.iv&&!V48.IV_RE.test(String(j.iv)))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('依頼の形が違います');
     return m[1]; }
-  return {/* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -4191,7 +4205,7 @@ async function loadAll(){
     const need=list.filter(iv=>!hit.has(iv)&&v29NeedIv(iv)); S.skipN=list.filter(iv=>!hit.has(iv)&&!v29NeedIv(iv)).length; let k=0;   // v0.29 (U14 ③): FD 済 · 畳んだ行 (その先) は読まない (開いたとき · 押したとき)
     prog('読み込み中 — Invoice フォルダ '+need.length+' 件（前回のまま '+hit.size+' 件）');
     const foldP=loadFoldersBatch(need, seq, n=>{ k=n; prog('読み込み中 '+k+' / '+need.length+' (Invoice フォルダ · 前回のまま '+hit.size+' 件)'); renderSoon(); }).then(()=>{ if(seq===S.loadSeq) folderCacheSave(list); });
-    TODO.mailSeq++; const mailP=Promise.all([loadTodoMail(TODO.mailSeq), foldP.then(()=>{ if(seq===S.loadSeq){ SAVE.started=true; return saveMailScan(); } })]);   // 保存の入口 = フォルダを読んだ後 (同じファイルかを見る) · 今日やることのメールと並べて (添付は 2 本ずつ)
+    TODO.mailSeq++; const mailP=Promise.all([loadTodoMail(TODO.mailSeq), foldP.then(()=>{ if(seq===S.loadSeq){ SAVE.started=true; return saveMailScan(0, true); } })]);   // 保存の入口 = フォルダを読んだ後 (同じファイルかを見る) · 今日やることのメールと並べて (添付は 2 本ずつ)
     await foldP; if(seq!==S.loadSeq) return;
     await ptP; if(seq!==S.loadSeq) return; await loadPortalFolders(seq).catch(()=>{}); if(seq!==S.loadSeq) return;   // v0.16: PORTAL の行で まだ読んでいない Invoice フォルダ
     await restP; if(seq!==S.loadSeq) return;
@@ -4698,6 +4712,15 @@ function v34Auto(x, f, a, cur){ const V=DOC.V34, def=f==='dep'?'未':'未'; let 
   if(!(a&&a.val)&&!(a&&a.post)&&cur&&cur!==def){ t=V.MAN.replace('{v}',cur); cls+=' v34-man'; }
   if(!t) t=f==='dep'?'':'—';
   return '<span class="'+cls+'" title="'+esc(a&&a.by?('書類ツールの判定 ('+a.by+')'):'')+'">'+esc(t)+'</span>'+(a&&a.post?'':'<button class="v34-fix" data-ptfix="'+esc(x.ivRaw+'|'+f)+'" title="違うときだけ">'+esc(V.FIX)+'</button>'); }
+/* v0.48.9 (R24B · 決定 #26): 表の 振込 · DEP = 印 1 つ (段階の欄と同じ形 · 同じ幅) · 日付 · 意味 = title · iv があれば 押すと その段階のタブ */
+function v489Mk(m, iv, tab){ const k=DOC.V28.MK[m.s]||DOC.V28.MK.unk, t=' title="'+esc(m.tip)+'" aria-label="'+esc(m.tip)+'"';
+  return iv?'<button class="mk mk-'+k[0]+'"'+t+' data-iv="'+esc(iv)+'" data-tab="'+esc(tab)+'">'+esc(k[1])+'</button>':'<span class="mk mk-'+k[0]+'"'+t+'>'+esc(k[1])+'</span>'; }
+/* 詳細の画面 — 振込 · DEP = 印 + 字 + 「直す」 (押すと 今までの選ぶ欄 · 保存 = 今まで通り PORTAL ptSaveUi) */
+function v489Sum(b){ let x=null; try{ x=ptRowOf(b); }catch(e){ return ''; } if(!x||!x.ivRaw) return ''; const P=DOC.PT, sp=x.sp||P.DEF;
+  const one=(f,lab,a,cur,m)=>'<div data-v489="'+f+'"><div class="k">'+esc(lab)+'</div><div class="v">'+(m?v489Mk(m)+' ':'')+(ptFixOn(x.ivRaw,f)&&!(a&&a.post)?(f==='dep'?v8Sel(x,'dep',P.DEP_OPTS,DOC.ptDep(sp,null,true).val):v8Sel(x,'furikomi',P.FURI_OPTS,P.FURI_OPTS.indexOf(sp.furikomi)>=0?sp.furikomi:'未')):v34Auto(x,f,a,cur))+'</div></div>';
+  return one('furikomi','振込',x.apay,sp.furikomi,DOC.payMk(x.apay,sp.furikomi))+(x.vn?one('dep','DEP',x.adep,sp.dep,DOC.depMk(x.adep,sp.dep)):''); }
+function v489SumBind(el){ if(!el) return; el.querySelectorAll('button[data-ptfix]').forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); S.ptFix[b.dataset.ptfix]=1; renderIvSum(); }; });
+  el.querySelectorAll('select[data-pt]').forEach(sl=>{ sl.onchange=async()=>{ await ptSaveUi(sl, sl.dataset.pt, sl.dataset.f, sl.value); if(S.cur&&S.cur.type==='iv') renderIvSum(); }; }); }
 const v8Sel = (x,f,opts,val) => '<select class="dt-in" data-pt="'+esc(x.ivRaw)+'" data-f="'+f+'" aria-label="'+esc(f)+'">'+opts.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
 /* 次にやること — 今日やること の その行の文 + 期限 · 小さいボタン (済にする N10 · 下書き · ファイル名の判断) */
 function v8Plus(o){ const L=DOC.cellPlus(o&&o.x&&o.x.r&&o.x.r.cells, o&&o.t); return L.length?'<span class="v34-plus" title="'+esc(DOC.V34.PLUS_TIP)+'">'+esc(DOC.V34.PLUS.replace('{s}',L.join(' · ')))+'</span>':''; }   /* v0.34 (N56-6) */
@@ -4715,7 +4738,7 @@ const v8Band = p => p?DOC.bandOf(p.group):'';
 function v8IvRowH(o){ const x=o.x, P=DOC.PT, sp=x.sp||P.DEF, noIv=!x.ivRaw, dS=v=>DOC.ptDateS(v,S.today), cells=(x.r&&x.r.cells)||{}, bd=v8Band(o.prim), vessel=(x.b&&x.b.cr49f_main_ship_name)||'';
   const st=DOC.V28.ST_HEAD.map(([k,n],j)=>{ const c=cells[k]; let h=!c?'<span class="mk mk-na">―</span>':c.s==='na'||c.s==='load'?v8Mk(c,n):v8Mk(c,n,'data-iv="'+esc(x.iv)+'" data-tab="'+k+'"'), on=false;
     if(k==='customs'&&!noIv){ const ts=ptTsCell(x); if(/^<input/.test(ts)){ h=ts; on=/ checked/.test(ts); } }   // v0.29 (U13): チェック 1 つ
-    if(k==='depo'&&!noIv&&x.vn){ const dep=DOC.ptDep(x.sp, c, x.vn); h+=(ptFixOn(x.ivRaw,'dep')?v8Sel(x,'dep',P.DEP_OPTS,dep.val):v34Auto(x,'dep',x.adep,sp.dep)); }   /* v0.34 (N58): DEP = 字 · 「直す」 で選ぶ */
+    if(k==='depo'&&!noIv&&x.vn){ const m=DOC.depMk(x.adep, sp.dep); if(m) h=v489Mk(m, x.iv, k); }   /* v0.48.9 (R24B · 決定 #26): DEP = 印 1 つ (autoDep の判定 · 無ければ 入力の値 · どちらも無ければ 段階の印) · 日付 = title · 「直す」 = 詳細の画面 */
     return '<td class="v8-s v8-s'+j+(on?' v8-ts-on':'')+'" data-c="st">'+h+'</td>'; }).join('');
   const fd=noIv?'—':'<input type="date" class="dt-in'+(sp.fd_date&&String(sp.fd_date).slice(0,10)===v8Today()?' v8-today':'')+'" data-pt="'+esc(x.ivRaw)+'" data-f="fd_date" value="'+esc(sp.fd_date||'')+'" aria-label="FD送付日">'+
     (x.prop?'<button class="pt-prop" data-pt-prop="'+esc(x.ivRaw)+'" data-date="'+esc(x.prop.date)+'" title="'+esc('TOOL が見つけた FD 送付 ('+x.prop.src+') '+DOC.ptDate(x.prop.date)+' — 押すと入力します')+'">提案 '+esc(dS(x.prop.date))+'</button>':'');
@@ -4724,15 +4747,15 @@ function v8IvRowH(o){ const x=o.x, P=DOC.PT, sp=x.sp||P.DEF, noIv=!x.ivRaw, dS=v
     '<td class="m" data-c="etd">'+v8D(x.etd,dS(x.etd))+''+'</td><td class="m m2" data-c="eta">'+v8D(x.eta,dS(x.eta))+'</td><td class="m" data-c="cut">'+v8D(x.cut,dS(x.cut))+'</td><td data-c="pol" title="'+esc(x.pol)+'">'+esc(x.pol)+'</td>'+
     '<td class="v8-iv" data-c="iv">'+(x.iv?'<button class="dt-link" data-iv="'+esc(x.iv)+'" data-tab="" title="'+esc(tip)+'">'+esc(x.ivRaw)+'</button>':'<span>—</span>')+'<span class="v8-ct">'+esc(x.ct||'—')+(x.r&&x.r.vchg.length?' · 本船変更':'')+'</span></td>'+
     '<td class="m" data-c="bkg">'+esc(x.bkg)+'</td><td data-c="ship" title="'+esc(x.ship+(vessel?' '+vessel:''))+'">'+esc(x.ship)+(vessel?' <span class="v8-sub">'+esc(vessel)+'</span>':'')+'</td><td data-c="staff">'+v8Staff(x.staff, x.pstaff)+'</td>'+st+v8Next(o)+
-    '<td data-c="pay">'+(noIv?'—':ptFixOn(x.ivRaw,'furikomi')&&!(x.apay&&x.apay.post)?v8Sel(x,'furikomi',P.FURI_OPTS,P.FURI_OPTS.indexOf(sp.furikomi)>=0?sp.furikomi:'未'):v34Auto(x,'furikomi',x.apay,sp.furikomi))+'</td><td data-c="fd">'+fd+'</td>'+
+    '<td class="v8-pk" data-c="pay">'+(noIv?'—':v489Mk(DOC.payMk(x.apay, sp.furikomi)))+'</td><td data-c="fd">'+fd+'</td>'+
     '<td data-c="memo">'+(noIv?'—':'<input type="text" class="dt-in pt-note" data-pt="'+esc(x.ivRaw)+'" data-f="fd_note" value="'+esc(sp.fd_note||'')+'" placeholder="メモ" maxlength="'+P.NOTE_MAX+'" aria-label="備考">')+'</td></tr>'; }
 /* 契約の行 (N27 · S/I 確認 など 契約に 1 行) — Invoice の欄 = 契約番号 (太字) · 下 = その契約の Invoice */
 function v8CtTodoRowH(o){ const r=o.r, bd=v8Band(r), d=o.key.cut?DOC.ptDateS(o.key.cut,S.today):'—';
   return '<tr class="v8-r" data-row="ct" data-id="'+esc(r.ctId||'')+'"><td class="v8-bd'+(bd?' b-'+bd:'')+'"></td><td class="m" data-c="etd">—</td><td class="m" data-c="eta"></td><td class="m" data-c="cut">'+v8D(o.key.cut,d)+'</td><td data-c="pol"></td>'+
     '<td class="v8-iv" data-c="iv"><button class="dt-link" data-ct="'+esc(r.ctId||'')+'" data-tab="si">'+esc(r.ctRow.no)+'</button><span class="v8-ct" title="'+esc(r.ctRow.ivs.join(' · '))+'">'+esc(DOC.ctIvsLabel(r.ctRow.ivs)||'契約')+'</span></td>'+
-    '<td data-c="bkg"></td><td data-c="ship">'+esc(r.carrier||'')+'</td><td data-c="staff">'+v8Staff(r.staff)+'</td>'+DOC.V28.ST_HEAD.map((s,j)=>'<td class="v8-s v8-s'+j+'" data-c="st"></td>').join('')+v8Next(o)+'<td data-c="pay"></td><td data-c="fd"></td><td data-c="memo"></td></tr>'; }
+    '<td data-c="bkg"></td><td data-c="ship">'+esc(r.carrier||'')+'</td><td data-c="staff">'+v8Staff(r.staff)+'</td>'+DOC.V28.ST_HEAD.map((s,j)=>'<td class="v8-s v8-s'+j+'" data-c="st"></td>').join('')+v8Next(o)+'<td class="v8-pk" data-c="pay"></td><td data-c="fd"></td><td data-c="memo"></td></tr>'; }
 const v8Th = (k, l, src, cls) => '<th data-c="'+k+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+(src?'<sup>'+esc(src)+'</sup>':'')+'</th>';
-function v8IvHead(){ const C=DOC.V28.COLS, h=k=>{ const c=C.find(x=>x[0]===k); return v8Th(k,c[1],c[2]); };
+function v8IvHead(){ const C=DOC.V28.COLS, h=k=>{ const c=C.find(x=>x[0]===k); return v8Th(k,c[1],k==='pay'?'':c[2],k==='pay'?'v8-pk':''); };
   return '<tr><th class="v8-bd"></th>'+DOC.V29.COLS_IV.map(h).join('')+DOC.V28.ST_HEAD.map((s,j)=>'<th class="v8-s v8-s'+j+'" data-c="st">'+esc(s[1])+'</th>').join('')+['next','pay','fd','memo'].map(h).join('')+'</tr>'; }
 function v8Top(){ const el=$('dtTop'); if(!el) return; const now=TODO.asof!=null?TODO.asof:null;
   el.innerHTML=cpBannerHtml()+(now!=null?'<div class="dt-card td-asof">asof '+esc(DOC.dayOf(now)+' '+DOC.hmOf(now))+' の時点で計算しています（管理者 · 試験 · その時刻より前の信号だけ）</div>':'')+(TODO.mailSt==='error'?todoBannerHtml():'');
@@ -5011,10 +5034,10 @@ function renderIvSum(){
   const kv=(k,v,raw)=>'<div><div class="k">'+esc(k)+'</div><div class="v">'+(raw?v:esc(v||'—'))+'</div></div>';
   $('dtIvSum').innerHTML=kv('Invoice',r.iv)+kv('契約','<button class="dt-a" data-goct="'+esc(r.ctId)+'" style="font-size:14px;font-weight:500">'+esc(r.ct||'—')+'</button>',true)+kv('国',r.country)+
     kv('POL → POD',(S.pols[b._cr49f_region_japan_id_value]||'?')+' → '+(r.pod||'?'))+kv('ETD',r.etd)+
-    kv('条件',r.term)+kv('本船',b.cr49f_main_ship_name)+kv('コンテナ',b._cntr||'…')+'<div style="grid-column:span 2"><div class="k">L/C</div><div class="dt-row" style="gap:10px">'+lcLinks(r.ctId)+'</div></div>'+
+    kv('条件',r.term)+kv('本船',b.cr49f_main_ship_name)+kv('コンテナ',b._cntr||'…')+v489Sum(b)+'<div style="grid-column:span 2"><div class="k">L/C</div><div class="dt-row" style="gap:10px">'+lcLinks(r.ctId)+'</div></div>'+
     (r.vchg.length?'<div style="grid-column:span 5"><span class="dt-tag" style="margin:0">本船変更</span> <span class="dt-note">'+esc(r.vchg.join(' · '))+'</span></div>':'')+
     (()=>{ const L=ivFdDone(b)?ivRefLines(b):[]; return L.length?'<div style="grid-column:span 5"><span class="dt-tag" style="margin:0">参考</span> <span class="dt-note">'+esc(L.join(' / '))+'</span></div>':''; })();   // v0.17 (G3)
-  bindCommon($('dtIvSum'));
+  bindCommon($('dtIvSum')); v489SumBind($('dtIvSum'));   // v0.48.9 (R24B)
 }
 /* タブ — 状態の点 (現況板と同じ色) · 「いまここ」 = 済 でない最初のタブ (v0.2 형님 D1) */
 function tabsHtml(tabs, cells, now){
@@ -5374,6 +5397,7 @@ function openSettings(){
       '<label class="dt-row dt-chk"><input type="checkbox" id="dtPtAuto"'+(lsGet(DOC.V34.PT_AUTO_KEY,'1')==='1'?' checked':'')+'> 振込 · DEP を PORTAL に自動で書く（先の段階だけ · 人の値は下げない）</label></div></div>':'')+
     (S.me.admin?'<div><button class="dt-a" id="dtSignAdm">署名の画像の確認（管理者）</button></div><div><button class="dt-a" id="dtLrnAdm">'+esc(DOC.V44.LEARN_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtNoReq">'+esc(DOC.V40A.NOREQ_TITLE)+'（管理者）</button></div>':'')+   // v0.26 (N21)
     '<div><div style="font-weight:500;font-size:14px">'+esc(DOC.V38.L_TITLE)+'</div><div class="dt-note">'+esc(DOC.V38.L_NOTE)+'</div><div id="dtLearn" class="dt-note dt-tablewrap" style="margin-top:6px">…</div></div>'+   // v0.38 (N79 L5 · L6)
+    '<div><button class="dt-a" id="dtCpList" title="書類の確認項目の一覧 (なぜ必要か · 実例)">チェックポイント</button></div>'+   // v0.48.9 (R24B · 決定 #25)
     '<div><button class="dt-a" id="dtMaster">マスター設定を開く（担当者 · 書類担当）</button></div>'+
     '<div class="dt-actions"><button class="dt-btn" data-close="1">閉じる</button></div>');
   learnPanel();
@@ -5381,6 +5405,7 @@ function openSettings(){
   $('dtKeyDel').onclick=()=>{ try{ localStorage.removeItem(LS.apikey); }catch(e){} $('dtKeySt').textContent='未保存'; };
   $('dtRgSave').onclick=()=>{ const b=Math.max(0,Math.min(365,+$('dtBefore').value||30)), a=Math.max(0,Math.min(365,+$('dtAfter').value||45)); lsSet(LS.range,JSON.stringify({before:b,after:a})); S.range=DOC.defaultRange(S.today,b,a); $('dtFrom').value=S.range.from; $('dtTo').value=S.range.to; closeModal(); loadAll(); };
   $('dtMaster').onclick=()=>{ closeModal(); try{ LEENAI._openMasterPanel(); }catch(e){} };
+  $('dtCpList').onclick=()=>cpListModal().catch(e=>toast(e.message,'warn'));   // v0.48.9 (R24B)
   if($('dtSignAdm')) $('dtSignAdm').onclick=()=>signAdminModal().catch(e=>toast(e.message,'warn'));   // v0.26 (N21)
   if($('dtLrnAdm')) $('dtLrnAdm').onclick=()=>{ closeModal(); lrnModal().catch(e=>toast(e.message,'warn')); };   /* v0.44 (N115) */
   if($('dtNoReq')) $('dtNoReq').onclick=()=>{ closeModal(); noReqModal(); }; if($('dtAclAuto')) $('dtAclAuto').onchange=()=>{ lsSet(DOC.V40A.AUTO_KEY,$('dtAclAuto').checked?'1':'0'); if($('dtAclAuto').checked) aclAutoDraftRun().catch(()=>{}); };   // v0.40 (N84 · N80 ①) · v0.48.4 (R18): 入にしたらすぐ 1 回
@@ -7165,12 +7190,23 @@ async function fdSearchRun(seq){
   try{ lsSet(LS_FDS, JSON.stringify(seen)); }catch(e){}
   F.st='ok'; PERF.mark('fdsearch'); renderSoon();
 }
+/* v0.48.9 (R24B · 決定 #24 A): メール = この窓で 最初の 1 回だけ 35 日 (保存の入口 = 今の範囲) · その後の自動更新 = 前回 読んだ最後の受信 − 10 分 から 今まで
+   (id で重ねない · 35 日より古いものは外す · メモリだけ — localStorage · SharePoint に書かない) · ↻ 更新 · 日付が変わった · 読めない区間があった · ログインの人が替わった = 最初から */
+const MAILC = {todo:null, save:null, force:{todo:false, save:false}};
+const mailKey = end => [String((LEENAI.user&&LEENAI.user.email)||'').toLowerCase(), DOC.dayOf(DOC.jst(new Date(end).toISOString())), TODO.asof==null?'':TODO.asof].join('|');
+function mailInc(kind, end){ const c=MAILC[kind], key=mailKey(end), f=MAILC.force[kind]; MAILC.force[kind]=false;
+  const inc=!!(c&&!f&&c.key===key&&!c.bad&&c.last!=null); return {kind, key, inc, from:inc?c.last-DOC.V489.MAIL_OVERLAP:null}; }
+function mailMerge(kind, C, got, start, bad){ const p=C.inc?MAILC[kind]:null, M=new Map(p?p.items:[]);
+  got.forEach(g=>{ M.set(g.id||((g.receivedDateTime||'')+'|'+(g.subject||'')), g); });
+  for(const [k,g] of M) if(Date.parse(g.receivedDateTime||'')<start) M.delete(k);
+  let last=p?p.last:null; M.forEach(g=>{ const t=Date.parse(g.receivedDateTime||''); if(t>=0&&(last==null||t>last)) last=t; }); if(last==null) last=start;
+  MAILC[kind]={key:C.key, items:M, last, bad:bad||0, at:Date.now()}; return [...M.values()]; }
 /* メール — ログインした人のメールボックス · 期間を分けて並べて読む (35 日 · 実測 約 10 〜 13 秒) · 1 通が 5 件以上の船積に当たるものは使わない (토르_2 と同じ) */
 async function loadTodoMail(seq){
-  const R=DOC.TODO_RULES, t0=Date.now(), end=TODO.asof!=null?TODO.asof-9*3600e3:Date.now(), start=end-R.MAIL_DAYS*86400e3, N=10, step=(end-start)/N, out=[];
+  const R=DOC.TODO_RULES, t0=Date.now(), end=TODO.asof!=null?TODO.asof-9*3600e3:Date.now(), start=end-R.MAIL_DAYS*86400e3, C=mailInc('todo', end), N=C.inc?1:10, step=(end-start)/N, out=[];   /* v0.48.9 (R24B): 2 回目から = 1 区間 (前回の最後 − 10 分 〜 今) */
   TODO.mailSt='load'; TODO.mailErr=''; renderTodo();
   const sel='$select=id,webLink,subject,from,toRecipients,ccRecipients,receivedDateTime,hasAttachments,bodyPreview&$expand=attachments($select=name,isInline)&$top=1000';   // v0.8: id · webLink = 元のメールを Outlook で開く (下書きの返信先)
-  const chunks=Array.from({length:N},(_,i)=>[new Date(start+i*step).toISOString(), new Date(start+(i+1)*step).toISOString()]); let done=0;
+  const chunks=C.inc?[[new Date(C.from).toISOString(), new Date(end).toISOString()]]:Array.from({length:N},(_,i)=>[new Date(start+i*step).toISOString(), new Date(start+(i+1)*step).toISOString()]); let done=0; TODO.mailInc=C.inc;
   /* v0.23 (N8): 区間ごとに 読めなかったら 待って読み直す (3 回) — 1 区間でも読めないと その期間の メールなしで計算してしまうため · 読めない区間の数は TODO.mailBad */
   TODO.mailBad=0; TODO.mailDone=0; TODO.mailChunks=N;
   await mapLimit(chunks,3,async([a,b])=>{
@@ -7181,6 +7217,7 @@ async function loadTodoMail(seq){
       catch(e){ if(k<R.MAIL_RETRY.length){ await sleep(R.MAIL_RETRY[k]); continue; } TODO.mailBad++; TODO.mailErr=e.message||String(e); } }
     done++; TODO.mailDone=done; TODO.mailN=out.length; if(seq===TODO.mailSeq){ TODO.mailSt='load'; renderTodoNote(); renderTodoBanner(); } });
   if(seq!==TODO.mailSeq) return;
+  { TODO.mailGot=out.length; const M=mailMerge('todo', C, out, start, TODO.mailBad); out.length=0; out.push(...M); TODO.mailReadMs=Date.now()-t0; }   /* v0.48.9 (R24B): 前の分と合わせる (id で 1 通) · 35 日より古いものを外す · 判定は 今まで通り 全部から */
   const ships=S.bk.map(b=>({id:b.cr49f_bookingid, iv:b.cr49f_invoice_no, bkg:b.cr49f_booking_no, bl:b.cr49f_bl_number, ct:(S.ct[b._cr49f_sale_contract_id_value]||{}).cr49f_sale_contract_no, cntrs:TODO.cntr[b.cr49f_bookingid]||[]}));
   const I=DOC.linkIndex(ships), by={}, rcvMs=[], ctx=TODO.ctx, adr=r=>String(r&&r.emailAddress&&r.emailAddress.address||'').toLowerCase();
   out.forEach(g=>{ const att=(g.attachments||[]).filter(a=>!a.isInline).map(a=>a.name||''), from=adr(g.from), m={t:DOC.jst(g.receivedDateTime), subj:g.subject||'', att, hasAtt:!!g.hasAttachments, body:g.bodyPreview||'', skind:DOC.senderKind(from,ctx)};
@@ -7303,7 +7340,7 @@ function todoMailPend(row){
 function todoBannerHtml(){
   if(todoMailReady()) return '';
   if(TODO.mailSt==='error') return '<div class="dt-card tl-mailbar tl-mailbar-err"><b>⚠ メールを一部読めませんでした（'+(TODO.mailBad||0)+' / '+(TODO.mailChunks||10)+' 区間）</b> — 「メール未確認」の行は まだ決まっていません（依頼済 · 回答 · Draft などは メールで決まります）。 <button class="dt-btn ghost sm" id="dtMailRetry">もう一度 メールを読む</button></div>';
-  return '<div class="dt-card tl-mailbar"><b>メールを読み込み中… '+(TODO.mailN||0)+' 通（'+(TODO.mailDone||0)+' / '+(TODO.mailChunks||10)+'）</b> — 読み終わるまで メールで決まる段階（依頼済 · 回答 · Draft など）は 「メール確認中」 と表示します（約 40 秒）。</div>';
+  return '';   /* v0.48.9 (R24B · 決定 #25): 読み込み中 = 上の 同期 1 か所だけ (帯は 読めなかったとき ⚠ だけ) */
 }
 /* ══ v0.23 (N10) 人が 「済にする」 — TOOL がメールを読めなくても 仕事が いつまでも残らない (形さん 「메일을 이 툴에서 못 읽으면 영원히 남는 거 아닌가?」) ══
    記録 = doc_tool/state/done/{IV}_{UTC}.json (新しいファイルだけ · いちばん新しいものが今の状態 · 元に戻す = undo:true の記録) · 全員の画面で同じ */
@@ -7614,7 +7651,7 @@ function arBlocked(){ const m=$('dtModal'); if(m&&!m.hidden) return 'modal'; con
   if(S.siWriting||Object.values(S.siBusy||{}).some(Boolean)) return 'si'; if((SAVE.rows||[]).some(r=>r.busy)) return 'save'; if(!S.doneMsg||TODO.mailSt==='load') return 'load'; return ''; }
 async function autoRefresh(force){ if(AR.busy) return false; const due=!S.doneAt||Date.now()-S.doneAt.getTime()>=DOC.V36.REFRESH_MS; if(!force&&!due) return false;
   const why=arBlocked(); if(why){ AR.wait=why; renderSync(); return false; }
-  AR.busy=true; AR.wait=false; const y=window.scrollY||0; try{ await loadAll(); }catch(e){} finally{ AR.busy=false; } try{ window.scrollTo(0,y); }catch(e){} renderSync(); verCheck().catch(()=>{}); return true; }
+  AR.busy=true; AR.wait=false; if(force){ MAILC.force.todo=true; MAILC.force.save=true; } const y=window.scrollY||0; try{ await loadAll(); }catch(e){} finally{ AR.busy=false; } try{ window.scrollTo(0,y); }catch(e){} renderSync(); verCheck().catch(()=>{}); return true; }
 /* v0.47.3 (R2B E): 自動更新の時に Pages の index.html の 版 だけ読む (後ろ 16 KB · no-store · 失敗 = 何もしない) → 違えば 上の帯 (閉じる = その版は もう出さない) */
 async function verCheck(){ let v=''; try{ const u=new URL('index.html', location.href).href; let r=await fetch(u, {cache:'no-store', headers:{Range:'bytes=-16384'}}); if(!r.ok) return; v=DOC.verOf(await r.text());
     if(!v&&r.status===206){ r=await fetch(u, {cache:'no-store'}); if(!r.ok) return; v=DOC.verOf(await r.text()); } }catch(e){ return; }
@@ -7724,7 +7761,7 @@ async function saveRemember(row){
   row.remembered=true; await saveLog(row, row.res);
 }
 /* 入口 A — 最近 N 営業日の メール (添付あり) から ACL の添付 (名前の形) · 輸出許可は C-01 (入れない) · 同じメール + 添付が記録にあれば出さない */
-async function saveMailScan(days){
+async function saveMailScan(days, auto){   /* v0.48.9 (R24B): auto = 自動の読み込み (2 回目から 前回の最後 − 10 分 から) · ボタン = 今の範囲を全部 */
   SAVE.scanning=true; autoUndoneLoad().catch(()=>{});   /* v0.35 (R1) */
   if(SAVE.autoToday===null){ SAVE.autoToday=[]; autoTodayLoad().then(()=>renderInbox()).catch(()=>{}); }   /* v0.34 (N55 A3): 今日の自動保存 (ほかの人の分も) */
   /* 確認中にもう一度押しても 1 回だけ (同じ添付が 2 行にならない) */
@@ -7734,10 +7771,11 @@ async function saveMailScan(days){
     const end=TODO.asof!=null?TODO.asof-9*3600e3:Date.now(); let d=DOC.dayOf(DOC.jst(new Date(end).toISOString())), k=0; const n=days||DOC.SAVE_RULES.BDAYS;
     while(k<n){ if(DOC.bday(d)) k++; if(k<n) d=DOC.addDays(d,-1); }
     SAVE.logKeys=null;   // v0.23 (N3): 毎回 記録を読み直す (別の窓 · 別の人の 保存 · 取消)
-    const since=new Date(DOC.at(d,'00:00')-9*3600e3).toISOString(), keys=await saveLogKeys(since.slice(0,10).replace(/-/g,'')), ctx=TODO.ctx||{}, out=[];
+    const since0=new Date(DOC.at(d,'00:00')-9*3600e3).toISOString(), C=auto&&!days?mailInc('save', end):(MAILC.force.save=false, {kind:'save', key:mailKey(end), inc:false}), since=C.inc?new Date(Math.max(Date.parse(since0), C.from)).toISOString():since0, keys=await saveLogKeys(since0.slice(0,10).replace(/-/g,'')), ctx=TODO.ctx||{}, out=[];   /* v0.48.9 (R24B) */
     await savePrune(keys); renderInbox();
     let url=GRAPH+'me/messages?$filter='+encodeURIComponent('receivedDateTime ge '+since+' and hasAttachments eq true')+'&$select=id,subject,receivedDateTime,from&$expand=attachments($select=id,name,contentType,size,isInline)&$top=100';
     while(url){ const r=await graphFetch(url,{headers:{Accept:'application/json'}}); if(!r.ok) throw new Error('メールを読めない ('+r.status+')'); const j=await r.json(); out.push(...(j.value||[])); url=j['@odata.nextLink']||null; if(seq!==SAVE.seq) return; }
+    SAVE.mailGot=out.length; SAVE.mailInc=C.inc; mailMerge('save', C, out, Date.parse(since0), 0);   /* v0.48.9 (R24B): 前の分は もう行になっている (新しく来た分だけ 調べる) */
     const ATT=DOC.TODO_RULES.MAIL_USE.find(u=>u[0]==='ACL')[3], cand=[];
     out.forEach(m=>{ const from=String(m.from&&m.from.emailAddress&&m.from.emailAddress.address||'').toLowerCase();
       /* v0.18 (T-3 形さん D7): 担当 (会社の人) が送ったメール = FD · TO BANK の添付だけ (件名 → 添付名 · 違えば 保存しない) */
@@ -7758,7 +7796,7 @@ async function saveMailScan(days){
       c.bytes=await r.arrayBuffer(); c.id=++SAVE.idn; await saveProcess(c); SAVE.rows.push(c); await saveRemember(c); renderInbox(); });
     SAVE.scanning=false; await saveAutoPass().catch(()=>{});   /* v0.34 (N55 A1 · A2): 読み終わってから 同じまとまりを並べ直し → 確かなものだけ 自動で保存 */
     SAVE.mailSt='ok'; SAVE.mailMs=Date.now()-t0; SAVE.mailAt=new Date(); PERF.mark('save');
-  }catch(e){ SAVE.mailSt='error'; SAVE.mailErr=e.message; PERF.mark('save'); }
+  }catch(e){ SAVE.mailSt='error'; SAVE.mailErr=e.message; PERF.mark('save'); if(MAILC.save) MAILC.save.bad=1; }
   SAVE.scanning=false; renderInbox();
 }
 /* v0.34 (N55 A2): 同じ Invoice · 同じ種類の 開いている行 (新規 · n 版目) に 中身の違うものが 2 つ以上 = 「同じまとまりで同じ名前」 → 受けた順に 判断し直して 版 · 自動にしない (聞く) · 1 つだけ = A1 の条件で自動 */
@@ -7798,21 +7836,19 @@ function renderInbox(){
       (r.kind&&r.kind.scan&&r.lc&&!r.lc.lcNo&&r.res!=='対象外'?'<input class="dt-in" data-svlcno="'+r.id+'" placeholder="'+esc(DOC.V36.SCAN_NO_IN)+'" style="height:30px;width:170px"> ':'')+
       (r.openSi&&r.ct&&!r.busy?'<button class="dt-btn sm" data-svopen="'+r.id+'">'+esc(DOC.V474.LC_DUP_OPEN)+'</button> ':'')+(r.kind&&r.kind.lc&&(r.res==='重複'||r.res==='再確認')&&r.ct&&r.lcNoRead&&!r.busy&&!r.lcRead?'<button class="dt-btn sm" data-svlcread="'+r.id+'">'+esc(DOC.V36.READ_BTN)+'</button> ':'')+(r.kind&&r.kind.key==='BL'&&/^(新規|\d+版目)$/.test(r.res)&&!r.busy?'<button class="dt-btn ghost sm" data-svbl="'+r.id+'">'+esc(r.kind.bl==='D'?DOC.V35.BL_TO_M:DOC.V35.BL_TO_D)+'</button> ':'')+(act(r)&&r.res!=='保存済'?'<button class="dt-btn ghost sm" data-svno="'+r.id+'">保存しない</button>':'')+'</div></div>';   /* v0.35 (S3): B/L Draft ↔ FRT MEMO */
   const hm=SAVE.mailAt?String(SAVE.mailAt.getHours()).padStart(2,'0')+':'+String(SAVE.mailAt.getMinutes()).padStart(2,'0'):'';
-  const st=SAVE.mailSt==='load'?'メールを確認中…':SAVE.mailSt==='error'?'⚠ '+SAVE.mailErr:'';
+  const st=SAVE.mailSt==='error'?'⚠ '+SAVE.mailErr:'';   /* v0.48.9 (R24B · 決定 #25): 「確認中」 は 上の 同期 1 か所 */
   const AT=(SAVE.autoToday||[]).filter(e=>!e.test||saveTest()), autoBtn=AT.length?'<button class="dt-btn ghost sm" id="dtSvAutoT">'+esc(DOC.V34.AUTO_TODAY.replace('{n}',AT.filter(e=>!e.undone).length))+'（'+(SAVE.showAuto?'閉じる':'開く')+'）</button>':'';   /* v0.34 (N55 A3) */
   const autoList=SAVE.showAuto&&AT.length?'<div class="sv-auto">'+AT.map(e=>'<div class="sv-row"><div><span class="st st-'+(e.undone?'na':'done')+'">'+esc(e.undone?DOC.V34.AUTO_UNDONE:'自動保存')+'</span></div><div><div class="td-what">'+esc(e.iv)+' <span class="dt-note">'+esc(e.name)+'</span></div><div class="dt-note">'+esc((e.attName||'')+' · '+(e.subject||'').slice(0,60)+' · '+jstHM(e.at)+' · '+(e.user||'').split('@')[0])+'</div></div><div></div><div class="td-act">'+(e.undone?'':'<button class="dt-btn ghost sm" data-svundo="'+esc(e.path)+'">'+esc(DOC.V34.AUTO_UNDO)+'</button>')+'</div></div>').join('')+'</div>':'';
   const restBtn=rest.length?'<button class="dt-btn ghost sm" id="dtSvRest">済み '+rest.length+' 件（'+(SAVE.showRest?'閉じる':'開く')+'）</button>':'';
-  const head='<div class="dt-between"><div class="dt-row"><span class="td-title">保存の入口</span><span class="dt-note">新しい書類 '+todo.length+' 件'+(SAVE.mailSt==='ok'?'（直近 '+R.BDAYS+' 営業日のメールを確認 · '+hm+'）':'')+(saveTest()?' · <b class="dt-c-todo">試験モード（doc_tool/save_test/ に保存）</b>':'')+(st?' · '+esc(st):'')+'</span></div>'+
+  const fo=lsGet(DOC.V28.FOLD_KEY,'')==='1', head='<div class="dt-between"><div class="dt-row"><button class="v8-sv-t td-title" id="dtSvFold" aria-expanded="'+fo+'" title="'+esc(SAVE.mailSt==='ok'?'直近 '+R.BDAYS+' 営業日のメールを確認 · '+hm:'')+'">'+(fo?'▾ ':'▸ ')+esc(DOC.V28.SAVE_BAND)+'</button><span class="dt-note">新しい書類 '+todo.length+' 件'+(saveTest()?' · <b class="dt-c-todo">試験モード（doc_tool/save_test/ に保存）</b>':'')+(st?' · '+esc(st):'')+'</span></div>'+
     '<div class="dt-row">'+autoBtn+restBtn+'<button class="dt-btn ghost sm" id="dtSvMail" title="PDF（ACL · B/L Draft · FD · TO BANK · IV · PL）を画面のどこかに置いても入ります">メールを確認</button>'+(canAll.length?'<button class="dt-btn sm" id="dtSvAll">すべて保存（新規・新しい版のみ '+canAll.length+'）</button>':'')+'</div></div>';
   /* v0.14 (3-3): やることが 0 件 = 1 行 */
   /* v0.28 (U9): 表の上の 畳む帯 「▸ 保存の入口 新しい書類 n 件」 (押すと 今の一覧) · 印 · 出所 の説明は 帯の右 (U3 · U7) — 一覧は畳んでも 画面の中にある (hidden) */
-  const fo=lsGet(DOC.V28.FOLD_KEY,'')==='1', V=DOC.V28, kinds=(()=>{ const c={}; todo.forEach(r=>{ const k=(r.kind&&(r.kind.label||r.kind.key||r.kind.name))||''; if(k) c[k]=(c[k]||0)+1; }); const e=Object.entries(c); return e.length?'（'+e.map(([k,n])=>k+' '+n).join(' · ')+'）':''; })();
-  const band='<div class="v8-sv"><button class="v8-sv-t" id="dtSvFold" aria-expanded="'+fo+'">'+(fo?'▾ ':'▸ ')+esc(V.SAVE_BAND)+'</button><span>'+V.NEW_DOCS.replace('{n}','<b>'+todo.length+'</b>')+esc(kinds)+'</span>'+
-    '<span class="dt-note">'+(AT.length?esc(DOC.V34.AUTO_TODAY.replace('{n}',AT.filter(e=>!e.undone).length))+' · ':'')+(SAVE.mailSt==='ok'?esc('直近 '+R.BDAYS+' 営業日のメール · '+hm):esc(st))+(saveTest()?' · <b class="dt-c-todo">試験モード</b>':'')+'</span><span class="v8-sp"></span>'+
-    '<span class="v8-lg">'+esc(DOC.V34.BAND_NOTE)+'</span><span class="v8-lg">表示: '+V.LEGEND.map(([k,g,l])=>'<span><b class="mk mk-'+k+'">'+esc(g)+'</b> '+esc(l)+'</span>').join('')+'</span><span class="v8-lg">出所: '+V.SRC.map(([k,l])=>'<span><b>'+k+'</b> '+esc(l)+'</span>').join('')+'</span></div>';
-  box.innerHTML=band+'<div class="v8-sv-body" id="dtSvBody"'+(fo?'':' hidden')+'><section class="dt-card" style="padding:'+(todo.length?'12px 16px':'8px 16px')+';display:flex;flex-direction:column;gap:8px">'+head+autoList+
+  const V=DOC.V28;   /* v0.48.9 (R24B · 決定 #25): 保存の入口 = カード 1 か所 (題 = 押すと 一覧を開く · 閉じる) */
+  const band='<div class="v8-sv"><span class="v8-lg" title="'+esc(DOC.V34.BAND_NOTE+' · 出所: '+V.SRC.map(([k,l])=>k+' = '+l).join(' · '))+'">'+DOC.V489.KEY.map(([k,g,l])=>'<span><b class="mk mk-'+k+'">'+esc(g)+'</b> '+esc(l)+'</span>').join('')+'</span></div>';   /* v0.48.9 (R24B · 決定 #25): 帯 = 印の説明 1 行 (左の赤 · 出所 = マウス) */
+  box.innerHTML=band+'<section class="dt-card" style="padding:'+(todo.length?'12px 16px':'8px 16px')+';display:flex;flex-direction:column;gap:8px">'+head+autoList+'<div class="v8-sv-body" id="dtSvBody"'+(fo?'':' hidden')+'>'+
     (todo.length?'<div class="dt-note">PDF（ACL · B/L Draft · FD · TO BANK · IV · PL）を画面のどこかに置くと、ここに入ります（保存はボタンを押したときだけ · 新しいファイルを作るだけ · 名前は {Invoice}_FD などに TOOL が付けます）。</div><div class="sv-rows">'+todo.filter(r=>r.src==='置いた').concat(placed, todo.filter(r=>r.src!=='置いた')).map(row).join('')+'</div>':placed.length?'<div class="sv-rows">'+placed.map(row).join('')+'</div>':'')+
-    (rest.length&&SAVE.showRest?'<div class="sv-rows sv-done">'+rest.map(row).join('')+'</div>':'')+'</section></div>';
+    '</div>'+(rest.length&&SAVE.showRest?'<div class="sv-rows sv-done">'+rest.map(row).join('')+'</div>':'')+'</section>';
   $('dtSvFold').onclick=()=>{ lsSet(DOC.V28.FOLD_KEY, fo?'':'1'); renderInbox(); };
   $('dtSvMail').onclick=()=>saveMailScan();
   const rb=$('dtSvRest'); if(rb) rb.onclick=()=>{ SAVE.showRest=!SAVE.showRest; renderInbox(); };
@@ -7876,7 +7912,7 @@ function startPage(){
   P.getItem=function(k){ const v=orig.call(this,k); return this===window.localStorage&&k==='leenai_theme'&&v==null?'leenai':v; }; }catch(e){} })();
 LEENAI.addHeaderButton({label:'⚙ 設定', title:'設定 (API キー · 範囲 · マスター)', onClick:()=>openSettings()});
 LEENAI.addHeaderButton({label:'見落とし報告', title:'チェックで見つけられなかった違いを報告 (管理者に届く)', onClick:()=>cpReportModal()});   // v0.11
-LEENAI.addHeaderButton({label:'チェックポイント', title:'書類の確認項目の一覧 (なぜ必要か · 実例)', onClick:()=>cpListModal().catch(e=>toast(e.message,'warn'))});   // v0.11
+/* v0.48.9 (R24B · 決定 #25): 「チェックポイント」 = 上の行から外して ⚙ 設定 の中 (同じ cpListModal) · ライト · 日付 · 版 = そのまま */
 /* ══════════ v0.11 チェックポイント (master_checkpoint · master_port_alias) · 見落とし報告 ══════════
    ・マスターは LEENAI.master.get (読むだけ · 編集は ⚙ マスター設定) · 承認の安全装置 = SharePoint の版の記録から 行ごとの最後の変更者 (共通マスターの history には 「どの行」 が残らないため)
    ・マスターを読めない → ACL 照合は エンジン v0.10 と同じ (CP 番号なし) · 画面に 「読めない」 */
@@ -8089,7 +8125,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.8', date:'2026-12-08',
+  sys:'D-00', name:'書類ツール', version:'0.48.9', date:'2026-12-08',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

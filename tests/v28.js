@@ -2,7 +2,8 @@
    U2 열 순서 · Invoice / 契約 두 줄 · U3 표시 대응 (판정 그대로) · U4 要対応 = 今日やること 의 やること 줄 수 · U5 오른쪽 패널 (열기 · ← → · ⤢ · ✕ · URL) · U6 칩 색 · 同期 · U7 출처 · U8 契約 표 · U9 접는 띠 · 오늘 = 노랑 · N33 · N34 */
 const fs=require('fs'),path=require('path');
 const X=require('./fake');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+{ const _pg=X.page; X.page=(W,o)=>_pg(W,Object.assign({html:require('./r24b').tmp()},o||{})); }   /* v0.48.9 (R24B): 화면 시험도 되돌린 꼴 (임시 파일) */
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.48.9 (R24B): 帯 · 振込 · DEP の 바뀜 (v489.js) 을 되돌린 꼴로 옛 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -10,7 +11,7 @@ const T=X.todayIso(), D=n=>X.addDays(T,n)+'T00:00:00Z', PT_PATH='古紙/-. AI �
 const V=DOC.V28;
 (async()=>{
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[89]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-8])?)<\/title>/.test(HTML)&&/version:'0\.(?:2[89]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-8])?)'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.28 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[89]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-9])?)<\/title>/.test(HTML)&&/version:'0\.(?:2[89]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-9])?)'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.28 · 푸터');
 
 console.log('U3 표시 대응 (지금 판정 → 印 · 판정 변경 0)');
 eq(Object.keys(DOC.ST).map(k=>[k,DOC.mark({s:k}).k,DOC.mark({s:k}).g]),[['done','ok','✓'],['todo','now','●'],['diff','ng','◆'],['wait','wait','◐'],['not','todo','○'],['na','na','―'],['unk','unk','?'],['load','load','…']],'ST 8 가지 → 印 (済 ✓ · 確認 ● · 相違 ◆ · 待ち ◐ · 未 ○ · — ― · ? · …)');

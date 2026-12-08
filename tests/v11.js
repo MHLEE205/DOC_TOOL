@@ -31,7 +31,7 @@ function setup(W){
   return W; }
 const P=(W,o)=>X.page(W,Object.assign({},o,{ls:Object.assign({doc_tool_hide_fd:'0',doc_tool_who:'all'},(o||{}).ls)}));
 const box=w=>w.document.getElementById('dtModalBox'), mtxt=w=>box(w).textContent, open=w=>!w.document.getElementById('dtModal').hidden;
-const btn=(w,label)=>w.__btns.find(b=>b.label===label);
+const btn=(w,label)=>w.__btns.find(b=>b.label===label)||(label==='チェックポイント'?{label, onClick:()=>{ w.__btns.find(b=>/設定/.test(b.label)).onClick(); w.document.getElementById('dtCpList').click(); }}:undefined);   /* v0.48.9 (R24B · 決定 #25): チェックポイント = ⚙ 設定 の中 (同じ cpListModal) */
 
 (async()=>{
 console.log('1 규칙');

@@ -6,15 +6,15 @@
    N3 保存の入口 — 다른 창 保存/取消 → 그 줄 사라짐 · 다시 확인 = 기록 · 폴더 다시 읽음 · N4 「S/I 確認（相違）」 묶음 */
 const fs=require('fs'),path=require('path');
 const X=require('./fake'), R=require('./acl_fx/pdfread');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.48.9 (R24B): 2 回目のメール = 新しい分だけ · 読み込み中の帯 0 (v489.js) — 되돌린 꼴로 옛 시험 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
-const INIT={init:w=>{ w.pdfjsLib=R.pdfjsForWindow(); }};
+const INIT={html:require('./r24b').tmp(), init:w=>{ w.pdfjsLib=R.pdfjsForWindow(); }};
 const TR=DOC.TODO_RULES, at=DOC.at, T='2026-11-25';
 (async()=>{
 console.log('버전');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[3456789]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-8])?)<\/title>/.test(HTML)&&/version:'0\.(?:2[3456789]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-8])?)'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.23 (title · CFG) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[3456789]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-9])?)<\/title>/.test(HTML)&&/version:'0\.(?:2[3456789]|(?:3[0-9]|40|41|42|43|44|45|46|47|48)(?:.[1-9])?)'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.23 (title · CFG) · 푸터');
 
 console.log('N9 B/L 번호로 연결');
 { const ships=[{id:'s1', iv:'NAA2611-01', bkg:'TYOGQ9000001', bl:'ONEYTYOGQ9000001'},{id:'s2', iv:'NAA2611-02', bkg:'TYOGN9000002', bl:'ONEYTYOGN9000002'},{id:'s3', iv:'NAA2611-03', bkg:'I990000003', bl:'I990000003'},

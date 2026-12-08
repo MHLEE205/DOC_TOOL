@@ -129,7 +129,7 @@ const flush=async W=>{ for(const x of W.writes){ const u=decodeURIComponent(x.ur
   w.document.querySelector('#dtInbox [data-svno]').click(); await X.until(()=>W.writes.filter(x=>/save_log/.test(decodeURIComponent(x.url))).length===2);
   ok(/"result":"取消"/.test(await W.writes.filter(x=>/save_log/.test(decodeURIComponent(x.url)))[1].body.text()),'保存しない → 取消 기억');
   ok(W.writes.every(x=>x.method==='PUT'&&/doc_tool\/save_log\//.test(decodeURIComponent(x.url))&&/conflictBehavior=fail/.test(x.url)),'쓰기 = save_log 새 파일만',W.writes.map(x=>x.url));
-  const box=w.document.getElementById('dtInbox').textContent; ok(/新しい書類 0 件（直近 5 営業日のメールを確認 · \d\d:\d\d）/.test(box)&&!w.document.querySelector('#dtInbox .sv-row'),'할 일 0 → 한 줄 「新しい書類 0 件（直近 5 営業日のメールを確認 · HH:MM）」 (v0.17 F10)',box.slice(0,200));
+  const box=w.document.getElementById('dtInbox').textContent; ok(/新しい書類 0 件/.test(box)&&/^直近 5 営業日のメールを確認 · \d\d:\d\d$/.test(w.document.getElementById('dtSvFold').title)&&!w.document.querySelector('#dtInbox .sv-row'),'할 일 0 → 한 줄 「新しい書類 0 件（直近 5 営業日のメールを確認 · HH:MM）」 (v0.17 F10)',box.slice(0,200));
   /* 다시 열기 — 기억한 2 건은 안 나옴 · 첨부도 안 내려받음 */
   await flush(W); const W2=Object.assign(mkWorld(),{sp:W.sp, content:W.content}); W2.writes=[]; W2.req=[];
   const w2=await X.page(W2,{...INIT, html:HFILE, first:true, ls:{doc_tool_board_v28:'todo', doc_tool_who:'all'}}); await X.until(()=>SV(w2).mailSt==='ok',20000); await X.sleep(30);
