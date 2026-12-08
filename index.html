@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.48.6</title>
+<title>LEENAI D-00 書類ツール v0.48.7</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1031,6 +1031,11 @@ const DOC = (()=>{
   function lcOrigNote(name){ const n=String(name||''), a=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(), m=a.match(V474.ORIG_RE); return m?V474.ORIG_NOTE.replace('{w}',m[1]):V474.ORIG_JA.test(n)?V474.ORIG_NOTE.replace('{w}','原本'):''; }
   /* 文字のある PDF でも 種類 = その他 で 名前が L/C (SCAN_NAME) = 「L/C ですか？」 */
   const otherLcAsk = (name, kind) => !!kind&&!kind.ok&&!kind.skip&&kind.key==='X'&&kind.label==='その他'&&V36.SCAN_NAME.test(String(name||''));
+  /* v0.48.7 (R23 · 決定 #22): メールから来た L/C (案) は L/C として扱わない (聞かない · 保存しない · 読まない) · 正本 = 銀行サイトから落として 「置く」 ものだけ (#11) → 対象外 (済み の中) */
+  const V487 = {SRC:'置いた', BL_WORD:/(?:^|[^A-Z])B\s?\/?\s?L(?:[^A-Z]|$)|BL_?DRAFT|FRT|MEMO|FREIGHT/i, SUB:'L/C の案（メール）', MSG:'L/C の案（メール）— 保存しません。正本は銀行サイトからダウンロードして「置く」'};
+  function mailLcSkip(row, how){ if(!row||String(row.src||'')===V487.SRC) return false; row.kind={key:'X', label:V487.SUB, sub:V487.SUB, ok:false, skip:true, mailLc:how||''}; row.res='対象外'; row.msg=V487.MSG; return true; }
+  /* 名前が L/C (SCAN_NAME) · 中身が ACL (NACCS) · B/L でない · 種類 = その他 か 名前に B/L · FRT MEMO のない B/L Draft (「LC DRAFT」) = L/C の案 (メールだけ · FD · TO BANK · IV · PL · ACL = 今まで通り) */
+  function mailLcName(name, fm, kind){ const k=kind||{}; return V36.SCAN_NAME.test(String(name||''))&&fm!=='NACCS'&&fm!=='BLDRAFT'&&!k.skip&&(k.key==='X'||(k.key==='BL'&&!V487.BL_WORD.test(String(name||'')))); }
 
   /* ══════════ v0.47.3 (指示書 R2B · 決定 #10 ~ #12) — 保険タブ (D-04 v2.2 の明細 · CIF 自動) · 新しい版の帯 · 担当の名前 · 期限なし · D-01 で読んだ L/C · 保存の入口の言葉 · S/I 推薦の 不明 2 つ ══════════ */
   const V473 = { CIF_AUTO:'CIF 自動 (N/W × 単価) · 手で直せます', TT_NOLC:'T/T（L/C なし）— 国の既定の値と COMPASS で作りました',
@@ -4026,7 +4031,7 @@ const DOC = (()=>{
     const r=String((j&&j.reason)||'');
     if(!j||j.kind!==V48R3.KINDS[m[1]]||j.schema!==V48R3.SCHEMA[m[1]]||+j.no!==+m[3]||!r.trim()||/[\r\n]/.test(r)||r.length>V48R3.REASON_MAX||String(j.question||'').length>V48R3.Q_MAX||(j.iv&&!V48.IV_RE.test(String(j.iv)))||(j.card!=null&&(typeof j.card!=='object'||Array.isArray(j.card)))) throw new Error('依頼の形が違います');
     return m[1]; }
-  return {/* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -7434,12 +7439,14 @@ async function saveExisting(iv, kind){
 async function saveProcess(row){
   try{
     row.hash=await sha256Hex(row.bytes); row.pages=await readPdfBytes(row.bytes);
-    { const fp=((row.pages[0]&&row.pages[0].items)||[]).map(i=>i.s).join(' '), lk=DOC.lcKind(row.attName||row.name, fp); if(lk.kind) return await lcProcess(row, lk);
+    { const fp=((row.pages[0]&&row.pages[0].items)||[]).map(i=>i.s).join(' '), lk=DOC.lcKind(row.attName||row.name, fp); if((lk.kind||lk.why==='L/C の案')&&DOC.mailLcSkip(row,'text')) return row; if(lk.kind) return await lcProcess(row, lk);
+      if(DOC.lcScanAsk(row.attName||row.name, row.pages)&&DOC.mailLcSkip(row,'scan')) return row;   /* v0.48.7 (#22): メールの L/C = 聞かない · 読まない (置いた = そのまま) */
       if(DOC.lcScanAsk(row.attName||row.name, row.pages)){ row.kind={key:'LC', label:'L/C?', sub:'L/C（スキャン）', ok:true, skip:false, lc:true, scan:true}; row.res=DOC.V36.SCAN_ASK; row.msg=DOC.V36.SCAN_MSG; row.draft=DOC.lcDraftName(row.attName||row.name); row.note=DOC.lcOrigNote(row.attName||row.name)||row.note; return row; } }   /* v0.36 (N67 L1): L/C · Amend · v0.36.1: 文字のない PDF = 聞く */
     const E=S.aclE; let fm=E?E.classifyFormat(row.pages).format:'';
     /* v0.12: NACCS でない PDF — B/L の頁があれば B/L Draft (名前に DRAFT · FRT MEMO がなくても) */
     if(fm!=='NACCS'){ try{ const B=await loadBlEngine(), Lb=B.linesOf(await readPdfBl(new Uint8Array(row.bytes))); if(B.blPages(Lb).length) fm='BLDRAFT'; }catch(e){} }
     row.kind=DOC.saveKind(row.name, fm);
+    if(DOC.mailLcName(row.attName||row.name, fm, row.kind)&&DOC.mailLcSkip(row,'name')) return row;   /* v0.48.7 (#22): メール · 名前が L/C · 中身が ACL · B/L でない = 聞かない */
     /* v0.35 (S3): 名前で B/L Draft か FRT MEMO か分からない (中身で B/L) → 件名で · それでも不明 = 聞く (名前の案 = FRT_MEMO) */
     if(row.kind.key==='BL'&&row.kind.bl==='?'){ const b=DOC.blMemoOf(row.subject||''); if(b!=='?'){ row.kind.bl=b; row.kind.sub=DOC.V35.BL_LBL[b]; } }
     if(row.kind.skip){ row.res='対象外'; row.msg='輸出許可は C-01 で扱います'; return row; }
@@ -8076,7 +8083,7 @@ document.addEventListener('click', e=>{ const b=e.target&&e.target.closest&&e.ta
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.48.6', date:'2026-12-08',
+  sys:'D-00', name:'書類ツール', version:'0.48.7', date:'2026-12-08',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
