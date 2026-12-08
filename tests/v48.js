@@ -11,7 +11,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const V=DOC.V48;
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[89](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[89](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48 (title · CFG) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[89](?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[89](?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48 (title · CFG) · 푸터');
 ok(V&&typeof DOC.guardAsk==='function'&&typeof DOC.askMake==='function'&&typeof DOC.askBtns==='function','DOC 에 V48 · askMake · guardAsk · askBtns');
 
 console.log('질문 JSON 모양 · 경로');
@@ -98,7 +98,7 @@ await X.until(()=>askPuts().length===1);
 const put=askPuts()[0], url=decodeURIComponent(put.url), body=JSON.parse(typeof put.body==='string'?put.body:await put.body.text());
 const today=DOC.askDay(Date.now());
 ok(url.indexOf('/root:/古紙/-. AI 活用/D-00/_actions/ask/'+today+'/'+body.ask_id+'.json:/content?@microsoft.graph.conflictBehavior=fail')>0,'PUT 경로 = _actions/ask/{今日}/{ask_id}.json · 새 파일만',url);
-ok(body.scope==='global'&&body.iv===''&&body.text==='保険の Goods に何を書きますか'&&/^0\.4[89](?:\.\d+)?$/.test(body.tool_version)&&body.who==='tester@example.test'&&/^ask_STAFFA_\d{14}_[a-z0-9]{4}$/.test(body.ask_id),'질문 JSON (전체 · 글 · 판 · 누가 · ID)',body);
+ok(body.scope==='global'&&body.iv===''&&body.text==='保険の Goods に何を書きますか'&&/^0\.4[89](?:\.\d+){0,2}$/.test(body.tool_version)&&body.who==='tester@example.test'&&/^ask_STAFFA_\d{14}_[a-z0-9]{4}$/.test(body.ask_id),'질문 JSON (전체 · 글 · 판 · 누가 · ID)',body);
 await X.until(()=>/回答待ち/.test(d.getElementById('dtAskSt').textContent));
 ok(d.getElementById('dtAskSend').disabled&&d.getElementById('dtAskQ').disabled,'「回答待ち」 · 보낸 뒤 칸 잠금');
 const rp=DOC.askReplyPath(body.ask_id);
@@ -189,7 +189,7 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,a);
   await X.until(()=>urgPuts().length===n0+1);
   const p1=urgPuts()[n0], u1=decodeURIComponent(p1.url), b1=JSON.parse(typeof p1.body==='string'?p1.body:await p1.body.text()), day8=DOC.urgDay8(Date.now());
   ok(u1.indexOf('/root:/古紙/-. AI 活用/D-00/_actions/urgent/'+day8+'_'+String(b1.no).padStart(3,'0')+'.json:/content?@microsoft.graph.conflictBehavior=fail')>0,'PUT = _actions/urgent/{今日}_{nnn}.json · 새 파일만',u1);
-  ok(b1.kind==='urgent_request'&&b1.reason==='今日 CUT の S/I が開けない'&&b1.question==='S/I が開けません'&&b1.who==='tester@example.test'&&/^0\.4[89](?:\.\d+)?$/.test(b1.tool_version)&&b1.source==='screen','급한 의뢰 JSON (이유 · 질문 · 누가 · 판)',b1);
+  ok(b1.kind==='urgent_request'&&b1.reason==='今日 CUT の S/I が開けない'&&b1.question==='S/I が開けません'&&b1.who==='tester@example.test'&&/^0\.4[89](?:\.\d+){0,2}$/.test(b1.tool_version)&&b1.source==='screen','급한 의뢰 JSON (이유 · 질문 · 누가 · 판)',b1);
   await X.until(()=>/急ぎ依頼を受け付けました/.test(d2.getElementById('dtUrgSt').textContent));
   ok(/管理者が確認します/.test(d2.getElementById('dtUrgSt').textContent),'「急ぎ依頼を受け付けました（No.…）。管理者が確認します。」');
   /* 改善依頼 — 같은 번호가 이미 있으면 (409) 다음 번호 */

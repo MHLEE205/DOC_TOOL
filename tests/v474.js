@@ -14,7 +14,7 @@ const fsrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; cons
 const V=DOC.V474||{};
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[4-9]|48|49)(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[4-9]|48|49)(?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터');
 ok(DOC.V474&&['reqExpJa','wantJa','reqView','reqNeed','reqLcOk','lcPoints','siMergeRows','lcDupMsg','lcOrigNote','otherLcAsk'].every(k=>typeof DOC[k]==='function'),'DOC 에 V474 · 새 함수');
 
 /* 가짜 요구사항 표 (lc_req/1 꼴 · TEST) */

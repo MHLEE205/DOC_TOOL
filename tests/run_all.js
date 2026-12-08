@@ -1,7 +1,7 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.0']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.0.1']],
   ['core.js','#1~#5 상태 규칙 · 대상 외 · 담당 · 정렬/범위 · B/L 파일 고르기',[html]],
   ['app.js','#3 기억 · #4 · #9 화면 흐름 (현황판 → 상세 → 탭 → 돌아가기 · 검색 → 상세 · 설정 · 쓰기 0)',[html]]];
 const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 결과 · DR 이름 · 관리자 버튼'],['si.js','#7 S/I 쓰기 — 쓰기 전 저장 → 쓰기 → 다시 읽기 · 취소 · S/I 済 지금 표 먼저'],
@@ -48,6 +48,7 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v45.js','v0.45 — K1 L/C 지시 문장 = 값 · K2 S/I Consignee = L/C 글 그대로 (TO THE ORDER) · K3 ACL (D/R) B/L 형태 · K4 보험 날짜 · K5 前回 = 참고 (L/C どおり) · 바뀐 함수',[html]],
   ['v488.js','v0.48.8 — R24 REQ-5 · 결정 #23 詳細画面 왼쪽 목록 맨 위 칸 이름 줄 「通 AC BL DE 保 RR FD」 (DOC.V488.SHORT · title = 원래 이름 · 행과 같은 grid · 칸 폭 18px) · 契約 = L/C · S/I · 셀 빠진 행 = 빈 칸 · 설명 줄 「印の順」 뺌 · 바뀐 함수 renderSide · v485Key · 쓰기 함수 0'],
   ['v490.js','v0.49.0 — R24C REQ-7 · 결정 #28 · #29 · #33 ④ 理由 칸 꺾임 · AI相談 자기 줄 ⑤ B/L Draft 의 B/L date ↔ COMPASS = △ (OBL · SWB · FD = ✗ · 次にやること 빨강 0) ⑥ 표 높이 = 화면 (가로 스크롤바 늘 보임 · 머리 줄 고정) ⑦ 保存の入口 띠 1 줄 · 1 건 이상 자동 열림 · やること · 쓰기 함수 그대로'],
+  ['v4901.js','v0.49.0.1 — R24C1 REQ-9 · REQ-10 · 결정 #19 · #20 Consignee 기준 = L/C 46A 원문 (TOOL 이 THE 를 만들지 않음 · 못 찾음 = 노랑 판정 0) · 保険 港 = 国名まで (L/C 44E · 44F 원문 우선) · 쓰기 함수 그대로'],
   ['v489.js','v0.48.9 — R24B 결정 #24 · #25 · #26 메일 = 처음만 35 일 · 그 뒤 마지막 − 10 분 부터 새 메일만 (↻更新 · 날짜 · 실패 · 사람 = 다시 · 메모리만) · 읽기 표시 1 곳 · 保存の入口 카드 1 곳 · 帯 = 印 1 줄 · チェックポイント = 設定 · 振込 · DEP = 印 1 개 (autoDep) · 直す = 상세 · 쓰기 함수 그대로'],
   ['v487.js','v0.48.7 — R23 결정 #22 保存の入口: 메일에서 온 L/C (案 · 正本らしい · 스캔 · その他 · 이름만 DRAFT) = 対象外 (묻기 · 저장 · 판독 0 · 접힌 済み 안) · 置いた = 그대로 · 메일 ACL · B/L = 그대로 · 바뀐 함수 saveProcess 하나 · 쓰기 함수 0'],
   ['v486.js','v0.48.6 — R22 결정 #19 · REQ-6 B/L Consignee · Notify 「TO THE ORDER OF」 ↔ 「TO ORDER OF」 (THE 유무) = ✗ 두 방향 (문자 · 欄 없는 様式 · AI 인용 · S/I 체크) · 다른 略語 · 空白 = △ 그대로 · S/I 추천 N118 그대로 · 바뀐 함수 = 판정 5 + theDiff (v0.48.5 9957f96 기준)',[html]],

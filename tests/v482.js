@@ -12,7 +12,7 @@ let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.lo
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 
 console.log('버전 · 푸터 · 키');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:48\.(?:[2-9]|[1-9]\d+)|49\.\d+)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:48\.(?:[2-9]|[1-9]\d+)|49\.\d+)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.2 이상 (title · CFG 1 곳) · 푸터 (v0.48.3 R13)');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:48\.(?:[2-9]|[1-9]\d+)|49(?:\.\d+){1,2})<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:48\.(?:[2-9]|[1-9]\d+)|49(?:\.\d+){1,2})'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.2 이상 (title · CFG 1 곳) · 푸터 (v0.48.3 R13)');
 ok(DOC.V40A.AUTO_KEY==='doc_tool_acl_autodraft_v482','AUTO_KEY = doc_tool_acl_autodraft_v482',DOC.V40A.AUTO_KEY);
 ok(HTML.indexOf("'doc_tool_acl_autodraft_v40'")<0,'옛 키 doc_tool_acl_autodraft_v40 을 읽는 곳 0');
 

@@ -7,7 +7,8 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24c1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.0.1 (R24C1): R24C1 바뀜 되돌린 꼴 */
+{ const _pg=require('./fake').page; require('./fake').page=(W,o)=>_pg(W,Object.assign({html:require('./r24c1').tmp()},o||{})); }   /* v0.49.0.1 (R24C1): 화면 시험도 되돌린 꼴 */
 const X=require('./fake'), R24C=require('./r24c');
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };

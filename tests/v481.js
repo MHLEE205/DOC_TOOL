@@ -9,7 +9,7 @@ const X=require('./fake');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:48\.[1-9]\d*|49\.\d+)<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:48\.[1-9]\d*|49\.\d+)'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.1 이상 (title · CFG 1 곳) · 푸터 (v0.48.2 = v482.js)');
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:48\.[1-9]\d*|49(?:\.\d+){1,2})<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:48\.[1-9]\d*|49(?:\.\d+){1,2})'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.1 이상 (title · CFG 1 곳) · 푸터 (v0.48.2 = v482.js)');
 
 console.log('쓰기 함수 문자 대조 (v0.48 06cabc6 ↔ v0.48.1)');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','06cabc6:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
@@ -49,7 +49,7 @@ d.getElementById('dtAskQ').value='[TEST] 次は何ですか'; d.getElementById('
 await X.until(()=>putsOf().length===1);
 const pb=putsOf()[0], body=JSON.parse(typeof pb.body==='string'?pb.body:await pb.body.text());
 ok(body.card&&body.card.iv===I1&&!Object.keys(body.card).some(k=>/[^\x00-\x7f]/.test(k)),'보내는 card = 안쪽 이름 그대로 (엔진 쪽 변화 0)',Object.keys(body.card||{}));
-ok(/^0\.(?:48\.[1-9]\d*|49\.\d+)$/.test(body.tool_version),'질문 JSON 판 = 0.48.1 이상',body.tool_version);
+ok(/^0\.(?:48\.[1-9]\d*|49(?:\.\d+){1,2})$/.test(body.tool_version),'질문 JSON 판 = 0.48.1 이상',body.tool_version);
 /* ③ 이유 칸 · 이유 없음 = 빨강 · 다시 누르면 지움 */
 const urgPuts=()=>W.writes.filter(x=>x.method==='PUT'&&/_actions\/(?:urgent|improve)\//.test(decodeURIComponent(x.url)));
 const n0=urgPuts().length, wq=W.writes.length;
@@ -63,7 +63,7 @@ ok(!/dt-c-diff/.test(st.className),'이유 넣고 다시 = 빨강 지움',st.cla
 await X.until(()=>urgPuts().length===n0+1); await X.until(()=>/急ぎ依頼を受け付けました/.test(st.textContent));
 ok(!/dt-c-diff/.test(st.className)&&/管理者が確認します/.test(st.textContent),'접수 글 = 보통 색');
 const ub=urgPuts()[n0], b1=JSON.parse(typeof ub.body==='string'?ub.body:await ub.body.text());
-ok(b1.kind==='urgent_request'&&b1.reason==='[TEST] 今日 CUT の S/I が開けない'&&/^0\.(?:48\.[1-9]\d*|49\.\d+)$/.test(b1.tool_version),'급한 의뢰 JSON (이유 · 판)',b1);
+ok(b1.kind==='urgent_request'&&b1.reason==='[TEST] 今日 CUT の S/I が開けない'&&/^0\.(?:48\.[1-9]\d*|49(?:\.\d+){1,2})$/.test(b1.tool_version),'급한 의뢰 JSON (이유 · 판)',b1);
 /* ④ 화면 글자 한글 0 (새 見出し) */
 const hj=/[가-힣]/; ok(!hj.test((HTML.match(/const ASK_CARD_JA = \{[^\n]*\};/)||[''])[0])&&!!(HTML.match(/const ASK_CARD_JA = \{[^\n]*\};/)),'ASK_CARD_JA 한글 0');
 ev('closeModal()');

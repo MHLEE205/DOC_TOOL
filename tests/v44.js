@@ -11,7 +11,7 @@ const L={lc_no:'TESTLC0044', applicant:{name:'SAMPLE TRADING CO., LTD'}, bl:{con
 const D=t=>DOC.blkDocText(t), find=(res,id)=>res.items.find(x=>x.id===id);
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[4-9](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[4-9](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.44 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[4-9](?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[4-9](?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.44 · 푸터');
 
 console.log('J1 (N109) APPLICANT = :50 회사 이름');
 ok(DOC.lcPartyName(raw,'50')==='SAMPLE TRADING CO., LTD'&&DOC.lcPartyName(raw,'59')==='SAMPLE SELLER CORPORATION','L/C :50 · :59 의 회사 이름 (계좌 줄 건너뜀)');
@@ -51,7 +51,8 @@ ok(JSON.stringify(DOC.siNumVals('SALES ORDER NO. SO-12345'))==='["SO-12345"]'&&J
 ok(/DOC\.blkV44\(o\.res\.items, D\)/.test(fnSrc('blChkAi'))&&/blkV44\(out, D\)/.test(fnSrc('blkRun')),'후처리 (J1 · J3) = 글자 B/L · AI (스캔) 둘 다');
 
 console.log('J4 (N112) · J5 (N113) ✗ 그대로');
-{ const L3={bl:{consignee_bank:'SAMPLE BANK, SEOUL', notify_text:'SAMPLE TRADING CO., LTD, 1 TEST ROAD, TEST CITY'}, docs_46A:[], conditions_47A:[]};
+/* v0.49.0.1 (R24C1): 기준 문구 = L/C 원문 (consignee_text) — TOOL 이 「TO THE ORDER OF」 를 만들지 않음 · 원문 없음 = 판정 0 (v4901) */
+{ const L3={bl:{consignee_bank:'SAMPLE BANK, SEOUL', consignee_text:'MADE OUT TO THE ORDER OF SAMPLE BANK, SEOUL', notify_text:'SAMPLE TRADING CO., LTD, 1 TEST ROAD, TEST CITY'}, docs_46A:[], conditions_47A:[]};
   const its=DOC.blkList({lc:L3, lcText:'', kind:'draft', si:{}, cp:{booking:{}, containers:[]}}), r=DOC.blkRun(its, D('BILL OF LADING\nCONSIGNEE\nTO THE ORDER OF SAMPLE BANK\nNOTIFY PARTY\nSAMPLE TRADING CO., LTD, 7 FACTORY ROAD, OTHER TOWN'));
   ok(find(r,'consignee').ok===false&&!find(r,'consignee').minor,'Consignee 은행 뒤 도시 (SEOUL) 빠짐 = ✗',find(r,'consignee'));
   ok(find(r,'notify').ok===false&&!find(r,'notify').minor,'Notify 주소가 L/C 와 다름 = ✗ (바이어 예외 없음)',find(r,'notify')); }

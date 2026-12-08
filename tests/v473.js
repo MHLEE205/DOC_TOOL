@@ -15,7 +15,7 @@ const FVK='@OData.Community.Display.V1.FormattedValue', V=DOC.V473||{};
 const VER=(HTML.match(/version:'([\d.]+)'/)||[])[1];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[3-9]|48|49)(?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
+ok(/<title>LEENAI D-00 書類ツール v0\.(?:47\.[3-9]|48|49)(?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.\d+(?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
 ok(DOC.V473&&['insItems','insCif','verOf','verNewer','d01Index','lcDraftName','saveDupKey','saveDupMerge'].every(k=>typeof DOC[k]==='function'),'DOC 에 V473 · 새 함수');
 
 console.log('Part 0 H1 — 모든 S/I 明細 (sino 순 · D-04 v2.2)');

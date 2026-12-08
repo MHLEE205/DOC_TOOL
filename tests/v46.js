@@ -9,7 +9,7 @@ const BL=b=>DOC.blkDocText('BILL OF LADING  B/L NO. TEST0001\nSHIPPER\nTEST SHIP
 const one=(txt,it)=>DOC.blkRun([it], BL(txt)).items[0], N=w=>({id:'notify', cls:'C1', label:'Notify', pos:'ntf', want:w});
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[6-9](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[6-9](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.46 · 푸터');
+ok(/<title>LEENAI D-00 書類ツール v0\.4[6-9](?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[6-9](?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.46 · 푸터');
 
 console.log('P1 (N121) 순서 다름 = ✗');
 { const W='PT. TEST KIMIA, TBK., GEDUNG TEST PLAZA, KOTA ADM. JAKARTA PUSAT DKI JAKARTA INDONESIA 10350.';

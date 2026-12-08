@@ -13,7 +13,7 @@ const G=(p,n)=>(p+'00000000').slice(0,8)+'-0000-4000-8000-'+String(n).padStart(1
 const VER=(HTML.match(/version:'([\d.]+)'/)||[])[1];
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.4[789](?:\.\d+)?<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[789](?:\.\d+)?'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
+ok(/<title>LEENAI D-00 書類ツール v0\.4[789](?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[789](?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 (title · CFG 한 곳) · 푸터',VER);
 ok(DOC.V472&&typeof DOC.siRecOld==='function'&&typeof DOC.siRecKind==='function','DOC 에 V472 · siRecOld · siRecKind');
 
 console.log('① 옛 저장본 판별 (siRecOld)');
