@@ -9,7 +9,8 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r24e').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.2 (R24E): R24E 바뀜 되돌린 꼴 */
+{ const _pg=require('./fake').page; require('./fake').page=(W,o)=>_pg(W,Object.assign({html:require('./r24e').tmp()},o||{})); }   /* v0.49.2 (R24E): 화면 시험도 되돌린 꼴 */
 const X=require('./fake'), R=require('./r24d');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
