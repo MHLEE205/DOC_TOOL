@@ -8,7 +8,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r35s').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.2 (R35S): R35S 바뀜 되돌린 꼴 */
 const R37=require('./r37'), acorn=require('acorn');
 const REPO=process.env.ACL_REPO||path.join(__dirname,'../../CONTRACT_SEND');
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
