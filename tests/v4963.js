@@ -32,7 +32,7 @@ eq(DOC.V491M.TABS,{customs:'2-2', acl:'5', bl:'6', ins:'7', rr:'2-1', fd:'8', si
 ok(Object.values(DOC.V491M.TABS).every(i=>IDS.includes(i)),'「？」 연결 = 모두 manual.json 의 절');
 
 console.log('(b) manual.json m4');
-ok(MD.version==='m4'&&MD.tool==='v0.49.6.3'&&MD.schema==='d00_manual/1','m4 · tool v0.49.6.3');
+ok(/^m\d+$/.test(MD.version)&&+MD.version.slice(1)>=4&&/^v0\.49\.6\.\d+$/.test(MD.tool)&&+MD.tool.split('.').pop()>=3&&MD.schema==='d00_manual/1','m4 이상 · tool v0.49.6.3 이상 (v0.49.6.6 (R40) = m5)',[MD.version,MD.tool]);
 ok(['2-2','3-1','4-1','5-1','8-1','8-2','9-1'].every(i=>IDS.includes(i))&&IDS.length===22,'새 절 7 (2-2 · 3-1 · 4-1 · 5-1 · 8-1 · 8-2 · 9-1) · 전부 22',IDS);
 eq(MD.sections.filter(s=>s.level===2).map(s=>s.id),Array.from({length:13},(_,i)=>String(i)),'장 번호 0 〜 12 그대로 (옛 「参考: マニュアル n」 살림)');
 ok(!/[가-힣]/.test(MANJ)&&!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(MANJ)&&!/\bN\d{2,3}\b|決定\s*#/.test(MANJ),'한글 · 메일 · 결정 번호 0');

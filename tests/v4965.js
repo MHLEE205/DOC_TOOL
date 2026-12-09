@@ -5,7 +5,7 @@
    (e) 문장 줄 空白 차이 → △ 그대로 (f) AI 줄 「L/C number」 → lc_no 로 바꿔 (a) 와 같음 (g) B/L 체크 · spaceOnly · missWhy 그대로
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r40').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.6 (R40): R40 바뀜 되돌린 꼴 (새 줄 = v4966.js) */
 const R39=require('./r39'), acorn=require('acorn');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
