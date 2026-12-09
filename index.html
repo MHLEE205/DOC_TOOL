@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.3</title>
+<title>LEENAI D-00 書類ツール v0.49.6.4</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -4548,7 +4548,30 @@ LC_TEXT_END`,
   /* 「この L/C の要点」 の 1 行 — 書き写した 画像 L/C だけ (前の 6 件 = image_text なし = 出さない) */
   function imgPoint(rec){ const it=imgText(rec); if(!it) return null; const w=[imgCheckWarn(rec), it.same===false?V4961.W_TWO:''].filter(Boolean);
     return {k:V4961.P_K, v:V4961.P_V, warn:w.join(' · ')}; }
-  return {/* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  /* ══════════ v0.49.6.4 (R38 · 決定 #49) 管理者だけ — COMPASS 固定資料を受け取る（試験用）
+     D-03 (自動モード ?auto=1 · 同じ出所 · ログイン = この画面) に Invoice を 1 件ずつ渡し、D-03 が COMPASS から読んだ答え (GET) を そのまま集めて JSON 1 つを このパソコンにダウンロード
+     書く = 0 (SharePoint · COMPASS · メール · 下書き) · D-03 の窓の GET 以外は 送らずに止める (fxMethod) · 中身は 実際の値 → レポ · Drive に置かない ══════════ */
+  const V4964 = { BTN:'COMPASS 固定資料を受け取る（試験用）', TITLE:'COMPASS 固定資料を受け取る（試験用 · 管理者）',
+    NOTE:'D-03 が COMPASS から読む答えを そのまま集めて、JSON ファイル 1 つを このパソコンにダウンロードします（読むだけ · SharePoint · COMPASS には書きません）。中身に 実際の会社名 · 金額があります — 共有フォルダ · レポには置かないでください。',
+    IV_L:'Invoice 番号（1 行に 1 つ · 20 件まで）', RUN:'受け取る', STOP:'止める', BUSY:'受け取り中… {i} / {n}（{iv}）', STOPPED:'止めました', DONE:'ダウンロードしました: {f}（{ok} 件 受け取り · {ng} 件 だめ）',
+    NG_IV:'Invoice 番号がありません', NG_MANY:'20 件までにしてください', NG_D03:'D-03 を開けません', NG_GET:'GET 以外は送りません（固定資料の受け取り）: ', NG_TIME:'D-03 の答えが来ません', ADMIN:'管理者だけ使えます',
+    MAX:20, D03:'https://mhlee205.github.io/Shipping_Document/index.html?auto=1', SCHEMA:'d03_fixture_pack/1',
+    BUYERS:'cr49f_buyers?$select=cr49f_buyerid,cr49f_buyer_name,cr49f_buyer_code&$top=500',   /* D-03 の普通の画面 (initBuyerSelector) と同じ 1 つ目の GET — 会社マスター (この契約の 1 社だけ残す) */
+    LC_DIRS:['古紙/-. AI 活用/D-01-LC_FD_CHECKER/','古紙/-. 古紙書類/▲ LC_LEENAI_JSON/'] };   /* D-03 autoLoadLcJson が読む所 (LEENAI.sp.getJson) */
+  function fxIvs(text){ const out=[]; String(text==null?'':text).toUpperCase().split(/[\s,、，;]+/).forEach(x=>{ const v=x.trim(); if(/^[A-Z0-9][A-Z0-9-]{3,30}$/.test(v)&&!out.includes(v)) out.push(v); }); return out; }   // D-03 ?iv= と同じ形
+  function fxMethod(input, init){ const m=(init&&init.method)||(input&&typeof input==='object'&&input.method)||'GET'; return String(m).toUpperCase(); }
+  function fxUrl(input){ return typeof input==='string'?input:String((input&&(input.url||input.href))||input||''); }
+  /* COMPASS の主所 → 固定資料のキー (D-03 試験の d03_harness と同じ: /api/data/v9.2/ の後ろ + ?問い · どちらも %xx を戻す) · COMPASS 以外 = '' */
+  function fxKey(url){ let u; try{ u=new URL(String(url||'')); }catch(e){ return ''; } if(!/(^|\.)dynamics\.com$/i.test(u.hostname)) return '';
+    const i=u.pathname.indexOf('/api/data/v9.2/'); if(i<0) return ''; const dec=x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } };
+    return dec(u.pathname.slice(i+15))+(u.search.length>1?'?'+dec(u.search.slice(1)):''); }
+  /* 会社マスター = この契約の買い手だけ (ほかの会社は入れない) */
+  function fxTrimBuyers(dv){ const o=Object.assign({}, dv||{}), ids=Object.keys(o).filter(k=>/^cr49f_sale_contracts\(/.test(k)).map(k=>o[k]&&o[k]._cr49f_buyer_id_value).filter(Boolean);
+    Object.keys(o).filter(k=>/^cr49f_buyers\?/.test(k)).forEach(k=>{ const v=(o[k]&&o[k].value)||[]; o[k]=Object.assign({}, o[k], {value:v.filter(b=>ids.includes(b.cr49f_buyerid))}); }); return o; }
+  /* 主所の前 (表 · id) だけのキーも 1 つ目の答えで (d03_harness は 全部のキー → 前だけ の順で探す · 偽の固定資料と同じ形) */
+  function fxAlias(dv){ const o=Object.assign({}, dv||{}); Object.keys(dv||{}).forEach(k=>{ const e=k.split('?')[0]; if(e!==k&&!(e in o)) o[e]=dv[k]; }); return o; }
+  const fxName = d => 'd03_fixtures_'+utcStamp(d)+'.json';
+  return {/* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -5924,7 +5947,7 @@ function openSettings(){
       '<div class="dt-row" style="margin-top:6px"><label class="dt-row"><input type="checkbox" id="dtSvTest"'+(lsGet(LS.saveTest,'0')==='1'?' checked':'')+'> 試験モード</label>'+
       '<label class="dt-row dt-chk"><input type="checkbox" id="dtSvAuto"'+(saveAuto()?' checked':'')+'> 確かなものは自動で保存（Invoice 番号が件名 · ファイル名にあり 1 つ · 種類が名前で分かる · 新しいファイルだけ）</label>'+
       '<label class="dt-row dt-chk"><input type="checkbox" id="dtPtAuto"'+(lsGet(DOC.V34.PT_AUTO_KEY,'1')==='1'?' checked':'')+'> 振込 · DEP を PORTAL に自動で書く（先の段階だけ · 人の値は下げない）</label></div></div>':'')+
-    (S.me.admin?'<div><button class="dt-a" id="dtSignAdm">署名の画像の確認（管理者）</button></div><div><button class="dt-a" id="dtLrnAdm">'+esc(DOC.V44.LEARN_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtNoReq">'+esc(DOC.V40A.NOREQ_TITLE)+'（管理者）</button></div>':'')+   // v0.26 (N21)
+    (S.me.admin?'<div><button class="dt-a" id="dtSignAdm">署名の画像の確認（管理者）</button></div><div><button class="dt-a" id="dtLrnAdm">'+esc(DOC.V44.LEARN_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtNoReq">'+esc(DOC.V40A.NOREQ_TITLE)+'（管理者）</button></div><div><button class="dt-a" id="dtFxAdm">'+esc(DOC.V4964.BTN)+'（管理者）</button></div>':'')+   // v0.26 (N21) · v0.49.6.4 (R38): 固定資料
     '<div><div style="font-weight:500;font-size:14px">'+esc(DOC.V38.L_TITLE)+'</div><div class="dt-note">'+esc(DOC.V38.L_NOTE)+'</div><div id="dtLearn" class="dt-note dt-tablewrap" style="margin-top:6px">…</div></div>'+   // v0.38 (N79 L5 · L6)
     '<div><button class="dt-a" id="dtCpList" title="書類の確認項目の一覧 (なぜ必要か · 実例)">チェックポイント</button></div>'+   // v0.48.9 (R24B · 決定 #25)
     '<div><button class="dt-a" id="dtMaster">マスター設定を開く（担当者 · 書類担当）</button></div>'+
@@ -5937,6 +5960,7 @@ function openSettings(){
   $('dtCpList').onclick=()=>cpListModal().catch(e=>toast(e.message,'warn'));   // v0.48.9 (R24B)
   if($('dtSignAdm')) $('dtSignAdm').onclick=()=>signAdminModal().catch(e=>toast(e.message,'warn'));   // v0.26 (N21)
   if($('dtLrnAdm')) $('dtLrnAdm').onclick=()=>{ closeModal(); lrnModal().catch(e=>toast(e.message,'warn')); };   /* v0.44 (N115) */
+  if($('dtFxAdm')) $('dtFxAdm').onclick=()=>{ closeModal(); fxModal(); };   /* v0.49.6.4 (R38) */
   if($('dtNoReq')) $('dtNoReq').onclick=()=>{ closeModal(); noReqModal(); }; if($('dtAclAuto')) $('dtAclAuto').onchange=()=>{ lsSet(DOC.V40A.AUTO_KEY,$('dtAclAuto').checked?'1':'0'); if($('dtAclAuto').checked) aclAutoDraftRun().catch(()=>{}); };   // v0.40 (N84 · N80 ①) · v0.48.4 (R18): 入にしたらすぐ 1 回
   /* v0.9: 保存の入口のスイッチ (管理者 · 既定 切) */
   if($('dtSvTest')) $('dtSvTest').onchange=()=>{ lsSet(LS.saveTest,$('dtSvTest').checked?'1':'0'); renderInbox(); };
@@ -7132,6 +7156,63 @@ document.addEventListener('click', e=>{ const t=e.target; if(!t||!t.closest) ret
   const o=t.closest('[data-gcopen]'); if(o){ e.preventDefault(); gcOpen(o.dataset.gcopen); return; }
   if(t.closest('[data-gcclose]')){ e.preventDefault(); gcClose(); return; }
   const r=t.closest('[data-gcrow]'); if(r&&$('dtGc')){ GC.openRow=GC.openRow===r.dataset.gcrow?'':r.dataset.gcrow; gcRender(); } });
+/* ══════════ v0.49.6.4 (R38 · 決定 #49) 管理者 — COMPASS 固定資料を受け取る（試験用）
+   D-03 を 見えない iframe (自動モード ?auto=1) で開き、D03AUTO.run (C-01 と同じ) + loadInvoice (普通の画面と同じ読み) を呼ぶ → D-03 が COMPASS から GET した答え を集める
+   D-03 の窓の fetch を包む: GET 以外 = 送らずに止める (blocked に残す) · 書く = 0 · 結果 = ブラウザの ダウンロード 1 つ (SharePoint に置かない) ══════════ */
+const FX = {busy:false, stop:false};
+function fxHook(cw, rec){ const orig=cw.fetch;
+  cw.fetch=function(input, init){ const m=DOC.fxMethod(input, init), url=DOC.fxUrl(input);
+    if(m!=='GET'){ rec.blocked.push(m+' '+url.split('?')[0].slice(0,160)); return Promise.reject(new Error(DOC.V4964.NG_GET+m)); }
+    const key=DOC.fxKey(url); rec.pending++; rec.last=Date.now();
+    return Promise.resolve(orig.apply(cw, arguments)).then(res=>{ rec.gets++;
+      if(!key||!res) return res; if(!res.ok){ rec.errs.push(res.status+' '+key.slice(0,160)); return res; }
+      return res.clone().json().then(j=>{ rec.dv[key]=j; return res; }, ()=>res); }).finally(()=>{ rec.pending--; rec.last=Date.now(); }); };
+  return ()=>{ cw.fetch=orig; }; }
+function fxSpHook(rec){ const sp=window.LEENAI&&LEENAI.sp, orig=sp&&sp.getJson; if(typeof orig!=='function') return ()=>{};
+  sp.getJson=function(p){ const r=orig.apply(this, arguments), path=String(p||'');
+    if(DOC.V4964.LC_DIRS.some(d=>path.indexOf(d)===0)){ rec.pending++; Promise.resolve(r).then(j=>{ rec.sp[path]=j==null?null:j; }, ()=>{ rec.sp[path]=null; }).finally(()=>{ rec.pending--; rec.last=Date.now(); }); }
+    return r; };
+  return ()=>{ sp.getJson=orig; }; }
+const fxWait = ms => new Promise(r=>setTimeout(r, ms));
+const fxTime = (p, ms) => Promise.race([p, fxWait(ms).then(()=>{ throw new Error(DOC.V4964.NG_TIME); })]);
+async function fxIdle(rec, quiet, max){ const t0=Date.now(); while(Date.now()-t0<(max||60e3)){ if(rec.pending<=0&&Date.now()-rec.last>=quiet) return true; await fxWait(100); } return false; }
+function fxFrame(){ return new Promise((ok, ng)=>{ const f=document.createElement('iframe'); f.title='D-03'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
+  f.style.cssText='position:fixed;left:-20000px;top:0;width:1400px;height:900px;border:0';   // 見えない所 (html2canvas のため 大きさは持つ)
+  const t0=Date.now(), poll=()=>{ let cw=null; try{ cw=f.contentWindow; if(cw&&cw.D03AUTO&&typeof cw.D03AUTO.run==='function') return ok(f); }catch(e){ f.remove(); return ng(new Error(DOC.V4964.NG_D03)); }
+    if(Date.now()-t0>60e3){ f.remove(); return ng(new Error(DOC.V4964.NG_D03)); } setTimeout(poll, 200); };
+  f.onload=poll; f.src=DOC.V4964.D03; document.body.appendChild(f); }); }
+async function fxOne(cw, iv){ const rec={dv:{}, sp:{}, gets:0, pending:0, last:Date.now(), errs:[], blocked:[]}, out={iv, fake:false};
+  const un=fxHook(cw, rec), unSp=fxSpHook(rec), dlg={a:cw.alert, c:cw.confirm, p:cw.print};
+  cw.alert=()=>{}; cw.confirm=()=>false; cw.print=()=>{};   // D-03 の窓だけ (この画面は変えない)
+  try{
+    try{ await cw.dvGet(DOC.V4964.BUYERS); }catch(e){ rec.errs.push('buyers '+(e.message||e)); }
+    try{ const r=await fxTime(cw.D03AUTO.run({iv, bl:'original'}), 240e3)||{};
+      out.auto={ok:!!r.ok, error:r.error||'', d03:r.version||'', file:r.file||'', pages:r.pages||0, bytes:r.bytes||0, sha256:r.sha256||'', picks:r.picks||null, warnings:r.warnings||[], info:r.info||null}; }
+    catch(e){ out.auto={ok:false, error:String(e.message||e)}; }
+    try{ await fxTime(Promise.resolve(cw.loadInvoice(iv)), 120e3); }catch(e){ rec.errs.push('loadInvoice '+(e.message||e)); }
+    await fxIdle(rec, 1500, 90e3);
+  }finally{ un(); unSp(); cw.alert=dlg.a; cw.confirm=dlg.c; cw.print=dlg.p; }
+  const dv=DOC.fxAlias(DOC.fxTrimBuyers(rec.dv));
+  out.ok=!rec.blocked.length&&Object.keys(rec.dv).some(k=>/^cr49f_bookings\?/.test(k)&&((rec.dv[k]||{}).value||[]).length>0);
+  return Object.assign(out, {dv, sp:rec.sp, gets:rec.gets, errs:rec.errs, blocked:rec.blocked}); }
+function fxSave(name, obj){ const b=new Blob([JSON.stringify(obj, null, 1)], {type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.style.display='none';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); }, 2000); }
+async function fxRun(ivs, st){ if(!(S.me&&S.me.admin)) throw new Error(DOC.V4964.ADMIN); if(FX.busy) return null; const V=DOC.V4964; FX.busy=true; FX.stop=false; const items=[], at=new Date();
+  try{ for(let i=0;i<ivs.length;i++){ if(FX.stop) break; st(V.BUSY.replace('{i}', i+1).replace('{n}', ivs.length).replace('{iv}', ivs[i]));
+      let f=null; try{ f=await fxFrame(); items.push(await fxOne(f.contentWindow, ivs[i])); }catch(e){ items.push({iv:ivs[i], fake:false, ok:false, err:String(e.message||e)}); } finally{ if(f) f.remove(); } }
+    if(!items.length) return null;
+    const pack={schema:V.SCHEMA, made_at:at.toISOString(), by:S.me.code||'', tool:'D-00 v'+CFG.version, d03_url:V.D03, stopped:FX.stop, note:V.NOTE, items}, name=DOC.fxName(at);
+    fxSave(name, pack); return {name, ok:items.filter(x=>x.ok).length, ng:items.filter(x=>!x.ok).length}; }
+  finally{ FX.busy=false; } }
+function fxModal(){ const V=DOC.V4964; if(!(S.me&&S.me.admin)){ toast(V.ADMIN,'warn'); return; }
+  modal('<div class="dt-h">'+esc(V.TITLE)+'</div><div class="dt-note">'+esc(V.NOTE)+'</div><div><div style="font-weight:500;font-size:14px">'+esc(V.IV_L)+'</div><textarea id="dtFxIvs" rows="8" style="width:100%;box-sizing:border-box;margin-top:6px"></textarea></div>'+
+    '<div class="dt-note" id="dtFxSt"></div><div class="dt-actions"><button class="dt-btn" id="dtFxRun">'+esc(V.RUN)+'</button><button class="dt-btn ghost" id="dtFxStop" hidden>'+esc(V.STOP)+'</button><button class="dt-btn ghost" data-close="1">閉じる</button></div>');
+  const st=t=>{ const e=$('dtFxSt'); if(e) e.textContent=t; };
+  $('dtFxStop').onclick=()=>{ FX.stop=true; st(V.STOPPED); };
+  $('dtFxRun').onclick=async()=>{ const ivs=DOC.fxIvs($('dtFxIvs').value); if(!ivs.length){ st(V.NG_IV); return; } if(ivs.length>V.MAX){ st(V.NG_MANY); return; }
+    $('dtFxRun').disabled=true; $('dtFxStop').hidden=false;
+    try{ const r=await fxRun(ivs, st); if(r) st(V.DONE.replace('{f}', r.name).replace('{ok}', r.ok).replace('{ng}', r.ng)); }catch(e){ st(e.message||String(e)); }
+    finally{ if($('dtFxRun')) $('dtFxRun').disabled=false; if($('dtFxStop')) $('dtFxStop').hidden=true; } }; }
 function fdTabHtml0(r){
   const c=r.cells.fd, X=S.fdRes[r.iv], res=X&&X.res, busy=S.fdBusy[r.iv];
   const head='<div><div class="dt-h">FD 確認 <span class="fd-tag">試験</span></div><div class="dt-note" style="font-size:13px">銀行に出す前に、FD の部品 PDF（文字のある版）を L/C の要件と照合します。TO BANK は頁の判別（枚数 · 原本/写し · 署名）だけ。新しい確認なので結果は全部「試験」で、判定には入りません。</div></div>';
@@ -8875,7 +8956,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.3', date:'2026-12-09',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.4', date:'2026-12-09',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

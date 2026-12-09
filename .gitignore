@@ -1,1 +1,5 @@
 tests/node_modules/
+
+# v0.49.6.4 (R38): COMPASS 固定資料 (実際の値) — レポに入れない
+d03_fixtures_*.json
+fixtures/

@@ -5,7 +5,7 @@
    (c) 매뉴얼이 가리키는 버튼 · 화면 글 = index.html 에 있음 (지어낸 버튼 0)  (d) manTabQ · manSearch
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r38').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.4 (R38): R38 바뀜 되돌린 꼴 (새 줄 = v4964.js) */
 const R33M=require('./r33m'), acorn=require('acorn');
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
