@@ -5,7 +5,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r32w2').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.5.5 (R32W2): R32W2 바뀜 되돌린 꼴 */
 const REPO=process.env.ACL_REPO||path.join(__dirname,'../../CONTRACT_SEND');
 const R=require('./r32');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
