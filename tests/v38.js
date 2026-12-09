@@ -2,7 +2,7 @@
    U1 ~ U6 C 안 (項目 | 前回 | 今回の推薦 | 状態 · 줄바꿈 · 높이 · 행 자세히 · 不明 위 · 접기 · 「不明 n」) / 状態 表 (確定 · 不明) / N76 Notify = 46A / N77 HS = GRADE → 마스터 / N78 · 37-Q1 · 37-Q3 (a1 v0.14 문구)
    37-Q4 「L/C の文言で直す」 = N72 / 37-Q6 画像 L/C 書き写し / L1 ~ L6 학습 / v0.37 ↔ v0.38 바뀐 함수 = S/I 영역만 · 쓰기 함수 같음 */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r37').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.1 (R37): 画像 L/C の書き写し (lcReadNow · R37) 바뀜 되돌린 꼴 */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

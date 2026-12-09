@@ -7,7 +7,7 @@
    (f) 기록 이름 doc_tool/gencheck/{IV}_{UTC}.json = guardOut 통과 · 근거 3 칸 HTML (escape) · 카드 = 관리자만
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r37').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.1 (R37): R37 바뀜 되돌린 꼴 */
 const R35=require('./r35'), acorn=require('acorn');
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
