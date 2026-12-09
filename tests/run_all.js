@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.2']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.3']],
+  ['v4963.js','v0.49.6.3 — R33M 使い方 m4 (v0.49.2 〜 v0.49.6.2 の画面 · 新しい節 2-2 · 3-1 · 4-1 · 5-1 · 8-1 · 8-2 · 9-1) · タブ 「？」 通関 = 2-2 · L/C = 4-1 · manual.json · 바뀐 함수 0 · 쓰기 함수 바뀜 0 · r33m',[html]],
   ['v4962.js','v0.49.6.2 — R35S 生成直後チェック · 「D-03 をここで開く」 = 書類担当 みんな (管理者 · 担当 · 補助 · 그 밖 = 없음 · gcOpen 도 막음) · 試験 표시 0 · 판정 문구 · 記録 · ✗ 표시 그대로 · D-03 단독 길 그대로 · 바뀐 함수 = gcCardHtml · gcOpen · 쓰기 함수 바뀜 0 · r35s',[html]],
   ['v4961.js','v0.49.6.1 — R37 画像 L/C の 初めの判読 = SWIFT のタグの順に 原文を全部 書き写す (:48: も · 2 回) + 主な欄 (20 · 31D · 32B · 44C · 46A · 50 · 59) を 画像から別に → 違えば 黄 「原文の読み取りを確認」 · 呈示期限 · 生成直後チェック = 厳しい方 · 要点 「画像の L/C — 文字は AI 読み取り」 · 前の 6 件 そのまま · 쓰기 함수 바뀜 0 · r37',[html]],
   ['v496.js','v0.49.6 — R35 生成直後チェック (D-03 の書類の文字 ↔ L/C 要件の表 · COMPASS · 書類どうし · コードだけ) · FD タブ 「D-03 をここで開く」 (?iv= · 管理者 · 試験) · 結果の記録 doc_tool/gencheck/ (新規だけ) · 화면 코드 바뀜 = 판 · 카드 · 겹침 창뿐 · 쓰기 함수 바뀜 0 · r35',[html]],

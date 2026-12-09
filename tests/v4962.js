@@ -5,7 +5,7 @@
    (c) 판정 문구 · 記録 · ✗ 표시 · D-03 단독 길 (머리 D-03 · コピー) 그대로  (d) 화면 글자 한글 0
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r33m').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.3 (R33M): R33M 바뀜 되돌린 꼴 */
 const R35S=require('./r35s'), acorn=require('acorn');
 let JSDOM=null; try{ JSDOM=require('jsdom').JSDOM; }catch(e){ JSDOM=null; }
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
