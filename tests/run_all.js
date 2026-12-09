@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.6']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.7']],
+  ['v4967.js','v0.49.6.7 — R47 判定束 (決定 #53): FD 証明の文言 = 終わりまで · L/C 原文のまま (APPLICANT 置き換え 0) · 「&」 ≠ 「AND」 · B/L チェック (Draft · OBL) On Board = FD と同じ読み (空欄 = 不明) · OBL ON BOARD 表示 = 欄の日付 · 44C 空 = 不明 · manual m6',[html]],
   ['v4966.js','v0.49.6.6 — R40 REQ-17 FD チェック B/L date: FD 스캔 → 발행 B/L (SWB · OBL) 먼저 · Draft = 予定 △ · On Board 칸 = 다음 칸 (PLACE OF · DATED) 앞에서 자름 · On Board 2 개 = △ · 保険 42A 입력 Draft 아님 · 受益者証明 문언 140 자 = 낱말 중간 자르지 않음 · 「がない」 = 못 찾은 곳부터 · 쓰기 함수 바뀜 0 · r40',[html]],
   ['v4965.js','v0.49.6.5 — R39 REQ-15 FD 「当社書類の文言」 L/C 番号の行 = 番号の探し (blkFindStrict · 英数字だけ続けて) · 붙음 · 줄 나뉨 = ✓ · 한 글자 다름 · 없음 = ✗ 그대로 · 문장 줄 空白 △ 그대로 · 바뀐 함수 = fdcDocReq · 새 isLcNoWant · 쓰기 함수 바뀜 0 · r39',[html]],
   ['v4964.js','v0.49.6.4 — R38 管理者 「COMPASS 固定資料を受け取る（試験用）」 (D-03 自動モード iframe · D-03 의 COMPASS GET 답 모음 · GET 이외 막음 · JSON 1 개 다운로드 · 쓰기 0 · 管理者 아니면 버튼 · 창 · 실행 없음) · 바뀐 함수 = openSettings · 쓰기 함수 바뀜 0 · r38',[html]],

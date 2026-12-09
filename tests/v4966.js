@@ -6,7 +6,7 @@
    (c) 문언 꼴 4 가지: 140 자 낱말 중간 (「COPY B」) = ✓ (옛 판 ✗) · 줄 나뉨 = ✓ · 한 낱말 다름 = ✗ 그대로 (이유 = 못 찾은 곳부터) · 없음 = ✗ 그대로
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r47').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.7 (R47): R47 바뀜 되돌린 꼴 (새 줄 = v4967.js) */
 const R40=require('./r40'), acorn=require('acorn');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
