@@ -5,7 +5,7 @@
        · COMPASS 씰에 없는 진짜 ACL のみ 컨테이너 = ADD 그대로 (엄격)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r55').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.12 (R55): R55 바뀜을 되돌려 v0.49.6.11 로 봄 (새 줄 = v49612.js) */
 const R54=require('./r54'), ENG=require('./engine');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

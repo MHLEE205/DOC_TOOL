@@ -32,7 +32,7 @@ if(OLD){ const A=fns(OLD), B=fns(HTML), changed=Object.keys(A).filter(k=>k in B&
   ok(ks.length>=12&&ks.every(k=>A[k]===B[k]),'쓰기 함수 (spPut · siWrite · dvWrite · guard* · chainUpdate · saveDo · lcReadNow · 下書き …) 문자 그대로 ('+ks.length+')',ks.filter(k=>A[k]!==B[k]));
   ['genCheck','gcPhrase','gcCertBody','lcNameSub','blkFindAll','blkFindStrict','blOnBoardAll','obSeg','fdcBlDates','fdcBlDateCompass','missAt','siConsignee39','lcConsignee46'].forEach(f=>ok(A['doc-core:'+f]&&A['doc-core:'+f]===B['doc-core:'+f],'그대로 '+f)); }
 else ok(false,'bbc079b 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=6&&/^v0\.49\.6\.(7|8|9)$/.test(MJ.tool),'manual.json m6 이상 · tool v0.49.6.7 이상 (R48 = m7)',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=6&&/^v0\.49\.6\.(7|8|9|12)$/.test(MJ.tool),'manual.json m6 이상 · tool v0.49.6.7 이상 (R48 = m7)',[MJ.version,MJ.tool]);
   const s6=MJ.sections.find(s=>/B\/L Draft/.test(s.title)), s8=MJ.sections.find(s=>/^FD チェック$/.test(s.title));
   ok(s6&&/L\/C 44C を読めません — 原文を確認/.test(s6.md)&&/On Board の欄に日付がない/.test(s6.md),'manual 6 = 44C 不明 · On Board 빈 칸 설명',s6&&s6.title);
   ok(s8&&/終わりまで/.test(s8.md)&&/「&」 と 「AND」 が違う/.test(s8.md)&&/THE APPLICANT/.test(s8.md),'manual 8 = 끝까지 · & · APPLICANT 설명',s8&&s8.title); }
