@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.8']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.9']],
+  ['v4969.js','v0.49.6.9 — R49 生成直後チェック MEGA SURYA ESL 3 行 (L/C NO. = S/I① · PO NUMBER = S/I① ALL の ORDER NO. 行 · HS CODE = 値あり · 空 = ✗) · D-03 v4.20 의 실제 글자 (가짜 NMG) · 다른 바이어 = 바뀜 0 · manual m8 · r49',[html]],
   ['v4968.js','v0.49.6.8 — R48 S/I 推薦 (L/C): LC NO DATED ON (31C) · 揚地 SEE FIELD 47A · AND/OR 쪼갬 · 支払期限 割合 = 前回 S/I · :50 SEE FIELD 47A = Notify 住所 不明 (쓰기 전 막음) · Shipper 4 欄 (今の S/I → 会社マスター) · lc_read 1.4 · manual m7',[html]],
   ['v4967.js','v0.49.6.7 — R47 判定束 (決定 #53): FD 証明の文言 = 終わりまで · L/C 原文のまま (APPLICANT 置き換え 0) · 「&」 ≠ 「AND」 · B/L チェック (Draft · OBL) On Board = FD と同じ読み (空欄 = 不明) · OBL ON BOARD 表示 = 欄の日付 · 44C 空 = 不明 · manual m6',[html]],
   ['v4966.js','v0.49.6.6 — R40 REQ-17 FD チェック B/L date: FD 스캔 → 발행 B/L (SWB · OBL) 먼저 · Draft = 予定 △ · On Board 칸 = 다음 칸 (PLACE OF · DATED) 앞에서 자름 · On Board 2 개 = △ · 保険 42A 입력 Draft 아님 · 受益者証明 문언 140 자 = 낱말 중간 자르지 않음 · 「がない」 = 못 찾은 곳부터 · 쓰기 함수 바뀜 0 · r40',[html]],
