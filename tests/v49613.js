@@ -4,7 +4,7 @@
    (b) manual m10 · tool v0.49.6.13 · 절 수 = v0.49.6.12 와 같음 · lead = 새 이름 · 「使い方」 검색 「D-00 書類」 · 「MITSUNARI」 둘 다 12-1
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r57').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.14 (R57): R57 바뀜을 되돌려 v0.49.6.13 으로 봄 (새 줄 = v49614.js) */
 const R56=require('./r56'), acorn=require('acorn');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
