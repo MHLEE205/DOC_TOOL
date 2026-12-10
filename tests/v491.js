@@ -149,7 +149,7 @@ console.log('Part ⑦ — 保険 保留（出港後に申請）');
 /* ── 束ね ① 使い方 ── */
 console.log('束ね ① — 使い方');
 const MANJ=fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'), MD=JSON.parse(MANJ);
-{ ok(MD.sections.length>=13&&MD.sections[0].id==='0'&&MD.sections.some(s=>s.id==='12-1')&&/AI相談/.test(MD.lead)&&/D-00　書類/.test(MD.lead),'manual.json = 0 장 · 12-1 절 · lead');
+{ ok(MD.sections.length>=13&&MD.sections[0].id==='0'&&MD.sections.some(s=>s.id==='12-1')&&/AI相談/.test(MD.lead)&&/D-00　書類|MITSUNARI_LEENAI · D-00/.test(MD.lead),'manual.json = 0 장 · 12-1 절 · lead');
   ok(!HG.test(MANJ)&&!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(MANJ)&&!/\bN\d{2,3}\b|決定\s*#/.test(MANJ),'manual.json = 한글 · 메일 · 결정 번호 0');
   ok(fs.existsSync(path.join(__dirname,'../manual/img/overview.png'))&&MD.sections[0].md.indexOf('img/overview.png')>=0,'0 장 그림 (가짜 화면) 있음');
   eq(DOC.manSearch(MD,'保留'),['7'],'검색 「保留」 → 7 장');
@@ -193,7 +193,7 @@ console.log('束ね ② — 直している所');
   ok(d.getElementById('dtFixBtn').textContent==='直している所 2'&&!w.__btns.some(b=>/直している所/.test(b.label)),'버튼 글 「直している所 2」 · 머리 버튼 늘리지 않음 (판 표시 옆)');
   await ev('fixOpen()'); const rows=[...d.querySelectorAll('#dtModalBox .v491-fixt tbody tr')].map(r=>r.children[0].textContent);
   eq(rows,['4','3','2'],'창 표 순서 = 対応中 → 受付 → 反映済');
-  ok(/更新 12\/08 16:40/.test(d.getElementById('dtModalBox').textContent)&&/新しい依頼は Teams 「D-00　書類」 へ/.test(d.getElementById('dtModalBox').textContent),'위 「更新 …」 · 아래 「新しい依頼は Teams …」');
+  ok(/更新 12\/08 16:40/.test(d.getElementById('dtModalBox').textContent)&&/新しい依頼は Teams 「(?:D-00　書類|MITSUNARI_LEENAI · D-00)」 へ/.test(d.getElementById('dtModalBox').textContent),'위 「更新 …」 · 아래 「新しい依頼は Teams …」');
   ok([...d.querySelectorAll('#dtModalBox .v491-fixt td')].every(td=>td.getAttribute('title')!=null&&/nowrap/.test(td.getAttribute('style'))),'각 줄 한 줄 (접음 · 마우스 = 전체)');
   ev('closeModal()');
   W.content[FP]=JSON.stringify({updated_at:'2026-12-08T17:00:00+09:00', items:[]}); await ev('fixLoad()');

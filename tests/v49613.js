@@ -1,0 +1,46 @@
+/* v0.49.6.13 시험 (지시서 D-00 R56 · 결정 #54 · #32) — 채팅방 이름 「D-00　書類」 → 「MITSUNARI_LEENAI · D-00」 (화면 글자만) · 가짜 값 없음 (manual.json · index.html 만) · 네트워크 없음 · 쓰기 0. node v49613.js [html]
+   (0) 판 0.49.6.13 · 푸터 ✦ · r56 로 되돌리면 v0.49.6.12 (1d45bf9) 와 바이트 같음 · 바뀐 함수 0 · 쓰기 함수 바뀜 0
+   (a) 화면 글자 (index.html · manual.json) 에 옛 이름 「D-00　書類」 0 · FIX_FOOT = 새 이름
+   (b) manual m10 · tool v0.49.6.13 · 절 수 = v0.49.6.12 와 같음 · lead = 새 이름 · 「使い方」 검색 「D-00 書類」 · 「MITSUNARI」 둘 다 12-1
+   ✦ Powered by LEENAI Automation System */
+const fs=require('fs'),path=require('path'),cp=require('child_process');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const R56=require('./r56'), acorn=require('acorn');
+let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
+const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
+const git=f=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1d45bf9:'+f],{maxBuffer:1<<26}).toString(); }catch(e){ return ''; } };
+const OLD=git('index.html'), OLDM=git('manual/manual.json');
+const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
+const DOC=core(HTML);
+const NEW='MITSUNARI_LEENAI · D-00', OLDN='D-00　書類';
+
+console.log('(0) 판 · 바뀐 곳');
+ok(/<title>LEENAI D-00 書類ツール v0\.49\.6\.13<\/title>/.test(HTML)&&(HTML.match(/version:'0\.49\.6\.13'/g)||[]).length===1&&(HTML.match(/version:'[\d.]+'/g)||[]).length===1,'버전 0.49.6.13 (title · CFG 1 곳)');
+ok(/✦ Powered by LEENAI Automation System/.test(HTML),'푸터 ✦');
+ok(!!OLD&&R56.html(HTML)===OLD,'r56 로 되돌리면 v0.49.6.12 (1d45bf9) 와 바이트 같음');
+eq(R56.PAIRS.length,3,'되돌림 쌍 3 (title · FIX_FOOT · CFG version)');
+const fnMap=h=>{ const m={}; (h.match(/<script[^>]*>[\s\S]*?<\/script>/g)||[]).forEach((sc,si)=>{ const id=(sc.match(/<script id="([^"]+)"/)||[])[1]||('s'+si), body=sc.replace(/^<script[^>]*>/,'').replace(/<\/script>$/,''); let ast; try{ ast=acorn.parse(body,{ecmaVersion:2022,sourceType:'script'}); }catch(e){ return; }
+    (function walk(n){ if(!n||typeof n!=='object') return; if(n.type==='FunctionDeclaration'&&n.id) m[id+':'+n.id.name]=body.slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } })(ast); }); return m; };
+if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).sort(), added=Object.keys(B).filter(k=>A[k]===undefined), gone=Object.keys(A).filter(k=>B[k]===undefined);
+  eq(changed,[],'바뀐 함수 0'); eq(added,[],'새 함수 0'); eq(gone,[],'없어진 함수 0');
+  const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*)$/.test(k)); ok(W.length>5&&W.every(k=>A[k]===B[k]),'쓰기 함수 ('+W.length+') 바뀜 0',W.filter(k=>A[k]!==B[k])); }
+
+console.log('(a) 화면 글자');
+ok(!HTML.includes(OLDN),'index.html 에 옛 이름 0');
+eq(DOC.V491M.FIX_FOOT,'新しい依頼は Teams 「'+NEW+'」 へ','直している所 아래 글 = 새 이름');
+ok(!/[가-힣]/.test(DOC.V491M.FIX_FOOT),'FIX_FOOT 한글 0');
+
+console.log('(b) 使い方 (manual.json)');
+const MJ=fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'), M=JSON.parse(MJ), M0=OLDM?JSON.parse(OLDM):null;
+ok(M.version==='m10'&&M.tool==='v0.49.6.13','manual m10 · tool v0.49.6.13',[M.version,M.tool]);
+ok(!!M0&&M.sections.length===M0.sections.length&&M.sections.map(s=>s.id).join()===M0.sections.map(s=>s.id).join(),'절 수 · 절 번호 그대로',[M.sections.length,M0&&M0.sections.length]);
+ok(M.lead.includes('「'+NEW+'」')&&!M.lead.includes(OLDN),'lead = 새 이름');
+ok(!MJ.includes(OLDN),'manual.json 본문에 옛 이름 「D-00　書類」 0');
+eq(M.sections.filter(s=>s.md.includes('「'+NEW+'」')).map(s=>s.id),['12','12-1'],'새 이름 = 12 장 (AI相談 停止) · 12-1 절');
+eq(DOC.manSearch(M,'D-00 書類'),['12-1'],'검색 「D-00 書類」 → 12-1 (옛 이름 keys)');
+ok(DOC.manSearch(M,'MITSUNARI').includes('12-1'),'검색 「MITSUNARI」 → 12-1',DOC.manSearch(M,'MITSUNARI'));
+ok(DOC.manSearch(M,'MITSUNARI_LEENAI').includes('12-1'),'검색 「MITSUNARI_LEENAI」 → 12-1');
+ok(!/[가-힣]/.test(MJ)&&!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(MJ)&&!/\bN\d{2,3}\b|決定\s*#/.test(MJ),'manual.json = 한글 · 메일 · 결정 번호 0');
+if(M0){ const strip=j=>JSON.stringify(j).split(OLDN).join(NEW).replace(/,"MITSUNARI_LEENAI","MITSUNARI"/,''); const a=JSON.parse(JSON.stringify(M)); a.version=M0.version; a.tool=M0.tool; ok(strip(a)===strip(M0),'manual.json 바뀜 = 이름 · keys 2 낱말 · 판 만'); }
+
+console.log(`v0.49.6.13 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);

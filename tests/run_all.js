@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.12']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.13']],
+  ['v49613.js','v0.49.6.13 — R56 決定 #54 チャットの名前 「MITSUNARI_LEENAI · D-00」 (直している所の下の文 · 使い方 m10 lead · 12 · 12-1) · 関数 変更 0 · r56 で戻すと v0.49.6.12 と同じ',[html]],
   ['v49612.js','v0.49.6.12 — R55 決定 #55 ACL エンジン v0.27 (cf5dd31 · 品名の NET ↔ COMPASS N/W · NET > GROSS) · B/L 「&」 ≠ 「AND」 (両方向 · 見つかった所をもう一度) · ACL 決まり文句 字のとおり = △ · S/I 支払期限 前回なし = L/C の割合 · 쓰기 함수 바뀜 0 · manual m9 · r55 で戻すと v0.49.6.11 と同じ',[html]],
   ['v49611.js','v0.49.6.11 — R54 ACL エンジン v0.26 (d91ed69 · コンテナ表の行の始まり = コンテナの列 · ハイフンなしシール = シール · COMPASS のシール番号と同じ値 = INFO) · r54 で戻すと v0.49.6.10 と同じ',[html]],
   ['v49610.js','v0.49.6.10 — R52 B/L チェック 이유 「B/L 『…』」 = 같은 n 이면 촘촘한 시작점 (다른 당사자 FAX → TEL 줄 숫자 0 · ✗ 1 그대로 · blkRun 판정 같음) · ACL 엔진 v0.25 (5d60da2 · D/R 「**」 단락 줄 간격) 고정 · 쓰기 함수 바뀜 0 · r52',[html]],

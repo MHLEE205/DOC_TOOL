@@ -34,7 +34,7 @@ if(OLD){ const A=fns(OLD), B=fns(HTML), changed=Object.keys(A).filter(k=>k in B&
   ['genCheck','gcPhrase','fdcDocReq','blkRun','blkFindAll','lcNameSub','lcPartyName','siConsignee39','lcConsignee46','payDeadline37','payDeadlineOf','siLcFix','siDeadlineFix','siState38'].forEach(f=>ok(A['doc-core:'+f]&&A['doc-core:'+f]===B['doc-core:'+f],'그대로 '+f));
 } else ok(false,'3e01505 를 읽지 못함');
 ok(/const LC_LIB = \{commit:'24c66b627ccd7a776dc75c7990ebb9ed989437fc', path:'tools\/lc_read_lib\.mjs', sha256:'9ab2322df37e88dfdade17fbfbffef453241578200b3f7c30609f03ae4108c26', ver:'1\.4'\}/.test(HTML),'lc_read 1.4 고정 (24c66b6 · sha256)');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=7&&/^v0\.49\.6\.(8|9|12)$/.test(MJ.tool),'manual.json m7 이상 · tool v0.49.6.8 이상 (R49 = m8)',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=7&&/^v0\.49\.6\.(8|9|12|13)$/.test(MJ.tool),'manual.json m7 이상 · tool v0.49.6.8 이상 (R49 = m8)',[MJ.version,MJ.tool]);
   const s4=MJ.sections.find(s=>/^S\/I$/.test(s.title)); ok(s4&&/DATED ON/.test(s4.md)&&/SEE FIELD 47A/.test(s4.md)&&/AND\/OR/.test(s4.md)&&/前回の S\/I に合わせ/.test(s4.md)&&/Shipper/.test(s4.md)&&/止まります/.test(s4.md),'manual 4 = LC No · 47A · AND/OR · 割合 · Shipper · 쓰기 막음',s4&&s4.title); }
 ok(!/[가-힣]/.test(JSON.stringify(DOC.V4968)),'V4968 화면 글자 한글 0'); ok(!/D-(?!0[1-4]\b)\d\d|#\d\d|\bN\d{2,3}\b/.test(JSON.stringify(DOC.V4968)),'V4968 결정 · N 번호 0 (TOOL 이름 D-01 ~ D-04 제외)');
 if(OLD) eq(DOC.podInCands('SAMPLE A PORT',['SAMPLE A PORT, TESTLAND']),DOC0.podInCands('SAMPLE A PORT',['SAMPLE A PORT, TESTLAND']),'측정 podInCands 그대로');
