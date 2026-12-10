@@ -1,7 +1,7 @@
 {
  "schema": "d00_manual/1",
- "version": "m10",
- "tool": "v0.49.6.13",
+ "version": "m11",
+ "tool": "v0.49.6.15",
  "date": "2026-12-10",
  "lead": "わからないことは、右上の「AI相談」で聞いてください。直してほしい所は Teams 「MITSUNARI_LEENAI · D-00」へ。",
  "sections": [
@@ -260,7 +260,7 @@
     "COUNT",
     "CONTAIN"
    ],
-   "md": "- ACL の「HS Code(Main)」も S/I の HS と比べます（前の 6 桁）。違えば「相違あり」です。\n- 訂正依頼の下書きの値は ACL の書き方のまま（例:（現在）4707-10 →（訂正）4707-30 · 違う所が赤）。\n- NAHA の ACL（「B/L INSTRUCTIONS」の D/R 様式）も 読んで照合します（NACCS の ACL と同じ見方）。\n- 「読めず」の欄があれば その欄は PDF を見て確かめてください。\n- 「NET 重量 (KG)」= ACL の品名の欄の NET（NET WEIGHT · N/W など · MT は kg にして）と COMPASS の N/W 合計。丸めの差（例 99.12 MT ↔ 99,115 KG）も ✗ です。NET の数を読めない時は 読めず。品名の欄に NET が無い ACL は この行が出ません。\n- 「ACL の中の NET と GROSS」= ACL の中で NET が GROSS（総重量の欄）より大きい = ✗「NET が GROSS より大きい」。GROSS を読めない時は 読めず。\n- 品名の欄で ACL にだけある行が 船社の決まり文句「SHIPPER'S LOAD & COUNT」「SAID TO CONTAIN」（字のとおり）だけ = △ 表記差。1 字でも違えば ✗ のままです。"
+   "md": "- ACL の「HS Code(Main)」も S/I の HS と比べます（前の 6 桁）。違えば「相違あり」です。\n- 訂正依頼の下書きの値は ACL の書き方のまま（例:（現在）4707-10 →（訂正）4707-30 · 違う所が赤）。\n- NAHA の ACL（「B/L INSTRUCTIONS」の D/R 様式）も 読んで照合します（NACCS の ACL と同じ見方）。\n- 「読めず」の欄があれば その欄は PDF を見て確かめてください。\n- 「NET 重量 (KG)」= ACL の品名の欄の NET（NET WEIGHT · N/W など · MT は kg にして）と COMPASS の N/W 合計。丸めの差（例 99.12 MT ↔ 99,115 KG）も ✗ です。NET の数を読めない時は 読めず。品名の欄に NET が無い ACL は この行が出ません。\n- 「ACL の中の NET と GROSS」= ACL の中で NET が GROSS（総重量の欄）より大きい = ✗「NET が GROSS より大きい」。GROSS を読めない時は 読めず。\n- 品名の欄で ACL にだけある行が 船社の決まり文句「SHIPPER'S LOAD & COUNT」「SAID TO CONTAIN」（字のとおり）だけ = △ 表記差。1 字でも違えば ✗ のままです。「AND」の形（SHIPPER'S LOAD AND COUNT）や 略語（S.T.C. など）も ✗ です。AI で読む ACL（スキャン）も 同じ決まりです。"
   },
   {
    "id": "6",

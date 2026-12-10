@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.14</title>
+<title>LEENAI D-00 書類ツール v0.49.6.15</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -4107,9 +4107,8 @@ const DOC = (()=>{
       if(!/[A-Za-z0-9]/.test(a)&&!/[A-Za-z0-9]/.test(e.replace(/\((?:空欄|組合せ)\)/g,''))){ i.status='READ_CHECK'; i.detail=(i.detail?i.detail+' · ':'')+V46.UNK+'（両方 空 · v0.46）'; n++; return; }
       if(i.key==='lc:originals'||/originals/.test(i.key||'')){ const m=bkU(a).match(/(?:^|[^0-9A-Z])(\d|ONE|TWO|THREE|FOUR|ZERO|NIL)\s*(?:\(\s*\d\s*\)\s*)?ORIGINAL/)||bkU(a).match(/^\(?\s*(\d)(?!\d)/); const v=m?(V46.NUMW[m[1]]!=null?V46.NUMW[m[1]]:+m[1]):null;
         if(v!=null&&String(v)===e.replace(/\D/g,'')&&e.replace(/\D/g,'')!==''){ i.status='MATCH'; i.detail=(i.detail?i.detail+' · ':'')+'原本 '+v+' 通（字の中の数 · v0.46）'; n++; } return; }
-      const keep=aclLines(a).filter(l=>!(V46.BOILER.test(l)&&bkAN(e).indexOf(bkAN(l))<0));
-      if(keep.length<aclLines(a).length&&bkAN(keep.join(' '))===bkAN(e)){ i.status='MATCH'; i.detail=(i.detail?i.detail+' · ':'')+'船社の決まり文句だけ（SHIPPER\'S LOAD & COUNT · SAID TO CONTAIN · v0.46）'; n++; return; }
-      if(!c.ai&&aclBoilerOnly(i)){ if(c.kinds&&i.kind&&c.kinds[i.kind]){ c.kinds[i.kind]--; if(!c.kinds[i.kind]) delete c.kinds[i.kind]; } i.status='NOTATION'; i.kind=V49612.BOIL_KIND; if(c.kinds) c.kinds[i.kind]=(c.kinds[i.kind]||0)+1; i.detail=V49612.BOIL+(i.detail?' · '+i.detail:''); n++; } });   /* v0.49.6.12 (R55 · 決定 #55 D-34 ③): 文字で読む ACL (NACCS · D/R) の Description — ACL にだけある行が 決まり文句 2 つ (字のとおり) だけ = △ 表記差 · AI 判読の ACL = 前のまま */
+      const keep=aclLines(a).filter(l=>!(V49612.BOIL_LINE.test(l)&&bkAN(e).indexOf(bkAN(l))<0));   /* v0.49.6.15 (R58 · 決定 #56 D-37 ①): 決まり文句の規則は 1 つ — AI 判読 · 文字で読む ACL とも 字のとおり 2 つ (V49612.BOIL_LINE) だけ = △ 表記差 · AND の形 · 略語 (S.T.C. など) · そのほか = ✗ のまま (v0.46 の 「同じ」 ✓ = なし) */
+      if((keep.length<aclLines(a).length&&bkAN(keep.join(' '))===bkAN(e))||aclBoilerOnly(i)){ if(c.kinds&&i.kind&&c.kinds[i.kind]){ c.kinds[i.kind]--; if(!c.kinds[i.kind]) delete c.kinds[i.kind]; } i.status='NOTATION'; i.kind=V49612.BOIL_KIND; if(c.kinds) c.kinds[i.kind]=(c.kinds[i.kind]||0)+1; i.detail=V49612.BOIL+(i.detail?' · '+i.detail:''); n++; } });   /* v0.49.6.12 (R55 · 決定 #55 D-34 ③): 文字で読む ACL (NACCS · D/R) の Description — ACL にだけある行が 決まり文句 2 つ (字のとおり) だけ = △ 表記差 · AI 判読の ACL = 前のまま */
     if(n&&c.verdict==='相違あり'&&!c.items.some(i=>DS.indexOf(i.status)>=0)) c.verdict=c.items.some(i=>i.status==='READ_CHECK')?'読取確認要':'表記差のみ';
     c.tidy46=n; return c; }
   /* 訂正依頼の 1 組を確かめる — 前 = 後 · 両方空 = 入れない · 後が 記号だけ (語が消えた) = 入れない (不明) · AI 判読の様式で 後が空 = 入れない (不明) */
@@ -9097,7 +9096,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.14', date:'2026-12-10',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.15', date:'2026-12-10',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

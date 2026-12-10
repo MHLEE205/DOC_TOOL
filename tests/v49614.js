@@ -5,7 +5,7 @@
    (c) index.html · CLAUDE.md · 엔진 원문에 「MLJP + 7 숫자」 꼴 0 · 使い方 (manual.json) 그대로 (화면 글자 바뀜 0)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r58').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.15 (R58): R58 바뀜을 되돌려 v0.49.6.14 로 봄 (새 줄 = v49615.js) */
 const R57=require('./r57'), ENG=require('./engine'), acorn=require('acorn');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -47,6 +47,6 @@ const SEAL=/\bMLJP\d{7}\b/;
 ok(!SEAL.test(HTML),'index.html 에 MLJP + 7 숫자 0');
 ok(!SEAL.test(fs.readFileSync(path.join(__dirname,'../CLAUDE.md'),'utf8')),'CLAUDE.md 에 MLJP + 7 숫자 0');
 ok(!!SRC&&!SEAL.test(SRC),'엔진 원문 v0.28 에 MLJP + 7 숫자 0');
-const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(MJ.version==='m10'&&MJ.tool==='v0.49.6.13','使い方 m10 · tool v0.49.6.13 그대로 (화면 글자 바뀜 0 · manual_sync 이유 = 화면 바뀜 없음)',[MJ.version,MJ.tool]);
+const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m10'&&MJ.tool==='v0.49.6.13')||(MJ.version==='m11'&&MJ.tool==='v0.49.6.15'),'使い方 m10 · tool v0.49.6.13 그대로 (화면 글자 바뀜 0 · manual_sync 이유 = 화면 바뀜 없음)',[MJ.version,MJ.tool]);
 
 console.log(`v0.49.6.14 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);

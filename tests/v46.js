@@ -2,7 +2,7 @@
    P1 순서 다름 = ✗ (구두점 · 띄어쓰기 = 그대로) · P2 라벨 빠짐 = ✗ · N111 = L/C 가 요구 안 한 S/I 줄만 · P3 번호 자리 · P4 COMPASS 값 = △ · ACL 訂正依頼 下書き (빈 줄 · 같은 줄 · 기호 줄) · v0.45 ↔ v0.46 바뀐 함수 */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r58').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.15 (R58 · 決定 #56 D-37 ①): v0.46 の 決まり文句 ✓ は なくなった → R58 を戻して v0.46 の規則を見る (新しい規則 = v49615.js) */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const BL=b=>DOC.blkDocText('BILL OF LADING  B/L NO. TEST0001\nSHIPPER\nTEST SHIPPER CO\nCONSIGNEE\nTO ORDER\nNOTIFY PARTY\n'+b+'\nPORT OF LOADING TOKYO');

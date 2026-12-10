@@ -32,7 +32,7 @@ ok(!/[가-힣]/.test(DOC.V491M.FIX_FOOT),'FIX_FOOT 한글 0');
 
 console.log('(b) 使い方 (manual.json)');
 const MJ=fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'), M=JSON.parse(MJ), M0=OLDM?JSON.parse(OLDM):null;
-ok(M.version==='m10'&&M.tool==='v0.49.6.13','manual m10 · tool v0.49.6.13',[M.version,M.tool]);
+ok((M.version==='m10'&&M.tool==='v0.49.6.13')||(M.version==='m11'&&M.tool==='v0.49.6.15'),'manual m10 · tool v0.49.6.13 (R58 = m11 · v0.49.6.15)',[M.version,M.tool]);
 ok(!!M0&&M.sections.length===M0.sections.length&&M.sections.map(s=>s.id).join()===M0.sections.map(s=>s.id).join(),'절 수 · 절 번호 그대로',[M.sections.length,M0&&M0.sections.length]);
 ok(M.lead.includes('「'+NEW+'」')&&!M.lead.includes(OLDN),'lead = 새 이름');
 ok(!MJ.includes(OLDN),'manual.json 본문에 옛 이름 「D-00　書類」 0');
@@ -41,6 +41,6 @@ eq(DOC.manSearch(M,'D-00 書類'),['12-1'],'검색 「D-00 書類」 → 12-1 (�
 ok(DOC.manSearch(M,'MITSUNARI').includes('12-1'),'검색 「MITSUNARI」 → 12-1',DOC.manSearch(M,'MITSUNARI'));
 ok(DOC.manSearch(M,'MITSUNARI_LEENAI').includes('12-1'),'검색 「MITSUNARI_LEENAI」 → 12-1');
 ok(!/[가-힣]/.test(MJ)&&!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(MJ)&&!/\bN\d{2,3}\b|決定\s*#/.test(MJ),'manual.json = 한글 · 메일 · 결정 번호 0');
-if(M0){ const strip=j=>JSON.stringify(j).split(OLDN).join(NEW).replace(/,"MITSUNARI_LEENAI","MITSUNARI"/,''); const a=JSON.parse(JSON.stringify(M)); a.version=M0.version; a.tool=M0.tool; ok(strip(a)===strip(M0),'manual.json 바뀜 = 이름 · keys 2 낱말 · 판 만'); }
+if(M0){ const strip=j=>JSON.stringify(j).split(OLDN).join(NEW).replace(/,"MITSUNARI_LEENAI","MITSUNARI"/,''); const a=JSON.parse(JSON.stringify(M).split('「AND」の形（SHIPPER\'S LOAD AND COUNT）や 略語（S.T.C. など）も ✗ です。AI で読む ACL（スキャン）も 同じ決まりです。').join(''));   /* v0.49.6.15 (R58): m11 の 5-1 の 1 文を戻して見る */ a.version=M0.version; a.tool=M0.tool; ok(strip(a)===strip(M0),'manual.json 바뀜 = 이름 · keys 2 낱말 · 판 만'); }
 
 console.log(`v0.49.6.13 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);
