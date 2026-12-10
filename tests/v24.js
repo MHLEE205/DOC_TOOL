@@ -53,7 +53,7 @@ console.log('N12 L/C 에서 오는 칸 = L/C 원문');
   eq(DOC.lcExpect('crcf9_po_vo','TEST-77',ctx),null,'L/C 칸이 아닌 칸 = 판단 안 함');
   const res={fieldHead:['crcf9_consignee','cr49f_lc_no','crcf9_invoicetext','crcf9_payment_deadline'], rec:{sinos:{1:{crcf9_consignee:'TO THE ORDER OF SAMPLE BANK HANOI  BRANCH', cr49f_lc_no:'testlc12345', crcf9_invoicetext:'180DAYS AFTER SIGHT', crcf9_payment_deadline:'X'}}}};
   const fx=DOC.siLcFix(res,ctx); eq([res.rec.sinos[1].crcf9_consignee, res.rec.sinos[1].cr49f_lc_no, res.rec.sinos[1].crcf9_invoicetext, res.rec.sinos[1].crcf9_payment_deadline, fx.length],['TO THE ORDER OF SAMPLE BANK HANOI BRANCH','TESTLC12345','180 DAYS AFTER SIGHT','X',3],'추천 (siLcFix) = L/C 원문으로 (결제 조건은 siDeadlineFix 따로) · 고친 칸 기록');
-  ok(/if\(L&&L\.lc\)\{ const lcText=await lcTextOf\(L\.lc\)\.catch\(\(\)=>''\); DOC\.siLcFix\(res,\{lc:L\.lc, lcText, lc42:t\}\); \}/.test(HTML),'推薦 · 前回 · 仮 S/I · 저장한 추천 = siDeadlineApply 에서 siLcFix');
+  ok(/if\(L&&L\.lc\)\{ const lcText=await lcTextOf\(L\.lc\)\.catch\(\(\)=>''\); DOC\.siLcFix\(res,\{lc:L\.lc, lcText, lc42:t\}\);(?: DOC\.siLcNo48\(res, L\.lc\);)? \}/.test(HTML),'推薦 · 前回 · 仮 S/I · 저장한 추천 = siDeadlineApply 에서 siLcFix');
   ok(/L\/C と違います（'\+lcw\.length\+' 欄）/.test(HTML)&&/data-lcback=/.test(HTML),'COMPASS 쓰기 확인 창 = 「L/C と違います」 + 「L/C の文言に戻す」'); }
 
 console.log('N12 ✏ 直す = 「L/C と違います」 → 「L/C の文言に戻す」');

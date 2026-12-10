@@ -74,7 +74,8 @@ const sale=[{cr49f_sale_detailid:'SD1',_cr49f_item_id_value:'IT1',cr49f_quantity
 const R=DOC.ttRecommend({prev,sale,term:'CFR',pod:'SAMPLE PORT KR'}), s1=R.rec.sinos[1], b1=R.rec.basis[1];
 eq(R.tt.prev,'LRS-2603TT1','직전 S/I = 가장 최근 앞선 계약');
 eq(R.tt.recent,['LRS-2603TT1','LRS-2602TT1','LRS-2601TT1'],'PO 비교 = 최근 3건');
-ok(DOC.SI_HEAD_COLS.filter(c=>['crcf9_po_vo','cr49f_lc_no'].indexOf(c)<0).every(c=>s1[c]===prev[1].sis[0][c]),'머리 칸 22칸 그대로 복사 (PO · L/C 빼고)');
+/* v0.49.6.8 (R48): Shipper 4 欄 (SI_SHIP_COLS) = L/C 推薦만 · T/T 는 넣지 않음 (옛 판과 같음) */
+ok(DOC.SI_HEAD_COLS.filter(c=>['crcf9_po_vo','cr49f_lc_no'].indexOf(c)<0&&(DOC.SI_SHIP_COLS||[]).indexOf(c)<0).every(c=>s1[c]===prev[1].sis[0][c]),'머리 칸 22칸 그대로 복사 (PO · L/C 빼고)');
 ok(b1.crcf9_consignee.source==='前回 S/I: LRS-2603TT1','근거 「前回 S/I: …」');
 ok(s1.crcf9_po_vo===''&&/毎回変わる \(前回: PO-CCC3\)/.test(b1.crcf9_po_vo.flag)&&R.tt.po.crcf9_po_vo.kind==='changes','PO 매번 다름 → 빈칸 · 要確認 毎回変わる (前回: …)',b1.crcf9_po_vo);
 ok(s1.crcf9_vo_no==='VO-SAME'&&!b1.crcf9_vo_no.flag&&b1.crcf9_vo_no.ok==='一致'&&R.tt.po.crcf9_vo_no.kind==='same','늘 같음 → 복사 · 一致');

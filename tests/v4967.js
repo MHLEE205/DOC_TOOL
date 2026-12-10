@@ -8,7 +8,7 @@
    (e) 44C 빈 L/C = OBL On Board 비교 不明 「L/C 44C を読めません — 原文を確認」 · 44C 뒤 = ✗ 그대로
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r48').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.8 (R48): R48 바뀜을 되돌려 v0.49.6.7 로 봄 */
 const R47=require('./r47'), acorn=require('acorn');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -32,7 +32,7 @@ if(OLD){ const A=fns(OLD), B=fns(HTML), changed=Object.keys(A).filter(k=>k in B&
   ok(ks.length>=12&&ks.every(k=>A[k]===B[k]),'쓰기 함수 (spPut · siWrite · dvWrite · guard* · chainUpdate · saveDo · lcReadNow · 下書き …) 문자 그대로 ('+ks.length+')',ks.filter(k=>A[k]!==B[k]));
   ['genCheck','gcPhrase','gcCertBody','lcNameSub','blkFindAll','blkFindStrict','blOnBoardAll','obSeg','fdcBlDates','fdcBlDateCompass','missAt','siConsignee39','lcConsignee46'].forEach(f=>ok(A['doc-core:'+f]&&A['doc-core:'+f]===B['doc-core:'+f],'그대로 '+f)); }
 else ok(false,'bbc079b 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([MJ.version,MJ.tool],['m6','v0.49.6.7'],'manual.json m6 · tool v0.49.6.7');
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=6&&/^v0\.49\.6\.(7|8|9)$/.test(MJ.tool),'manual.json m6 이상 · tool v0.49.6.7 이상 (R48 = m7)',[MJ.version,MJ.tool]);
   const s6=MJ.sections.find(s=>/B\/L Draft/.test(s.title)), s8=MJ.sections.find(s=>/^FD チェック$/.test(s.title));
   ok(s6&&/L\/C 44C を読めません — 原文を確認/.test(s6.md)&&/On Board の欄に日付がない/.test(s6.md),'manual 6 = 44C 不明 · On Board 빈 칸 설명',s6&&s6.title);
   ok(s8&&/終わりまで/.test(s8.md)&&/「&」 と 「AND」 が違う/.test(s8.md)&&/THE APPLICANT/.test(s8.md),'manual 8 = 끝까지 · & · APPLICANT 설명',s8&&s8.title); }

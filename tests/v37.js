@@ -56,7 +56,7 @@ ok(/DOC\.siLc37\(out,\{raw:out\.lcSecRaw, bkgPods:/.test(HTML),'siRecommend 끝�
 ok(/t0=DOC\.lc42\(L&&L\.lc\), t=DOC\.payDeadline37\(t0\)\|\|t0;/.test(HTML),'siDeadlineApply (推薦 · 前回 · 仮 S/I) = N72 패턴');
 const fn=(h,n)=>{ const i=h.indexOf('async function '+n+'('); return i<0?'':h.slice(i,h.indexOf('\n}\n',i)); };
 let old=''; try{ old=cp.execFileSync('git',['show','8eba72a:index.html'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:64e6}); }catch(e){}
-if(old){ ['siWrite','dvWrite','siWrite0'].forEach(n=>ok(fn(HTML,n)===fn(old,n),'바꾸지 않음 = '+n+' (v0.36.1 과 같음)'));
+if(old){ const H48=require('./r48').html(HTML);   /* v0.49.6.8 (R48): siWrite0 쓰기 전 막음 1 줄 = R48 허용 · 되돌려 비교 */ ['siWrite','dvWrite','siWrite0'].forEach(n=>ok(fn(H48,n)===fn(old,n),'바꾸지 않음 = '+n+' (v0.36.1 과 같음)'));
   ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.40: 括弧単位でその表だけ (v31 · v32 と同じ) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(HTML), y=obj(old); ok(x&&x===y,'문구 '+k+' 같음'); }); }
 
 console.log('a1 엔진 v0.13 (커밋 고정 · sha256)');

@@ -13,7 +13,8 @@ async function engineText(){
   const r=await fetch('https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+COMMIT+'/a1_bench.html'); return Buffer.from(await r.arrayBuffer());
 }
 const HEAD=['crcf9_consignee','crcf9_notify_party','crcf9_address','crcf9_tel','crcf9_fax','crcf9_all','crcf9_invoicetext','crcf9_bl_text1','crcf9_bl_text2','crcf9_bencert_text','crcf9_po_vo','crcf9_vo_no','crcf9_remark',
-  'cr49f_payment_terms','crcf9_payment_deadline','crcf9_payment_classification','crcf9_place_of_delivery_1','crcf9_place_of_delivery_2','crcf9_place_of_delivery_3','crcf9_port_of_discharge','crcf9_shipping_mark','cr49f_lc_no'];
+  'cr49f_payment_terms','crcf9_payment_deadline','crcf9_payment_classification','crcf9_place_of_delivery_1','crcf9_place_of_delivery_2','crcf9_place_of_delivery_3','crcf9_port_of_discharge','crcf9_shipping_mark','cr49f_lc_no',
+  /* v0.49.6.8 (R48): Shipper 4 欄 (L/C 推薦 · 今の S/I → 会社マスター) */ 'crcf9_shipper','crcf9_shipper_address','crcf9_shipper_tel','crcf9_shipper_fax'];
 
 (async()=>{
   const ENG=await engineText();
