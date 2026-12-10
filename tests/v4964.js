@@ -110,7 +110,7 @@ const open=async email=>{ const W=W0(); const w=await X.page(W,{email, ls:{doc_t
   const saved=[]; const w0=W.writes.length, req0=W.req.length;
   w.fxFrame=async()=>({contentWindow:Object.assign(fakeCw(),{top:w}), remove(){ saved.push('rm'); }}); w.fxSave=(n,o)=>saved.push({n,o});
   d.getElementById('dtFxIvs').value='tst9912-01\nTST9912-01\nTST9912-02'; d.getElementById('dtFxRun').click(); await X.until(()=>/ダウンロードしました/.test(d.getElementById('dtFxSt').textContent),20000);
-  const S1=saved.find(x=>x.n); ok(!!S1&&/^d03_fixtures_\d{8}-\d{6}\.json$/.test(S1.n)&&S1.o.schema==='d03_fixture_pack/1'&&/^D-00 v0\.49\.6\.[4-9]$/.test(S1.o.tool)&&S1.o.by==='BOSS','(f) 다운로드 1 개 · schema · 판 · 누른 사람',S1&&{n:S1.n,schema:S1.o.schema,tool:S1.o.tool,by:S1.o.by});
+  const S1=saved.find(x=>x.n); ok(!!S1&&/^d03_fixtures_\d{8}-\d{6}\.json$/.test(S1.n)&&S1.o.schema==='d03_fixture_pack/1'&&/^D-00 v0\.49\.6\.([4-9]|1\d)$/.test(S1.o.tool)&&S1.o.by==='BOSS','(f) 다운로드 1 개 · schema · 판 · 누른 사람',S1&&{n:S1.n,schema:S1.o.schema,tool:S1.o.tool,by:S1.o.by});
   ok(S1&&S1.o.items.length===2&&S1.o.items[0].ok===true&&S1.o.items[1].ok===false&&saved.filter(x=>x==='rm').length===2,'(f) 2 건 (중복 뺌) · 없는 IV = ok:false · iframe 2 번 지움',S1&&S1.o.items.map(x=>[x.iv,x.ok]));
   ok(/1 件 受け取り · 1 件 だめ/.test(d.getElementById('dtFxSt').textContent),'(f) 결과 줄',d.getElementById('dtFxSt').textContent);
   eq(W.writes.length-w0,0,'(f) SharePoint · COMPASS 쓰기 0 (가짜 세계 writes)');

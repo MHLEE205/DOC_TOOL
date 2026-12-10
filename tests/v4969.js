@@ -5,7 +5,7 @@
    (b) 빈 값 (노랑 줄) = ✗ 3 · (c) COMPASS 와 다름 = ✗ · COMPASS 없음 = — · (d) ESL 없음 = ✗ · (e) MEGA SURYA 밖 · tsukan = 바뀜 0 (옛 genCheck 와 같은 결과)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r52').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.10 (R52): R52 바뀜을 되돌려 v0.49.6.9 로 봄 (새 줄 = v49610.js) */
 const R49=require('./r49'), acorn=require('acorn');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
