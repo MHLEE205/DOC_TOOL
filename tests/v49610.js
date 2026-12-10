@@ -5,7 +5,7 @@
    (b) blkRun 판정 (✓ ✗ △ 수) = 옛 판과 같음 · 다 맞는 문 = ✓ 그대로 · (c) ACL 엔진 고정 = v0.25 (5d60da2 · sha256) · ovPitch
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r54').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.11 (R54): R54 바뀜을 되돌려 v0.49.6.10 으로 봄 (새 줄 = v49611.js) */
 const R52=require('./r52'), ENG=require('./engine'), acorn=require('acorn');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
