@@ -85,7 +85,7 @@ if(req){
   ok(/^WASTE PAPER TEST GRADE EX JAPAN, 20BALES, 20\.00MT/.test(G),'Goods の頭 = 品名 · 梱包 · 重量');
   ok(f('amount').value==='USD 1,100.00','保険金額 = CIF × 付保率');
   ok(f('ship').value==='TEST VESSEL'&&f('sail').value==='2026年11月30日'&&f('to').value==='CAT LAI PORT, VIETNAM'&&f('thence').value===DOC.V41.INS.THENCE,'② 本船 · 航路');
-  ok([].concat(P.s1,P.s2,[P.goods,P.amount]).every(x=>x.st===DOC.V41.INS.ST_OK||x.st===DOC.V41.INS.ST_Q),'状態 = 確定 / 不明 だけ');
+  ok([].concat(P.s1,P.s2,[P.goods,P.amount]).every(x=>x.st===DOC.V41.INS.ST_OK||x.st===DOC.V41.INS.ST_Q||(x.key==='policy'&&DOC.V49616&&x.st===DOC.V49616.ST_NG)),'状態 = 確定 / 不明 だけ (v0.49.6.16 R60: Open Policy No. の設定なし = ✗ · v49616.js)');
   const dup=DOC.insPlan({req, country:'VIETNAM', pod:'CAT LAI', items:[{productname:'X', bales:1, nwKg:1000}], iv:'T', po:'PO1', vo:'PO1'}); ok((dup.goods.value.match(/PO1/g)||[]).length===1,'L/C · PO · VO の重複を防ぐ (v1.8)');
 }
 console.log('화면 연결');

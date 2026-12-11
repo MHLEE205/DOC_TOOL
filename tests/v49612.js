@@ -27,7 +27,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), changed=Object.keys(B).filter(k=>A[k
   eq(added,['doc-core:aclBoilerOnly','doc-core:blkAmpOk'],'새 함수 2'); eq(gone,[],'없어진 함수 0');
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*)$/.test(k)); ok(W.length>5&&W.every(k=>A[k]===B[k]),'쓰기 함수 ('+W.length+') 바뀜 0',W.filter(k=>A[k]!==B[k])); }
 ok(!/[가-힣]/.test((HTML.match(/\/\* v0\.49\.6\.12[^*]*\*\//g)||[]).join('')+(HTML.match(/V49612 = \{[^\n]*/)||[''])[0]),'v0.49.6.12 주석 · 문구 한글 0');
-const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(((M.version==='m9'&&M.tool==='v0.49.6.12')||(M.version==='m10'&&M.tool==='v0.49.6.13')||(M.version==='m11'&&M.tool==='v0.49.6.15'))&&/NET 重量/.test(JSON.stringify(M))&&/「&」と「AND」/.test(JSON.stringify(M))&&/L\/C の文のまま割合/.test(JSON.stringify(M)),'manual m9 · tool v0.49.6.12 · NET · & · 割合 줄');
+const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(((M.version==='m9'&&M.tool==='v0.49.6.12')||(M.version==='m10'&&M.tool==='v0.49.6.13')||(M.version==='m11'&&M.tool==='v0.49.6.15')||(M.version==='m12'&&M.tool==='v0.49.6.16'))&&/NET 重量/.test(JSON.stringify(M))&&/「&」と「AND」/.test(JSON.stringify(M))&&/L\/C の文のまま割合/.test(JSON.stringify(M)),'manual m9 · tool v0.49.6.12 · NET · & · 割合 줄');
 
 console.log('(a) ACL 엔진 v0.27 고정 — NET');
 const P=ENG.pin(HTML); eq([P.commit,P.sha256,P.ver],['cf5dd313d1728706ca55b6168b0231c00b5cf4c6','0a59deb06ec5122e79488fc461891fb35e19db794cef27c70bb33b3f84025191','0.27'],'ACL_ENGINE = cf5dd31 · sha256 0a59deb… · v0.27');

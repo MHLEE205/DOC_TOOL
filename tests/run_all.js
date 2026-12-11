@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.15']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.16']],
+  ['v49616.js','v0.49.6.16 — R60 決定 #57 ① ② ③ AI相談 停止の文 · 見落とし報告の文 = MITSUNARI_LEENAI · 保険 Open Policy No. = コードに置かない (SharePoint doc_tool/config/ins_policy.json を読むだけ · 読めない = ✗ 設定を読めません) · 使い方 m12 · r60 で戻すと v0.49.6.15 と同じ',[html]],
   ['v49615.js','v0.49.6.15 — R58 決定 #56 D-37 ① ACL 決まり文句 規則 1 つ (AI 判読 · 文字で読む ACL とも 字のとおり 2 つ = △ · AND の形 · 略語 · そのほか = ✗ · v0.46 の ✓ なし) · 使い方 m11 · r58 で戻すと v0.49.6.14 と同じ',[html]],
   ['v49614.js','v0.49.6.14 — R57 規則 6 ACL エンジン v0.28 (a09478d · コメントの中の実際のシール番号を形の文字に · 判定 · 読み 変更 0) · r57 で戻すと v0.49.6.13 と同じ',[html]],
   ['v49613.js','v0.49.6.13 — R56 決定 #54 チャットの名前 「MITSUNARI_LEENAI · D-00」 (直している所の下の文 · 使い方 m10 lead · 12 · 12-1) · 関数 変更 0 · r56 で戻すと v0.49.6.12 と同じ',[html]],

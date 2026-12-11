@@ -47,6 +47,6 @@ const SEAL=/\bMLJP\d{7}\b/;
 ok(!SEAL.test(HTML),'index.html 에 MLJP + 7 숫자 0');
 ok(!SEAL.test(fs.readFileSync(path.join(__dirname,'../CLAUDE.md'),'utf8')),'CLAUDE.md 에 MLJP + 7 숫자 0');
 ok(!!SRC&&!SEAL.test(SRC),'엔진 원문 v0.28 에 MLJP + 7 숫자 0');
-const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m10'&&MJ.tool==='v0.49.6.13')||(MJ.version==='m11'&&MJ.tool==='v0.49.6.15'),'使い方 m10 · tool v0.49.6.13 그대로 (화면 글자 바뀜 0 · manual_sync 이유 = 화면 바뀜 없음)',[MJ.version,MJ.tool]);
+const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m10'&&MJ.tool==='v0.49.6.13')||(MJ.version==='m11'&&MJ.tool==='v0.49.6.15')||(MJ.version==='m12'&&MJ.tool==='v0.49.6.16'),'使い方 m10 · tool v0.49.6.13 그대로 (화면 글자 바뀜 0 · manual_sync 이유 = 화면 바뀜 없음)',[MJ.version,MJ.tool]);
 
 console.log(`v0.49.6.14 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);

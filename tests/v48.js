@@ -157,7 +157,7 @@ ok(/AI 相談の場所ではありません/.test(rej)&&W.writes.length===wE,'as
 /* 5 분 = 그만 기다림 */
 ev('DOC.V48.MAX_MS=60'); hb.onClick(); await X.sleep(5); d.getElementById('dtAskQ').value='テスト'; d.getElementById('dtAskSend').click();
 await X.until(()=>/AI相談 停止中/.test(d.getElementById('dtAskSt').textContent),3000);
-ok(d.getElementById('dtAskSt').textContent==='AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ','5 分 넘게 답 없음 = 「AI相談 停止中 — Teams で @LEENEAR_RPA D-00 へ」');
+ok(d.getElementById('dtAskSt').textContent==='AI相談 停止中 — Teams 「MITSUNARI_LEENAI · D-00」で連絡してください','5 分 넘게 답 없음 = 「AI相談 停止中 — Teams 「MITSUNARI_LEENAI · D-00」で連絡してください」 (v0.49.6.16 R60 · 決定 #57 ①)');
 ev('closeModal()');
 
 /* ══════════ R3 — 急ぎで依頼 · 改善依頼 (理由 1 行 · urgentPut · improvePut · 門番 guardUrg · 新しいファイルだけ) ══════════ */

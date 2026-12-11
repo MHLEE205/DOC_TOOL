@@ -5,7 +5,7 @@
    (c) 그 밖 aclTidy (両方 空 = 読めず · 原本 (3 ORIGINALS) = 3) = 옛 판과 같음 · 決まり文句가 S/I 에도 있으면 그 줄은 보통 비교
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r60').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.16 (R60): R60 바뀜을 되돌려 v0.49.6.15 로 봄 (새 줄 = v49616.js) */
 const R58=require('./r58'), acorn=require('acorn');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -26,7 +26,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), changed=Object.keys(B).filter(k=>A[k
   eq(changed,['doc-core:aclTidy'],'바뀐 함수 = aclTidy 만'); eq(added,[],'새 함수 0'); eq(gone,[],'없어진 함수 0');
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*)$/.test(k)); ok(W.length>5&&W.every(k=>A[k]===B[k]),'쓰기 함수 ('+W.length+') 바뀜 0',W.filter(k=>A[k]!==B[k])); }
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok(MJ.version==='m11'&&MJ.tool==='v0.49.6.15'&&/S\.T\.C\./.test(JSON.stringify(MJ))&&/AI で読む ACL（スキャン）も 同じ決まり/.test(JSON.stringify(MJ)),'使い方 m11 · tool v0.49.6.15 · 5-1 決まり文句 줄 (AND · 略語 ✗ · AI も同じ)',[MJ.version,MJ.tool]);
+ok(((MJ.version==='m11'&&MJ.tool==='v0.49.6.15')||(MJ.version==='m12'&&MJ.tool==='v0.49.6.16'))&&/S\.T\.C\./.test(JSON.stringify(MJ))&&/AI で読む ACL（スキャン）も 同じ決まり/.test(JSON.stringify(MJ)),'使い方 m11 · tool v0.49.6.15 · 5-1 決まり文句 줄 (AND · 略語 ✗ · AI も同じ)',[MJ.version,MJ.tool]);
 
 /* 가짜 ACL 결과 (aclTidy 앞 꼴) — description 1 줄 */
 const E='WASTE PAPER TEST\nHS CODE 4707.10';
