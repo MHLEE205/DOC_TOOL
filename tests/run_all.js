@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.18']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.19']],
+  ['v49619.js','v0.49.6.19 — R67 FD エンジン fd_bench v0.6 (8d5de92 · 試験の項目の読み · 判定 だけ · 品名の行 2 行以上 = 全部の行の単価 = L/C の単価 · 空白で切れた金額 = 数量 × 単価と合うときだけ つなぐ) · r67 で戻すと v0.49.6.18 と同じ',[html]],
   ['v49618.js','v0.49.6.18 — R66 FD エンジン fd_bench v0.5 (f27f454 · 試験の項目の読み だけ · 2 頁の P/L の TOTAL · 品種 2 つの金額 = 行ごと · 品名 = 全部の行) · r66 で戻すと v0.49.6.17 と同じ',[html]],
   ['v49617.js','v0.49.6.17 — R64 REQ-21 S/I 推薦 COMPASS の欄の上限 (ALL 200 文字 · 欄の定義を読む) を超える値 = 不明 + 書き込み前に止める (sino 2 だけ書けない を作らない) · 使い方 m13 · r64 で戻すと v0.49.6.16 と同じ',[html]],
   ['v49616.js','v0.49.6.16 — R60 決定 #57 ① ② ③ AI相談 停止の文 · 見落とし報告の文 = MITSUNARI_LEENAI · 保険 Open Policy No. = コードに置かない (SharePoint doc_tool/config/ins_policy.json を読むだけ · 読めない = ✗ 設定を読めません) · 使い方 m12 · r60 で戻すと v0.49.6.15 と同じ',[html]],
