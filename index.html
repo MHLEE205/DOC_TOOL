@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.17</title>
+<title>LEENAI D-00 書類ツール v0.49.6.18</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -7116,7 +7116,7 @@ async function lgMailOpen(cur){ if(!cur.saved) return;   // v0.27 (N30 · N31): 
    TO BANK AI (F3 · 自動): TO BANK があり 保存本 (ACL_bench/_fd_ai/{sha256}.json) がなく 設定に API キー → この画面を開いた人のブラウザで 頁の判別 (枚数 · 原本/写し · 署名) を 2 回
      → 保存本を SharePoint に (他の人は 呼ばない) · 費用 = doc_tool/ai_cost/ · キーがない → 管理者に 「AI 未実行（キーなし）」
    新しい確認は 全部 試験 (判定に入れない · 赤にしない · 灰色の枠) · 試験の行に 「誤検知」 (doc_tool/cp_trial_log/) · 結果 = doc_tool/fd/{IV}_{UTC}_d{相違数}.json (新規だけ) */
-const FD_ENGINE = {commit:'2cc68da1abee0a8be35e852ba097bb30372e690a', sha256:'96653a95d5c67956b63cdc0f2b178034561fa5e59663d5dce4ba5056b91306c7', ver:'0.4'};   // v0.35: fd_bench v0.4 (TO_BANK · FRT_MEMO · ED_REV の 「_」 の名前も 空白の名前と同じ · 判定は v0.3 と同じ) · 旧 = v0.22: fd_bench v0.3   // v0.22: fd_bench v0.2 (保険証券 AI · 提出期限 = FD送付日)
+const FD_ENGINE = {commit:'f27f454256d957bf5b8b458e908a5df4e018e6e4', sha256:'fc13a0badcd872c4eb64b2e7e6f47532c5131edd050cd6c9d574c3ade8ba9a61', ver:'0.5'};   // v0.49.6.18 (R66): fd_bench v0.5 (試験の項目の読み だけ · 2 頁以上の Invoice · P/L = TOTAL 行 · 品名の行を全部の頁から · 品名の行 2 行以上 = 金額を行ごと · 品名 = 全部の行 (厳しくなる方だけ) · 1 頁 · 1 品種 = v0.4 と同じ) · 旧 = v0.35: fd_bench v0.4 (TO_BANK · FRT_MEMO · ED_REV の 「_」 の名前も 空白の名前と同じ · 判定は v0.3 と同じ) · 旧 = v0.22: fd_bench v0.3   // v0.22: fd_bench v0.2 (保険証券 AI · 提出期限 = FD送付日)
 FD_ENGINE.url='https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+FD_ENGINE.commit+'/fd_bench.html';
 let FDX=null, FDX_P=null;
 async function loadFdEngine(){
@@ -9120,7 +9120,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.17', date:'2026-12-11',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.18', date:'2026-12-11',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

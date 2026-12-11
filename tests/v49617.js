@@ -10,7 +10,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r66').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.18 (R66): R66 바뀜을 되돌려 v0.49.6.17 로 봄 (새 줄 = v49618.js) */
 const R64=require('./r64'), acorn=require('acorn');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

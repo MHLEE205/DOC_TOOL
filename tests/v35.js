@@ -12,7 +12,7 @@ const SR=DOC.SAVE_RULES, IV='NTE2699-01', WIP='古紙/-. 古紙書類/▲ 書類
 (async()=>{
 console.log('버전 · 푸터 · 엔진');
 ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[56789]|40|41|42|43|44|45|46|47|48|49)(?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:3[56789]|40|41|42|43|44|45|46|47|48|49)(?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.35 (title · CFG 1 곳) · 푸터');
-ok(/const BL_ENGINE = \{commit:'(?:1744bec6367d4a6e8c97eac17fe3275f7bce9684'.*ver:'0\.8|2324aea35eba5c02454e4fb9a686f715db8be010'.*ver:'0\.9|fa726b1801d6d030e11718b49c40e9ea367c01cd'.*ver:'0\.10)'\}/.test(HTML)&&/const FD_ENGINE = \{commit:'2cc68da1abee0a8be35e852ba097bb30372e690a'.*ver:'0\.4'\}/.test(HTML),'엔진 = bl v0.8 (1744bec) · fd v0.4 (2cc68da) · 「_」 이름');
+ok(/const BL_ENGINE = \{commit:'(?:1744bec6367d4a6e8c97eac17fe3275f7bce9684'.*ver:'0\.8|2324aea35eba5c02454e4fb9a686f715db8be010'.*ver:'0\.9|fa726b1801d6d030e11718b49c40e9ea367c01cd'.*ver:'0\.10)'\}/.test(HTML)&&/const FD_ENGINE = \{commit:'(?:2cc68da1abee0a8be35e852ba097bb30372e690a'.*ver:'0\.4|f27f454256d957bf5b8b458e908a5df4e018e6e4'.*ver:'0\.5)'\}/.test(HTML),'엔진 = bl v0.8 (1744bec) · fd v0.4 (2cc68da) · 「_」 이름');
 const B=ENG.blEngine?ENG.blEngine(HTML):null, F=ENG.fdEngine(HTML);
 if(B) eq([B.draftName(IV+'_FRT_MEMO.pdf',IV),B.draftName(IV+'_BL_DRAFT_REV.pdf',IV),B.draftName(IV+'_FD_DRAFT.pdf',IV).excl],[{kind:'MEMO',rev:0},{kind:'DRAFT',rev:1},'FD/DHL/FREE TIME'],'bl-core v0.8 — _FRT_MEMO · _BL_DRAFT_REV · _FD_DRAFT 제외');
 eq([IV+'_TO_BANK.pdf',IV+'_FRT_MEMO.pdf',IV+'_FD_DATA.pdf'].map(n=>F.fileTier(n,IV).tier),[0,0,1],'fd-core v0.4 — _TO_BANK · _FRT_MEMO = 부품 아님 · _FD_DATA = 1');
