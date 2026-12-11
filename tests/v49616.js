@@ -7,7 +7,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r64').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.17 (R64): R64 바뀜을 되돌려 v0.49.6.16 으로 봄 (새 줄 = v49617.js) */
 const R60=require('./r60'), acorn=require('acorn');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -33,7 +33,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*)$/.test(k)); ok(W.length>5&&W.every(k=>A[k]===B[k]),'쓰기 함수 ('+W.length+') 바뀜 0',W.filter(k=>A[k]!==B[k])); }
 else ok(false,'d031465 를 읽지 못함');
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok(MJ.version==='m12'&&MJ.tool==='v0.49.6.16','使い方 m12 · tool v0.49.6.16',[MJ.version,MJ.tool]);
+ok((MJ.version==='m12'&&MJ.tool==='v0.49.6.16')||(MJ.version==='m13'&&MJ.tool==='v0.49.6.17'),'使い方 m12 · tool v0.49.6.16 (m13 · v0.49.6.17 허용)',[MJ.version,MJ.tool]);
 { const s7=MJ.sections.find(s=>s.id==='7'); ok(!!s7&&/✗「設定を読めません」/.test(s7.md)&&/空欄のまま申請せず/.test(s7.md)&&s7.keys.includes('設定を読めません'),'使い方 7 (保険) = 設定を読めない時 ✗ 1 줄 · keys'); }
 ok(!/[가-힣]/.test(JSON.stringify(MJ)),'manual.json 한글 0');
 

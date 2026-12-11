@@ -26,7 +26,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), changed=Object.keys(B).filter(k=>A[k
   eq(changed,['doc-core:aclTidy'],'바뀐 함수 = aclTidy 만'); eq(added,[],'새 함수 0'); eq(gone,[],'없어진 함수 0');
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*)$/.test(k)); ok(W.length>5&&W.every(k=>A[k]===B[k]),'쓰기 함수 ('+W.length+') 바뀜 0',W.filter(k=>A[k]!==B[k])); }
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok(((MJ.version==='m11'&&MJ.tool==='v0.49.6.15')||(MJ.version==='m12'&&MJ.tool==='v0.49.6.16'))&&/S\.T\.C\./.test(JSON.stringify(MJ))&&/AI で読む ACL（スキャン）も 同じ決まり/.test(JSON.stringify(MJ)),'使い方 m11 · tool v0.49.6.15 · 5-1 決まり文句 줄 (AND · 略語 ✗ · AI も同じ)',[MJ.version,MJ.tool]);
+ok(((MJ.version==='m11'&&MJ.tool==='v0.49.6.15')||(MJ.version==='m12'&&MJ.tool==='v0.49.6.16')||(MJ.version==='m13'&&MJ.tool==='v0.49.6.17'))&&/S\.T\.C\./.test(JSON.stringify(MJ))&&/AI で読む ACL（スキャン）も 同じ決まり/.test(JSON.stringify(MJ)),'使い方 m11 · tool v0.49.6.15 · 5-1 決まり文句 줄 (AND · 略語 ✗ · AI も同じ)',[MJ.version,MJ.tool]);
 
 /* 가짜 ACL 결과 (aclTidy 앞 꼴) — description 1 줄 */
 const E='WASTE PAPER TEST\nHS CODE 4707.10';

@@ -6,7 +6,7 @@ const PAIRS = [["<meta name=\"viewport\" content=\"width=device-width,initial-sc
 let OLDTXT=null; const oldTxt = () => { if(OLDTXT!=null) return OLDTXT; try{ OLDTXT=require('child_process').execFileSync('git',['-C',require('path').join(__dirname,'..'),'show','d031465:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){ OLDTXT=''; } return OLDTXT; };
 const oldOf = o => { if(typeof o==='string') return o; const t=oldTxt().substr(o.off,o.len); if(require('crypto').createHash('sha256').update(t,'utf8').digest('hex').slice(0,16)!==o.sha16) throw new Error('r60: git d031465 を読めない / 違う'); return t; };
 const pol = () => (oldTxt().match(/OPEN_POLICY:'([^']*)'/)||[])[1]||'';
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(oldOf(o)); }); return s; };
+const html = h => { let s=require('./r64').html(String(h));   /* v0.49.6.17 (R64): R64 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(oldOf(o)); }); return s; };
 const fn = src => typeof src!=='string'?src:html(src);
 module.exports = {PAIRS, html, fn, pol};
 const tmp = () => { const fs=require('fs'), path=require('path'), p=path.join(require('os').tmpdir(),'doc_tool_r60_'+process.pid+'.html'); if(!fs.existsSync(p)){ fs.writeFileSync(p, html(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'))); process.on('exit',()=>{ try{ fs.unlinkSync(p); }catch(e){} }); } return p; };
