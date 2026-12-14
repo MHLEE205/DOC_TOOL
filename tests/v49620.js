@@ -84,7 +84,7 @@ console.log('(c) 실명 금지 목록 = 해시');
 
 console.log('(d) 使い方');
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok((MJ.version==='m14'&&MJ.tool==='v0.49.6.20')||(MJ.version==='m15'&&MJ.tool==='v0.49.6.21'),'使い方 m14 · tool v0.49.6.20 (m15 · v0.49.6.21 허용)',[MJ.version,MJ.tool]);
+ok((MJ.version==='m14'&&MJ.tool==='v0.49.6.20')||(MJ.version==='m15'&&MJ.tool==='v0.49.6.21')||(MJ.version==='m16'&&MJ.tool==='v0.49.6.22'),'使い方 m14 · tool v0.49.6.20 (m15 · v0.49.6.21 허용)',[MJ.version,MJ.tool]);
 ok(/T\/T の契約の S\/I 推薦にも Shipper/.test(JSON.stringify(MJ))&&/仮 S\/I では推薦しません/.test(JSON.stringify(MJ)),'4 장 T/T Shipper 1 줄');
 ok(!/[가-힣]/.test(JSON.stringify(MJ)),'manual.json 한글 0');
 

@@ -115,7 +115,7 @@ console.log('N19 낱말 단위 — 빠진 낱말만 빨강');
   let ha=''; try{ ha=E.viewHtml(res,{admin:true, hon:'本登録: まだ', noTent:true, v22:true}); }catch(e){}
   const fa=DOC.aclWordFix(ha,res), ba=(fa.match(/<div class="av-diff"[^>]*data-key="notify"[^>]*>[\s\S]*?<\/table>/)||[''])[0];
   ok(ba&&(ba.match(/av-hl/g)||[]).length===1&&/title="脱落「COMPANY」/.test(ba),'관리자 화면 (title 이 data-key 앞) 도 낱말 표 · 툴팁 그대로',ba.slice(0,300));
-  ok(/blWordFix\(uiFix\(BLX\.viewHtml/.test(HTML)&&/wordDiffTable\(dr, si, 'B\/L Draft'/.test(HTML),'B/L Draft 탭도 같은 표시 (Draft 의 그 칸 ↔ S/I)');
+  ok(/blWordFix\(uiFix\((?:blView75\(res, )?BLX\.viewHtml/.test(HTML)&&/wordDiffTable\(dr, si, 'B\/L Draft'/.test(HTML),'B/L Draft 탭도 같은 표시 (Draft 의 그 칸 ↔ S/I)');
 }
 
 console.log('N21 서명 그림 — 확인된 사람만');

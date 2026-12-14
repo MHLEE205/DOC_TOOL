@@ -9,7 +9,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r75').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.22 (R75): R75 바뀜을 되돌려 v0.49.6.21 로 봄 (새 줄 = v49622.js) */
 const R71=require('./r71');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -33,7 +33,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|siExecute|siPlan|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*|siEditField|siRun|siRecommend|siTtRecommend|siLoadSaved|saveDo)$/.test(k));
   eq(W.filter(k=>A[k]!==B[k]).sort(),['doc-app:siEditField','doc-app:siExecute'],'쓰기 함수 ('+W.length+') 중 바뀐 것 = siEditField · siExecute 만 (siPlan · siWrite · siWrite0 · dvWrite · spPut · guard* · siRun 그대로)'); }
 else ok(false,'c8fde4e 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([MJ.version,MJ.tool],['m15','v0.49.6.21'],'使い方 m15 · tool v0.49.6.21');
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m15'&&MJ.tool==='v0.49.6.21')||(MJ.version==='m16'&&MJ.tool==='v0.49.6.22'),'使い方 m15 · tool v0.49.6.21 (m16 · v0.49.6.22 허용)',[MJ.version,MJ.tool]);
   const s4=MJ.sections.find(s=>s.id==='4'); ok(!!s4&&/前回 S\/I にも無い行/.test(s4.md)&&/上限/.test(s4.md),'使い方 4 = 外した行 · 上限 1 줄'); ok(!/[가-힣]/.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) 실제 꼴 (REQ-21 · 가짜 글)');
