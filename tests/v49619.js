@@ -6,7 +6,7 @@
    (d) 試験 항목만 바뀜 (trial) — 有効 줄이 없는 마스터 = 전체 판정 (verdict) 같음
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r69').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.20 (R69): R69 바뀜을 되돌려 v0.49.6.19 로 봄 (새 줄 = v49620.js) */
 const R67=require('./r67'), ENG=require('./engine');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

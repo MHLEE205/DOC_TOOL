@@ -73,7 +73,7 @@ console.log('4 재촉 75%');
   const ext={acl:{'TEST 乙仲':[11.2,19],'TEST 小':[99,2]}, depo:{'TEST BUYER':[41.6,24]}};
   eq([DOC.nudgeH('acl','TEST 乙仲',ext),DOC.nudgeH('acl','TEST 小',ext),DOC.nudgeH('depo','TEST BUYER',ext)],[11.2,4.9,41.6],'SharePoint 값: 3건 이상만 · 3건 미만 → 전체');
   const r=DOC.todoRow(X0({otsu:'TEST 乙仲'}),S0({sub:at('2026-11-19','10:00')}),NOW,ext); ok(r&&r.zone==='wait'&&r.nudge.over===false&&r.nudge.th===11.2,'乙仲별 값 (11.2h) 으로 보면 아직 → 待ち (催促 아님 · 전체 4.9h 였다면 재촉)',r);
-  ok(!['LO'+'TOS','SAI'+'GON','住'+'友','塩'+'竈'].some(n=>HTML.indexOf(n)>=0),'乙仲 · 바이어 이름은 코드에 없음 (SharePoint 파일에서 읽음 · 이 시험에도 이어 붙여 둠)');
+  ok(!require('./real_hash').scanWith(HTML,[[5,1035,"8ca6d2b225ea7189"],[6,171,"d748cf337bb05896"],[2,2,"93d78098e415e18e"],[2,2,"c2e53f81beb6c484"]]).length,'乙仲 · 바이어 이름은 코드에 없음 (SharePoint 파일에서 읽음 · 이 시험에도 이어 붙여 둠) (R69 · 목록 = 해시만)');
   ok(/thresholds_75\.json/.test(R.NUDGE_FILE)&&/토르_2 thresholds_75\.json \(2026-11-22/.test(HTML),'출처 · 날짜 주석'); }
 console.log('메일 분류 · 건 연결 · 신호');
 { const ctx={companyDom:'example.test', otsu:new Set(['otsu.example']), buyer:new Set(['buyer.example'])};

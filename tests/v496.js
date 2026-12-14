@@ -92,7 +92,7 @@ console.log('(c) 증명서');
 { const R=run(GOOD()), x=find(R,/^Beneficiary's Cert · L\/C の文言で作る判 の文言/)[0]; ok(!!x&&x.lcSrc==='46A 5'&&/CERTIFYING THAT/.test(x.lcText),'근거: L/C 원문 (46A 5) 그대로',x); }
 { const R=run(GOOD({bene:'WE HEREBY CERTIFY THAT COPY OF INVOICE HAVE BEEN EMAILED.'}),{importer:'TEST_FIX'}); const x=find(R,/固定の判（TEST FIX）の文言が L\/C と違う — 判が古い/); ok(R.importer==='TEST FIX'&&x.length===1&&x[0].fixed===true,'D-03 의 바이어 고정 판 (D03EMBED.importer = TEST_FIX) → 「固定の判 … 判が古い」',x); }
 { const R=run(GOOD({bene:'WE HEREBY CERTIFY THAT COPY OF INVOICE HAVE BEEN EMAILED.'}),{importer:'GENERIC'}); ok(R.importer==='GENERIC'&&R.fixed===false&&!find(R,/固定の判/).length,'GENERIC (L/C 로 만드는 증명서) → 「固定の判」 없음',R.importer); }
-ok(!/IMP:\[\[/.test(HTML)&&!['AS'+'PEX','SAI'+'GON','SUR'+'YA','DONG '+'TIEN','SIAM '+'KRAFT','XUAN '+'MAI'].some(n=>HTML.indexOf(n)>=0),'D-00 에 바이어 접두어 · 이름 표 없음 (D-03 이 알려 줌)');
+ok(!/IMP:\[\[/.test(HTML)&&!require('./real_hash').scanWith(HTML,[[5,2050,"613327ae1fcd7ce3"],[6,171,"d748cf337bb05896"],[5,3014,"68508c198f953da5"],[9,2274,"72ad0aabba98edc6"],[10,498,"e76ffe51fa39c0af"],[8,1094,"9facdfa679fb1262"]]).length,'D-00 에 바이어 접두어 · 이름 표 없음 (D-03 이 알려 줌)');
 
 console.log('(d) PL');
 { const R=run(GOOD({pl:{bales:44, gw:'48.60'}})); eq(sev(R,/PL 合計 本数/),['ng'],'PL 합계 본수 ≠ 명세 → ✗'); eq(sev(R,/PL 合計 G\/W/),['ng'],'PL 합계 G/W ≠ 명세 → ✗'); eq(sev(R,/^本数: PL と IV が違う/),['ng'],'PL 본수 ≠ IV → ✗'); }

@@ -35,7 +35,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|siExecute|siPlan|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|mailDraft\w*|lcReadNow\w*|autoSave\w*|siEditField)$/.test(k)); ok(W.length>5&&W.every(k=>A[k]===B[k]),'쓰기 함수 ('+W.length+') 바뀜 0 (siPlan · siExecute · siEditField 포함)',W.filter(k=>A[k]!==B[k])); }
 else ok(false,'241f1e0 를 읽지 못함');
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok(MJ.version==='m13'&&MJ.tool==='v0.49.6.17','使い方 m13 · tool v0.49.6.17',[MJ.version,MJ.tool]);
+ok((MJ.version==='m13'&&MJ.tool==='v0.49.6.17')||(MJ.version==='m14'&&MJ.tool==='v0.49.6.20'),'使い方 m13 · tool v0.49.6.17 (m14 · v0.49.6.20 허용)',[MJ.version,MJ.tool]);
 { const s4=MJ.sections.find(s=>s.id==='4'); ok(!!s4&&/文字数の上限/.test(s4.md)&&/ALL は 200 文字/.test(s4.md)&&/「COMPASS に書き込む」は止まります/.test(s4.md)&&s4.keys.includes('上限'),'使い方 4 (S/I) = 上限 1 줄 · keys'); }
 ok(!/[가-힣]/.test(JSON.stringify(MJ)),'manual.json 한글 0');
 
