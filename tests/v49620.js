@@ -18,8 +18,8 @@ console.log('(0) 판 · 바뀐 곳');
 ok(/<title>LEENAI D-00 書類ツール v0\.49\.6\.20<\/title>/.test(HTML)&&(HTML.match(/version:'0\.49\.6\.20'/g)||[]).length===1&&(HTML.match(/version:'[\d.]+'/g)||[]).length===1,'버전 0.49.6.20 (title · CFG 1 곳)');
 ok(/✦ Powered by LEENAI Automation System/.test(HTML),'푸터 ✦');
 ok(!!OLD&&R69.html(HTML)===OLD,'r69 로 되돌리면 v0.49.6.19 (bea833f) 와 바이트 같음');
-const fnSrc=(h,name)=>{ const i=h.indexOf((/^(siPlan|siWrite|siEditField|guardDv|guardOut)$/.test(name)?'function ':'async function ')+name+'('); if(i<0) return null; let d=0,j=h.indexOf('{',i); for(let k=j;k<h.length;k++){ if(h[k]==='{') d++; else if(h[k]==='}'){ d--; if(!d) return h.slice(i,k+1); } } return null; };
-if(OLD){ const W=['siPlan','siWrite','siExecute','siEditField','dvWrite','spPut','guardDv','guardOut','chainUpdate','siRecommend','ttRecommend']; const bad=W.filter(n=>{ const a=fnSrc(HTML,n)||fnSrc(HTML.replace(/async function/g,'function'),n), b=fnSrc(OLD,n)||fnSrc(OLD.replace(/async function/g,'function'),n); return a!==b; });
+const fnSrc=(h,name)=>{ const i=h.indexOf((/^(siPlan|siWrite|siEditField|guardDv|guardOut|ttRecommend)$/.test(name)?'function ':'async function ')+name+'('); if(i<0) return null; let d=0,j=h.indexOf('{',i); for(let k=j;k<h.length;k++){ if(h[k]==='{') d++; else if(h[k]==='}'){ d--; if(!d) return h.slice(i,k+1); } } return null; };
+if(OLD){ const W=['siPlan','siWrite','siExecute','siEditField','dvWrite','spPut','guardDv','guardOut','chainUpdate','siRecommend','ttRecommend']; const bad=W.filter(n=>{ const a=fnSrc(HTML,n)||fnSrc(HTML.replace(/async function/g,'function'),n), b=fnSrc(OLD,n)||fnSrc(OLD.replace(/async function/g,'function'),n); return a!==b||!a; });
   ok(!bad.length,'쓰기 함수 · siRecommend (L/C) · ttRecommend 문자 같음 ('+W.length+')',bad); }
 ok(!/[가-힣]/.test((HTML.match(/v0\.49\.6\.20[^\n]*?(?=\*\/|\/\/ v0\.|\/\* v0\.|\n)/g)||[]).join('')+JSON.stringify(DOC.V49620)),'v0.49.6.20 주석 · 화면 글 한글 0');
 
