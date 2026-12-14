@@ -91,7 +91,7 @@ const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; con
 ok(!/S\.me\.admin\) return/.test(fnSrc('blChkPanel'))&&/v0\.40 \(B1\): 職員にも/.test(HTML),'B/L チェック = v0.40 から職員にも (v0.39 = 管理者だけ)');
 ok(/case 'bl': return blChkPanel\(r\.iv\)\+blTabHtml\(r\);/.test(HTML),'B/L 탭 위 · 지금 照合 화면 그대로 아래');
 ok(DOC.guardOut(DOC.OUT_ROOT+'blcheck/NA2699-01_20261128T000000Z.json')===true,'결과 = doc_tool/blcheck/ (문지기 · 새 파일)');
-ok(!/spPut|dvWrite|graphMail/.test(fnSrc('blCheckIv'))&&!/spPut|dvWrite|graphMail/.test(fnSrc('blChkAi')),'체크 · AI = 읽기만 (저장은 blChkSave 하나)');
+ok(!/spPut|dvWrite|graphMail/.test(fnSrc('blCheckIv')+fnSrc('blCheckIv0'))&&!/spPut|dvWrite|graphMail/.test(fnSrc('blChkAi')),'체크 · AI = 읽기만 (저장은 blChkSave 하나)');
 let old=''; try{ old=cp.execFileSync('git',['show','cd44605:index.html'],{cwd:path.join(__dirname,'..'),encoding:'utf8',maxBuffer:64e6}); }catch(e){}
 if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll(/<script(?: id="([^"]+)")?>([\s\S]*?)<\/script>/g)].forEach(m=>{ let ast; try{ ast=acorn.parse(m[2],{ecmaVersion:'latest',allowReturnOutsideFunction:true}); }catch(e){ return; }
     const walk=n=>{ if(!n||typeof n.type!=='string') return; if(n.type==='FunctionDeclaration'&&n.id) o[(m[1]||'x')+':'+n.id.name]=m[2].slice(n.start,n.end); for(const k in n){ const v=n[k]; if(Array.isArray(v)) v.forEach(walk); else if(v&&typeof v.type==='string') walk(v); } }; walk(ast); }); return o; };

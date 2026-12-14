@@ -9,7 +9,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),acorn=require('acorn');
 const X=require('./fake'), R=require('./acl_fx/pdfread'), BF=require('./bl_fx/draft');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE0=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r80').html(fs.readFileSync(HFILE0,'utf8')), HFILE=path.join(os.tmpdir(),'doc_tool_v49623_r80.html'); fs.writeFileSync(HFILE,HTML);   /* v0.49.6.24 (R80): R80 바뀜을 되돌려 v0.49.6.23 으로 봄 (새 줄 = v49624.js) */
 const R77=require('./r77');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -33,7 +33,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|siExecute|siPlan|siEditField|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|chainApply|mailDraft\w*|graphMail|lcReadNow\w*|autoSave\w*|saveDo|saveAfter\w*|aclRerunQuiet|blSave|blRecord|blChkSave|lgSave\w*|loadFolder|loadFoldersBatch|refreshFolder75|fdInsAi|fdTbAi)$/.test(k));
   eq(W.filter(k=>A[k]!==B[k]),[],'쓰기 함수 ('+W.length+') · saveAfter · aclRerunQuiet · loadFolder · refreshFolder75 바뀜 0'); }
 else ok(false,'134d599 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([MJ.version,MJ.tool],['m17','v0.49.6.23'],'使い方 m17 · tool v0.49.6.23');
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=17&&/^v0\.49\.6\.(2[3-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m17 이상 · tool v0.49.6.23 이상 (v0.49.6.24 = m18)',[MJ.version,MJ.tool]);
   const s6=MJ.sections.find(s=>s.id==='6'); ok(!!s6&&/最新の Draft を読めません/.test(s6.md)&&/ACL 照合 · FD 確認 · FD チェックも/.test(s6.md)&&/読めなかった古い Draft/.test(s6.md),'使い方 6 = 読み直し (ACL · FD も) · 「最新の Draft を読めません」 1 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) blLatest77 · blUnread77');
