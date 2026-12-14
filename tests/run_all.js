@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.24']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.25']],
+  ['v49625.js','v0.49.6.25 — R81 L/C 保管所の一覧を読めない ≠ L/C 未着 (契約の表 · L/C タブ · 呈示期間 · S/I タブ = 「L/C の保管所を読めませんでした」 · S/I 推薦は止める) · openCt · presLoad · S/I (ベトナム) = 読めなかった一覧を読み直す · B/L チェック 1 件 = 一覧 1 回 · dvGet 429 = Retry-After · 使い方 m19 · r81 で戻すと v0.49.6.24 と同じ',[html]],
   ['v49624.js','v0.49.6.24 — R80 B/L チェック L/C 保管所を読めない = 「L/C を読めませんでした」 (対象外 にしない · 記録に lcErr · 表の B/L 欄) · 読めなかった一覧は次のチェックで読み直す (進行中 1 回) · 本当に L/C なし · T/T = 対象外 そのまま · B/L チェック 同時 3 件 (手で押した = 先頭) · 使い方 m18 · r80 で戻すと v0.49.6.23 と同じ',[html]],
   ['v49623.js','v0.49.6.23 — R77 ACL 照合 · FD タブ · FD チェック も 照合の前に その Invoice のフォルダを読み直す (R75 と同じ · 読めない = 前の一覧 + 一行 · 記録に folderNote) · B/L 照合 最新の Draft だけ読めない = 「最新の Draft を読めません」 (古い版で判定しない · 古い版だけ = 判定 + 一行) · 使い方 m17 · r77 で戻すと v0.49.6.22 と同じ',[html]],
   ['v49622.js','v0.49.6.22 — R75 B/L 照合 「Draft なし」 の誤り: 照合 · B/L チェック · LG · ACL の B/L 確認の前に その Invoice のフォルダだけ読み直す (同じ Invoice = 1 回 · 読めない = 前の一覧 + 一行) · 候補があるのに全部読めない = 「Draft を読めません」 · 記録に候補 · 読めなかった Draft · FD エンジン v0.8 (RECOVERED PAPER) · 使い方 m16 · r75 で戻すと v0.49.6.21 と同じ',[html]],

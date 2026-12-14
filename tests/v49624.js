@@ -9,7 +9,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),acorn=require('acorn');
 const X=require('./fake'), R=require('./acl_fx/pdfread'), BF=require('./bl_fx/draft');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE0=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r81').html(fs.readFileSync(HFILE0,'utf8')), HFILE=path.join(os.tmpdir(),'doc_tool_v49624_r81.html'); fs.writeFileSync(HFILE,HTML);   /* v0.49.6.25 (R81): R81 바뀜을 되돌려 v0.49.6.24 로 봄 (새 줄 = v49625.js) */
 const R80=require('./r80');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -98,6 +98,6 @@ console.log('(e) 동시 수');
   ok(f.ok&&f.ok.out[0]==='auto'&&f.ok.out.indexOf('hand')>0&&f.ok.left===0,'「再チェック」 표시 (BLFRONT80) = 한 번 쓰고 지움',f.ok);
   const s=w.eval("String(blChkAfter)"); ok(/BLFRONT80\.add\(r\.iv\); blChkRun\(r\.iv\)/.test(s),'「再チェック」 버튼 = 줄 맨 앞 표시 뒤 blChkRun (blChkRun 바뀜 0)'); }
 
-try{ fs.unlinkSync(OLDF); }catch(e){}
+try{ fs.unlinkSync(OLDF); fs.unlinkSync(HFILE); }catch(e){}
 console.log(fail?'FAIL '+fail+' / pass '+pass:'ALL PASS ('+pass+')'); process.exit(fail?1:0);
 })().catch(e=>{ console.log('FAIL (예외)',e&&e.stack||e); process.exit(1); });
