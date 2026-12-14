@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.20</title>
+<title>LEENAI D-00 書類ツール v0.49.6.21</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -4726,7 +4726,58 @@ LC_TEXT_END`,
         let v, b; if(cv.trim()){ v=cv; b={basis:V4968.SHIP_CUR, source:'COMPASS'}; } else if(pv.trim()){ v=pv; b={basis:V49620.SHIP_PREV.replace('{p}',pl), source:'前回 S/I: '+pl}; } else if(mv){ v=mv; b={basis:V4968.SHIP_MASTER, source:'マスター'}; } else { v=''; b={flag:V49620.SHIP_NONE_TT, unk:true, basis:V49620.SHIP_NONE_TT}; }
         o[col]=v; bs[col]=b; out.push({sino:sn, col, to:v}); }); });
     if(out.length) res.ship69=out; return out; }
-  return {/* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  /* v0.49.6.21 (R71 · REQ-21 · 決定 #59): S/I 推薦の 文の欄 (ALL · Invoice 文言 · B/L 文 1 · 2 · 受益者証明) — 行ごとに L/C 原文 · 前回 S/I (COMPASS の実際の値) · 規則 に有るかを 字で照合 (AI 0)
+     どこにも無い行 = 推薦から外す (前回 S/I の形) · 根拠の欄 (basis) = 照合の結果で書き直す · 前回 S/I が無い (この銀行は初めて) · L/C の文が無い = 照合しない (外さない)
+     有る = 英数字だけで比べて L/C 原文 (頁の区切りの行を除く) か 前回 S/I の欄の 中にある · 「#」 で区切った部分ごと · XX (置き場) を除く · 契約番号 = 今回 ↔ 前回 の番号を同じ印にして比べる
+     規則 = L/C に契約番号の指示 (CONTRACT NO / NUMBER) があり 行に今回の契約番号 (ほかの語は L/C · 前回 S/I の語) · 受益者証明の欄の 「CONTRACT NUMBER (今回の契約番号)」 (N78 · L/C に受益者証明)
+     上限 (③ 安全網) = 外した後も COMPASS の上限を超える欄 → 前回 S/I の同じ欄の形 (空白 · 「+」 · 空の行) に合わせた案 → 上限に入る時だけ使う · 入らない = そのまま (不明 · 書く前に止める = v0.49.6.17) */
+  const V71 = { COLS:['crcf9_all','crcf9_invoicetext','crcf9_bl_text1','crcf9_bl_text2','crcf9_bencert_text'],
+    DROP:'L/C にも前回 S/I にも無い行を外しました', DROP_ONE:'{l}（sino {s}）{n} 行', BASIS:'照合（書類ツール）: L/C にも前回 S/I にも無い行を外しました —「{v}」（元の根拠: {o}）',
+    FIT:'COMPASS の上限に合わせて 前回 S/I の形にしました — {l}（sino {s}）{a} → {b} 文字', FIT_WHY:'前回 S/I の形（空白 · 「+」 · 空の行）に合わせました（COMPASS の上限 · {a} → {b} 文字）',
+    EDIT_LEN:'文字数 {n}（COMPASS の上限 {m}）', EDIT_OVER:'COMPASS の上限 {m} 文字を超えています（今 {n} 文字）— 短くしてください（このままでは書き込めません）',
+    E_MAX:'COMPASS の上限を超えている欄があります（{l}）', E_AUTH:'COMPASS に書く権限がありません', E_404:'COMPASS にその行がありません — 画面を新しく読み込んでください',
+    E_412:'COMPASS の S/I が先に変わりました — もう一度読み込んでください', E_BUSY:'COMPASS が混んでいます — 少し待ってもう一度', E_NET:'COMPASS につながりません — 少し待ってもう一度', E_OTHER:'COMPASS が受け付けませんでした（{s}）', RAW:'元の文',
+    PAGE:/^[ \t]*-{2,}[ \t]*Page[ \t]+\d+[ \t]*-{2,}[ \t]*$/gim, PH:/\bX{2,}[A-Z]*\b/gi, CT:/\bCONTRACT\s*(?:NO\b|NUMBER\b|N0\b)/i,
+    CERT:/BENEFICIAR(?:Y|Y'S|IES'?)\s+CERTIFICATE|CERTIFICATE\s+(?:ISSUED\s+|SIGNED\s+)?BY\s+(?:THE\s+)?BENEFICIARY/i, N78:/^\s*CONTRACT\s+NUMBER\s*:?\s*\(?\s*([^()]+?)\s*\)?\s*$/i,
+    LABEL:['NO','NUMBER','DATED','DATE','CONTRACT','SALES','SALE','OF','THE','AS','PER','AND'] };
+  const an71 = s => String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  function siMaxOf71(col){ return siMaxNow[col]||null; }
+  /* 前回 S/I の同じ欄の形 (行末の空白 · 続いた空白 · 「+ 」 ↔ 「+」 · 空の行 · 最後の改行) — 字 (英数字) は変えない */
+  function siShape71(v, pv){ const p=String(pv==null?'':pv); if(!p.trim()) return String(v==null?'':v);
+    const pl=p.replace(/\n+$/,'').split('\n'), plus=pl.filter(x=>/^\s*\+/.test(x)), tight=plus.length&&plus.every(x=>/^\s*\+\S/.test(x)), blank=pl.some(x=>!x.trim()), lead=pl.some(x=>/^[ \t]+\S/.test(x));
+    let L=String(v==null?'':v).split('\n').map(x=>{ let y=x.replace(/[ \t]+$/,'').replace(/([^ \t])[ \t]{2,}/g,'$1 '); if(!lead) y=y.replace(/^[ \t]+/,''); if(tight) y=y.replace(/^(\s*)\+[ \t]+/,'$1+'); return y; });
+    if(!blank) L=L.filter(x=>x.trim()!==''); let out=L.join('\n'); if(/\n$/.test(p)&&out&&!/\n$/.test(out)) out+='\n'; return out; }
+  function siLines71(res, ctx){ const c=ctx||{}, r={skip:'', drops:[], fits:[], checked:0, cols:[]};
+    if(!res||!res.rec||!res.rec.sinos){ r.skip='norec'; return r; } if(siRecOld(res)){ r.skip='old'; return r; }   /* v0.38 より前の推薦 (前回 S/I の欄が一部だけ) = 照合しない · 書き込みは もともと切 (v0.47.2) */
+    const P=res.prevSi&&res.prevSi.sinos, S=res.rec.sinos, B=res.rec.basis=res.rec.basis||{}, tt=res.kind==='tt'||res.kind==='tent';
+    if(!P||!Object.keys(P).length){ r.skip='noprev'; return r; }
+    const raw=tt?'':String(c.lcText||'').replace(V71.PAGE,''), L=an71(raw); if(!tt&&!L){ r.skip='nolc'; return r; }
+    const refs=a=>[...new Set(a.map(an71).filter(x=>x.length>=4))].sort((x,y)=>y.length-x.length), cut=(a,R)=>R.reduce((s,x)=>s.split(x).join('~'),a);
+    const rNow=refs([res.no].concat(Object.keys(S).flatMap(sn=>[S[sn].crcf9_po_vo,S[sn].crcf9_vo_no]), c.refs||[])), rPrev=refs([res.prevSi.no].concat(Object.keys(P).flatMap(sn=>[(P[sn]||{}).crcf9_po_vo,(P[sn]||{}).crcf9_vo_no])));
+    const PF=[].concat(...Object.keys(P).map(sn=>Object.values(P[sn]||{})), ...(res.prevDet||[]).filter(Boolean).map(d=>Object.values(d))).filter(x=>typeof x==='string'&&x.trim()), PT=PF.map(an71), PTc=PT.map(x=>cut(x,rPrev));
+    const words=t=>new Set(String(t).toUpperCase().match(/[A-Z]{2,}/g)||[]), LW=words(raw), PW=words(PF.join(' ')), ctOk=V71.CT.test(raw), certOk=V71.CERT.test(raw);
+    const segOk=(seg,col)=>{ const a=an71(String(seg).replace(V71.PH,'')); if(!a) return 'ph';
+      if(L&&L.indexOf(a)>=0) return 'lc'; if(PT.some(p=>p.indexOf(a)>=0)) return 'prev';
+      const aN=cut(a,rNow); if(aN===a) return '';
+      if(!aN.replace(/~/g,'')) return 'ct'; if(PTc.some(p=>p.indexOf(aN)>=0)) return 'prev';
+      const ws=(String(seg).toUpperCase().match(/[A-Z0-9][A-Z0-9.\/-]*/g)||[]).filter(t=>!rNow.some(x=>an71(t).length>=2&&x.indexOf(an71(t))>=0)).flatMap(t=>t.match(/[A-Z]{2,}/g)||[]);
+      if(ctOk&&ws.every(w=>LW.has(w)||PW.has(w)||V71.LABEL.indexOf(w)>=0)) return 'lc';
+      const m=col==='crcf9_bencert_text'&&String(seg).match(V71.N78); if(m&&certOk&&rNow.indexOf(an71(m[1]))>=0) return 'rule'; return ''; };
+    Object.keys(S).forEach(sn=>V71.COLS.forEach(col=>{ const v=S[sn][col], bs=(B[sn]=B[sn]||{}), b=bs[col]||{}; if(typeof v!=='string'||!v.trim()||b.learn) return; r.checked++;
+      const keep=[], gone=[], n={lc:0, prev:0, rule:0}; v.split('\n').forEach(ln=>{ if(!ln.trim()){ keep.push(ln); return; } const ss=ln.split('#').map(x=>segOk(x,col)); if(ss.every(Boolean)){ keep.push(ln); ss.forEach(x=>{ if(n[x]!=null) n[x]++; }); } else gone.push(ln); });
+      r.cols.push({sn, col, n, gone:gone.length}); if(!gone.length) return; const after=keep.join('\n').replace(/^\n+/,'');
+      S[sn][col]=after; bs[col]=Object.assign({}, b, {drop71:{lines:gone, before:v}, basis:V71.BASIS.replace('{v}',gone.join(' / ')).replace('{o}',b.basis||b.source||'—')});
+      r.drops.push({sn, col, lines:gone, before:v, after, n}); }));
+    Object.keys(S).forEach(sn=>Object.keys(S[sn]).forEach(col=>{ const v=S[sn][col], ov=siOver64(col, v); if(!ov) return; const pv=(P[sn]||{})[col], t=siShape71(v, pv); if(t===v||siOver64(col, t)) return;
+      const bs=(B[sn]=B[sn]||{}), b=bs[col]||{}; S[sn][col]=t; bs[col]=Object.assign({}, b, {fit71:{before:v}, basis:V71.FIT_WHY.replace('{a}',v.length).replace('{b}',t.length)+(b.basis?' / '+b.basis:'')}); r.fits.push({sn, col, a:v.length, b:t.length}); }));
+    if(r.drops.length) res.lineDrop71=(res.lineDrop71||[]).concat(r.drops.map(d=>({sn:d.sn, col:d.col, lines:d.lines}))); if(r.fits.length) res.fit71=(res.fit71||[]).concat(r.fits); return r; }
+  /* COMPASS の断り (「400 …」 などの英語) → 日本語 1 行 + 元の文 (画面では 折りたたむ) */
+  function dvErrJa71(msg){ const s=String(msg==null?'':msg), m=s.match(/^(\d{3})\s*([\s\S]*)$/);
+    if(!m) return /failed to fetch|networkerror|load failed|network request failed/i.test(s)?{ja:V71.E_NET, raw:s}:{ja:s, raw:''};
+    const st=+m[1], t=m[2]||'', cols=[...new Set((t.match(/\b(?:crcf9|cr49f)_[a-z0-9_]+/gi)||[]).map(x=>x.toLowerCase()))].filter(x=>!/^(?:cr49f_s_i|crcf9_s_i_detail)s?$/.test(x));   /* 表の名前 (cr49f_s_i) は欄ではない */
+    if(st===400&&/maximum allowed length|exceed/i.test(t)) return {ja:V71.E_MAX.replace('{l}', cols.map(x=>SI_LABEL[x]||x).join(' · ')||'—'), raw:s};
+    return {ja:st===401||st===403?V71.E_AUTH:st===404?V71.E_404:st===412?V71.E_412:(st===429||st>=500)?V71.E_BUSY:V71.E_OTHER.replace('{s}',st), raw:s}; }
+  return {/* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -7643,7 +7694,12 @@ async function siRecommend(id, say, opt){
 /* 保存した推薦 (D-00/doc_tool/si_rec/{契約}_{UTC}.json) — 再読み込み · あとで でも残る */
 /* v0.22.1 (②-3): L/C の契約で L/C 保管所に 42C があれば 推薦の payment_deadline = その原文 (なければ 何もしない) */
 /* v0.24 (N12): 推薦 · 前回 · 仮 S/I · 保存した推薦 = L/C から来る欄を L/C 保管所の原文どおりに (支払条件 = siDeadlineFix · ほか = siLcFix) */
-async function siDeadlineApply(id, res){ try{ if(!isLcCt(id)) return; await loadAclEngine().catch(()=>null); const L=await readLcJson(id).catch(()=>null), t0=DOC.lc42(L&&L.lc), t=DOC.payDeadline37(t0)||t0; if(t) DOC.siDeadlineFix(res, t);   /* v0.37 (N72): 核心の形 */ if(L&&L.lc){ const lcText=await lcTextOf(L.lc).catch(()=>''); DOC.siLcFix(res,{lc:L.lc, lcText, lc42:t}); DOC.siLcNo48(res, L.lc); }
+/* v0.49.6.21 (R71 · REQ-21 · 決定 #59): 推薦 · 保存した推薦 = L/C の契約の手直し (siDeadlineApply0 · 前と同じ) の後に 文の欄の行を L/C 原文 · 前回 S/I と照合 (siLineApply71 · 無い行を外す · 上限 = 前回 S/I の形) */
+async function siDeadlineApply(id, res){ await siDeadlineApply0(id, res); try{ await siLineApply71(id, res); }catch(e){} }
+async function siLineApply71(id, res){ if(!res||!res.rec) return null; const tt=res.kind==='tt'||res.kind==='tent'; let lcText='';
+  if(!tt){ lcText=(res.learnCtx&&res.learnCtx.raw)||''; if(!lcText){ const x=await siLcCtx(id); lcText=(x&&x.lcText)||''; } if(/^\s*\{/.test(lcText)) lcText=''; }
+  await siMaxLoad(); return DOC.siLines71(res, {lcText}); }
+async function siDeadlineApply0(id, res){ try{ if(!isLcCt(id)) return; await loadAclEngine().catch(()=>null); const L=await readLcJson(id).catch(()=>null), t0=DOC.lc42(L&&L.lc), t=DOC.payDeadline37(t0)||t0; if(t) DOC.siDeadlineFix(res, t);   /* v0.37 (N72): 核心の形 */ if(L&&L.lc){ const lcText=await lcTextOf(L.lc).catch(()=>''); DOC.siLcFix(res,{lc:L.lc, lcText, lc42:t}); DOC.siLcNo48(res, L.lc); }
   if(t&&res.kind!=='tt'&&res.kind!=='tent') DOC.siPay48(res,{tenor:t0, tag:(L&&L.lc&&L.lc.payment&&String(L.lc.payment.source_tag||'').replace(/^:/,''))||'42C', prevLabel:res.prevSi?res.prevSi.no+(res.prevSi.date?' · '+res.prevSi.date:''):''}); }catch(e){} }   /* v0.49.6.8 (R48 · D-26 ② · D-28 3): LC No の根拠 (31C なし = 不明) · 割合 = 前回 S/I の形 */
 async function siLcCtx(id){ if(!isLcCt(id)) return null; try{ await loadAclEngine().catch(()=>null); const L=await readLcJson(id).catch(()=>null); if(!L||!L.lc) return null; return {lc:L.lc, lcText:await lcTextOf(L.lc).catch(()=>''), lc42:DOC.lc42(L.lc)}; }catch(e){ return null; } }
 /* v0.22.1 (②-2 · 形さん P1): CP-A04 相違 → 「L/C の文言で直す」 — 確認 (今の値 → L/C 42C 原文) → 控え (doc_tool/si_backup/) → その S/I の payment_deadline だけ (門番 guardDv) → 読み直し → 履歴 (doc_tool/log/) */
@@ -7655,7 +7711,7 @@ async function siEditField(id, siId, field, opt){
   opt=opt||{}; const c=S.ct[id]||{}, no=c.cr49f_sale_contract_no||id, here=()=>!!(S.cur&&S.cur.type==='ct'&&S.cur.id===id), st=()=>here()?$('dtSiSt'):null, say=m=>{ const e=st(); if(e) e.textContent=m; };
   const label=DOC.SI_LABEL[field]||field;
   if(DOC.SI_HEAD_COLS.indexOf(field)<0){ toast('この欄は直せません','danger'); return; }
-  try{ say('COMPASS の今の S/I を読み直しています…');
+  try{ say('COMPASS の今の S/I を読み直しています…'); await siMaxLoad();   /* v0.49.6.21 (R71): COMPASS の欄の上限 (読むだけ) */
     const q=`cr49f_s_is(${siId})?$select=cr49f_s_iid,crcf9_sino,${field},modifiedon,_cr49f_sale_contract_id_value`, cur=await dvGet(q);
     if(String(cur._cr49f_sale_contract_id_value||'').toLowerCase()!==String(id).toLowerCase()) throw new Error('この契約の S/I ではありません');
     const before=String(cur[field]==null?'':cur[field]); say('');
@@ -7663,14 +7719,15 @@ async function siEditField(id, siId, field, opt){
     const lcx=await siLcCtx(id);   // v0.24 (N12): L/C から来る欄 = L/C 保管所の原文
     const goConfirm=after=>{
       if(after===before){ say('今の値と同じです — 書くものはありません'); closeModal(); return; }
-      const lce=lcx?DOC.lcExpect(field, after, lcx):null, lcBad=lce!=null&&lce!==after;
+      const lce=lcx?DOC.lcExpect(field, after, lcx):null, lcBad=lce!=null&&lce!==after, ov=DOC.siOver64(field, after), mx=DOC.siMaxOf71(field);   /* v0.49.6.21 (R71): 上限を超える = 書き込む を押せない */
       modal('<div class="dt-h">'+esc(opt.title||'✏ 直す')+' — '+esc(no)+' (S/I '+esc(cur.crcf9_sino)+')</div><div class="dt-note">'+esc(label)+' ('+esc(field)+') だけを '+esc(opt.note||'書き換えます。')+'書く前に今の値を SharePoint に控えます。</div>'+
         '<div class="dt-kv"><div>今の値</div><div><span style="color:var(--st-diff-fg);text-decoration:line-through;white-space:pre-wrap">'+esc(before||'(空欄)')+'</span></div><div>'+esc(opt.value!=null&&opt.title==='L/C の文言で直す'?'L/C 42C':'直した値')+'</div><div><b style="white-space:pre-wrap">'+esc(after||'(空欄)')+'</b></div></div>'+
         (lcBad?'<div class="si-lcw"><b class="dt-c-diff">L/C と違います</b><div class="dt-note" style="white-space:pre-wrap">L/C: '+esc(lce)+'</div><button class="dt-btn ghost sm" id="dtSiLcBack">L/C の文言に戻す</button></div>':'')+
+        (ov?'<div class="dt-note dt-c-diff si-over71" style="font-weight:700">'+esc(DOC.V71.EDIT_OVER.replace('{m}',ov.m).replace('{n}',ov.n))+'</div>':mx?'<div class="dt-note si-len71">'+esc(DOC.V71.EDIT_LEN.replace('{n}',after.length).replace('{m}',mx))+'</div>':'')+
         '<label class="dt-row" style="font-size:13px"><input type="checkbox" id="dtSiFixOk"> 内容を確認しました</label><div class="dt-actions"><button class="dt-btn ghost" data-close="1">やめる</button><button class="dt-btn" id="dtSiFixGo" disabled>書き込む</button></div>');
-      $('dtSiFixOk').onchange=()=>{ $('dtSiFixGo').disabled=!$('dtSiFixOk').checked; };
+      $('dtSiFixOk').onchange=()=>{ $('dtSiFixGo').disabled=!$('dtSiFixOk').checked||!!ov; };
       const lb=$('dtSiLcBack'); if(lb) lb.onclick=()=>goConfirm(lce);   // v0.24 (N12)
-      $('dtSiFixGo').onclick=async()=>{ closeModal(); const d=new Date(), at=d.toISOString(), log={kind:opt.kind||('S/I 書き込み (✏ 直す · '+label+')'), contract:no, contract_id:id, si:siId, sino:cur.crcf9_sino, field, at, user:(LEENAI.user&&LEENAI.user.email)||'', before, after, reason:iss.map(i=>i.reason).join(' · '), backup:'', ok:false};
+      $('dtSiFixGo').onclick=async()=>{ if(ov) return; closeModal(); const d=new Date(), at=d.toISOString(), log={kind:opt.kind||('S/I 書き込み (✏ 直す · '+label+')'), contract:no, contract_id:id, si:siId, sino:cur.crcf9_sino, field, at, user:(LEENAI.user&&LEENAI.user.email)||'', before, after, reason:iss.map(i=>i.reason).join(' · '), backup:'', ok:false};
         try{ say('確認画面のあとに 変わっていないか確かめています…'); const again=await dvGet(q); if(again.modifiedon!==cur.modifiedon) throw new Error('確認画面のあとに COMPASS の S/I が変わりました — もう一度');
           const bp=DOC.OUT_ROOT+'si_backup/'+DOC.safeKey(no)+'_'+DOC.utcStamp(d)+'.json'; await spPut(bp, JSON.stringify({contract:no, contract_id:id, at, user:log.user, current:{si:siId, [field]:before, modifiedon:cur.modifiedon}, plan:[{set:'cr49f_s_is', id:siId, [field]:after}]})); log.backup=bp;
           say('書き込んでいます…'); const r=await dvWrite('PATCH','cr49f_s_is',siId,{[field]:after},{contractId:id, siIds:new Set([siId]), detailIds:new Set(), created:new Set()});
@@ -7679,7 +7736,7 @@ async function siEditField(id, siId, field, opt){
           const L=S.sis[id]||[], x=L.find(h=>h.cr49f_s_iid===siId); if(x) x[field]=now[field]; S.siCur[id]=undefined; S.siCp[id]=[];   // 読み直して もう一度 検査
           if(here()) renderCt(); const e=st(); if(e) e.innerHTML=log.ok?'<span style="color:var(--st-done-fg)">'+esc(opt.title==='L/C の文言で直す'?'L/C の文言で直しました':label+' を直しました')+' · 読み直して一致 ✓ · 控え '+esc(bp)+'</span>':'<span style="color:var(--st-diff-fg)">書きましたが 読み直すと違います — COMPASS 画面で確認してください</span>';
           toast(log.ok?(opt.title==='L/C の文言で直す'?'L/C の文言で直しました':'直しました（もう一度 検査します）'):'書き込み後の確認で違いあり', log.ok?'ok':'warn');
-        }catch(e){ const el=st(); if(el) el.innerHTML='<span style="color:var(--st-diff-fg)">書き込めません: '+esc(e.message)+(log.backup?' · 控え '+esc(log.backup):' (何も書いていません)')+'</span>'; try{ log.error=e.message; if(log.backup) await spPut(DOC.logPath(no,'si',d), JSON.stringify(log)); }catch(x){} } };
+        }catch(e){ const el=st(), ej=DOC.dvErrJa71(e.message); if(el) el.innerHTML='<span style="color:var(--st-diff-fg)">書き込めません: '+esc(ej.ja)+(log.backup?' · 控え '+esc(log.backup):' (何も書いていません)')+'</span>'+(ej.raw?'<details class="dt-note"><summary>'+esc(DOC.V71.RAW)+'</summary>'+esc(ej.raw)+'</details>':''); try{ log.error=e.message; if(ej.raw) log.error_ja=ej.ja; if(log.backup) await spPut(DOC.logPath(no,'si',d), JSON.stringify(log)); }catch(x){} } };
       bindClose(); };
     if(opt.value!=null){ if(before===opt.value){ say('COMPASS はもう L/C の文言です — 書くものはありません'); return; } goConfirm(opt.value); return; }
     const pre=iss.length?iss[iss.length-1].fixTo:before;
@@ -7868,7 +7925,10 @@ function siTabHtml(r){
   /* v0.47.2 (R2A): 古い推薦 = 黄色の帯 + 「推薦を作り直す」 · 書き込みボタン 切 (書き込みの関数は同じ) · 作り直した = 1 行 */
   const V2=DOC.V472, oldV=res.oldVer||'', rm=S.siRemade[id], oldBand=oldV?'<section class="dt-card dt-panel si-old" style="padding:12px 18px;background:var(--st-todo-bg);color:var(--st-todo-fg)"><div class="dt-p"><b>'+esc(V2.OLD_BAND.replace('{o}',oldV))+'</b></div><div class="dt-actions"><button class="dt-btn" id="dtSiRemake"'+(can?'':' disabled')+'>'+esc(V2.OLD_BTN)+'</button></div></section>':'';
   const remLine=rm&&rm.at===res.at?'<div class="dt-note si-remade">'+esc(V2.REMADE.replace('{o}',rm.from).replace('{n}',CFG.version))+'</div>':'';
-  return '<section style="display:flex;flex-direction:column;gap:12px">'+head+body+oldBand+remLine+fixHead+t+meta+'<div id="dtSiSt" class="dt-note" style="font-size:13px">'+esc(busy||(oldV?V2.WRITE_OFF:''))+'</div><div class="dt-actions"><button class="dt-btn ghost" id="dtSiRun"'+(can?'':' disabled')+'>作り直す</button><button class="dt-btn ghost" id="dtSiLater">あとで</button><button class="dt-btn" id="dtSiWrite"'+(busy||oldV?' disabled':'')+(oldV?' title="'+esc(V2.WRITE_OFF)+'"':'')+'>COMPASS に書き込む</button></div></section>';
+  const D71=DOC.V71, dr=res.lineDrop71||[], ft=res.fit71||[], lab71=(c,s)=>(DOC.SI_LABEL[c]||c)+'（sino '+s+'）';   /* v0.49.6.21 (R71): 外した行 (灰 · 開くと元の行) · 上限で形を合わせた欄 */
+  const drop71=(dr.length?'<details class="dt-note si-drop71" style="color:var(--text3);font-size:13px"><summary style="cursor:pointer">'+esc(D71.DROP+': '+dr.map(d=>D71.DROP_ONE.replace('{l}',DOC.SI_LABEL[d.col]||d.col).replace('{s}',d.sn).replace('{n}',d.lines.length)).join(' · '))+'</summary><div style="white-space:pre-wrap;word-break:break-word;padding:4px 0 0 14px">'+dr.map(d=>esc(lab71(d.col,d.sn))+'\n'+d.lines.map(l=>'　'+esc(l)).join('\n')).join('\n')+'</div></details>':'')+
+    (ft.length?'<div class="dt-note si-fit71" style="color:var(--text3);font-size:13px">'+ft.map(f=>esc(D71.FIT.replace('{l}',DOC.SI_LABEL[f.col]||f.col).replace('{s}',f.sn).replace('{a}',f.a).replace('{b}',f.b))).join('<br>')+'</div>':'');
+  return '<section style="display:flex;flex-direction:column;gap:12px">'+head+body+oldBand+remLine+fixHead+drop71+t+meta+'<div id="dtSiSt" class="dt-note" style="font-size:13px">'+esc(busy||(oldV?V2.WRITE_OFF:''))+'</div><div class="dt-actions"><button class="dt-btn ghost" id="dtSiRun"'+(can?'':' disabled')+'>作り直す</button><button class="dt-btn ghost" id="dtSiLater">あとで</button><button class="dt-btn" id="dtSiWrite"'+(busy||oldV?' disabled':'')+(oldV?' title="'+esc(V2.WRITE_OFF)+'"':'')+'>COMPASS に書き込む</button></div></section>';
 }
 /* v0.33 (D1 · V2): 工場が決まらない欄 = 候補の工場ボタン (押すと その工場の前回の文で欄を埋める · 書き込みは 「COMPASS に書き込む」 の後だけ) */
 function siFacBtns(x){ const c=x&&x.basis&&x.basis.fac&&x.basis.fac.cands; if(!c||!c.length||typeof x.sino!=='number') return '';
@@ -7999,17 +8059,17 @@ async function siExecute(id, ops, cur, fin, meta){
       if(op.method==='POST'){ op.id=r.id; if(op.set==='cr49f_s_is'){ newSi[op.ref]=r.id; ctx.created.add(r.id); } else ctx.detailIds.add(r.id); }
     }
     say('読み直して確かめています…');
-    const now=await siReadNow(id,res.fieldHead), ver=DOC.siVerify(ops.filter(o=>o.id), now); log.verify=ver; log.failed=failed?{what:opLine(failed.op), message:failed.message}:null;
+    const now=await siReadNow(id,res.fieldHead), ver=DOC.siVerify(ops.filter(o=>o.id), now), fj=failed?DOC.dvErrJa71(failed.message):null; log.verify=ver; log.failed=failed?{what:opLine(failed.op), message:failed.message, message_ja:fj.ja}:null;   /* v0.49.6.21 (R71): 断りの文 = 日本語 + 元の文 */
     /* v0.15 (B5): 仮 S/I (XXX) を L/C で更新した → doc_tool/state/si_lc (この契約の ACL は 再確認) */
     if(!failed&&ver.ok&&DOC.siLcTent(cur.sis)&&!DOC.siLcTent(now.sis)){ try{ await spPut(DOC.statePath('si_lc',no,d), JSON.stringify({schema:'doc_tool_state/1', kind:'si_lc', contract:no, at, lc_no:((now.sis.find(h=>+h.crcf9_sino===1)||now.sis[0]||{}).cr49f_lc_no)||'', user:log.user, tool:'書類ツール v'+CFG.version})); TODO.siLc[no]=at; }catch(e){ toast('記録の保存に失敗: '+e.message,'warn'); } }
     S.sis[id]=now.sis; res.current=now.sis; S.siEdit[id]={sinos:{},details:[]}; S.siCur[id]=undefined;   // 今の S/I 表は次に開いたとき読み直す
     try{ await spPut(DOC.logPath(no,'si',d), JSON.stringify(log)); }catch(e){ toast('履歴の保存に失敗: '+e.message,'warn'); }
     S.siBusy[id]=''; rc();
-    const e=st(); if(e) e.innerHTML=failed?'<span style="color:var(--st-diff-fg)">途中で止めました ('+esc(log.failed.what)+': '+esc(failed.message)+') — 書いた分は確認表どおり · 控え '+esc(log.backup)+'</span>'
+    const e=st(); if(e) e.innerHTML=failed?'<span style="color:var(--st-diff-fg)">途中で止めました ('+esc(log.failed.what)+': '+esc(fj.ja)+') — 書いた分は確認表どおり · 控え '+esc(log.backup)+'</span>'+(fj.raw?'<details class="dt-note"><summary>'+esc(DOC.V71.RAW)+'</summary>'+esc(fj.raw)+'</details>':'')
       :(ver.ok?'<span style="color:var(--st-done-fg)">書き込みました ('+ops.length+' 件) · 読み直して一致 ✓ · 控え '+esc(log.backup)+'</span>':'<span style="color:var(--st-diff-fg)">書き込みましたが読み直すと '+ver.rows.filter(x=>!x.ok).length+' 欄が違います — COMPASS 画面で確認してください · 控え '+esc(log.backup)+'</span>');
     toast(failed?'途中で止めました':ver.ok?'COMPASS に書き込みました':'書き込み後の確認で違いあり', failed||!ver.ok?'warn':'ok');
-  }catch(e){ S.siBusy[id]=''; rc(); const el=st(); if(el) el.innerHTML='<span style="color:var(--st-diff-fg)">書き込めません: '+esc(e.message)+(log.backup?' · 控え '+esc(log.backup):' (何も書いていません)')+'</span>';
-    try{ log.error=e.message; if(log.backup) await spPut(DOC.logPath(no,'si',d), JSON.stringify(log)); }catch(x){} }
+  }catch(e){ S.siBusy[id]=''; rc(); const el=st(), ej=DOC.dvErrJa71(e.message); if(el) el.innerHTML='<span style="color:var(--st-diff-fg)">書き込めません: '+esc(ej.ja)+(log.backup?' · 控え '+esc(log.backup):' (何も書いていません)')+'</span>'+(ej.raw?'<details class="dt-note"><summary>'+esc(DOC.V71.RAW)+'</summary>'+esc(ej.raw)+'</details>':'');
+    try{ log.error=e.message; if(ej.raw) log.error_ja=ej.ja; if(log.backup) await spPut(DOC.logPath(no,'si',d), JSON.stringify(log)); }catch(x){} }
 }
 
 
@@ -9131,7 +9191,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.20', date:'2026-12-14',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.21', date:'2026-12-14',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

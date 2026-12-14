@@ -6,7 +6,7 @@
    (d) 使い方 m14 · tool v0.49.6.20 · 4 장 T/T Shipper 1 줄
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r71').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.21 (R71): R71 바뀜을 되돌려 v0.49.6.20 으로 봄 (새 줄 = v49621.js) */
 const R69=require('./r69'), ENG=require('./engine'), RH=require('./real_hash');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -84,7 +84,7 @@ console.log('(c) 실명 금지 목록 = 해시');
 
 console.log('(d) 使い方');
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok(MJ.version==='m14'&&MJ.tool==='v0.49.6.20','使い方 m14 · tool v0.49.6.20',[MJ.version,MJ.tool]);
+ok((MJ.version==='m14'&&MJ.tool==='v0.49.6.20')||(MJ.version==='m15'&&MJ.tool==='v0.49.6.21'),'使い方 m14 · tool v0.49.6.20 (m15 · v0.49.6.21 허용)',[MJ.version,MJ.tool]);
 ok(/T\/T の契約の S\/I 推薦にも Shipper/.test(JSON.stringify(MJ))&&/仮 S\/I では推薦しません/.test(JSON.stringify(MJ)),'4 장 T/T Shipper 1 줄');
 ok(!/[가-힣]/.test(JSON.stringify(MJ)),'manual.json 한글 0');
 
