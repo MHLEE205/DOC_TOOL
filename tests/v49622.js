@@ -9,7 +9,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),acorn=require('acorn');
 const X=require('./fake'), R=require('./acl_fx/pdfread'), BF=require('./bl_fx/draft'), ENG=require('./engine');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE0=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r77').html(fs.readFileSync(HFILE0,'utf8')), HFILE=path.join(os.tmpdir(),'doc_tool_v49622_r77.html'); fs.writeFileSync(HFILE,HTML);   /* v0.49.6.23 (R77): R77 바뀜을 되돌려 v0.49.6.22 로 봄 (새 줄 = v49623.js · 최신 Draft 만 못 읽음 = 이제 「最新の Draft を読めません」) */
 const R75=require('./r75');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -35,7 +35,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
 else ok(false,'8a6a29c 를 읽지 못함');
 { const m=HTML.match(/const FD_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'([\d.]+)'\}/); eq(m&&[m[1].slice(0,7),m[3]],['7360c38','0.8'],'FD エンジン 고정 = fd_bench v0.8 (7360c38)');
   let F=null; try{ F=ENG.fdEngine(HTML); }catch(e){ ok(false,'FD エンジン 원문 sha256',e.message); } ok(!!F&&F.VERSION==='0.8','고정 원문 = sha256 같음 · VERSION 0.8'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([MJ.version,MJ.tool],['m16','v0.49.6.22'],'使い方 m16 · tool v0.49.6.22');
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=16&&/^v0\.49\.6\.(2[2-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m16 이상 · tool v0.49.6.22 이상 (v0.49.6.23 = m17)',[MJ.version,MJ.tool]);
   const s6=MJ.sections.find(s=>s.id==='6'); ok(!!s6&&/Draft を読めません/.test(s6.md)&&/読み直/.test(s6.md),'使い方 6 = 読み直し · 「Draft を読めません」 1 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) blUnread75');
@@ -126,6 +126,6 @@ console.log('(f) 같은 Invoice 동시 3 번 → GET 1 번');
   const k2=kids(W); await run(w,"refreshFolder75('"+IV+"')"); eq(kids(W)-k2,1,'끝난 뒤 다시 = 또 읽음 (시간 기억 없음)'); }
 { const W=mk(false), w=await open(W,HFILE); const k0=kids(W); await run(w,"blCheckIv('"+IV+"', {engine:true})"); eq(kids(W)-k0,1,'B/L チェック (엔진 照合 포함) = 폴더 GET 1 (안의 照合은 다시 안 읽음)'); }
 
-try{ fs.unlinkSync(OLDF); }catch(e){}
+try{ fs.unlinkSync(OLDF); }catch(e){} try{ fs.unlinkSync(HFILE); }catch(e){}
 console.log(fail?'FAIL '+fail+' / pass '+pass:'ALL PASS ('+pass+')'); process.exit(fail?1:0);
 })().catch(e=>{ console.log('FAIL (예외)',e&&e.stack||e); process.exit(1); });

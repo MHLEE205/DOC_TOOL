@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.22']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.23']],
+  ['v49623.js','v0.49.6.23 — R77 ACL 照合 · FD タブ · FD チェック も 照合の前に その Invoice のフォルダを読み直す (R75 と同じ · 読めない = 前の一覧 + 一行 · 記録に folderNote) · B/L 照合 最新の Draft だけ読めない = 「最新の Draft を読めません」 (古い版で判定しない · 古い版だけ = 判定 + 一行) · 使い方 m17 · r77 で戻すと v0.49.6.22 と同じ',[html]],
   ['v49622.js','v0.49.6.22 — R75 B/L 照合 「Draft なし」 の誤り: 照合 · B/L チェック · LG · ACL の B/L 確認の前に その Invoice のフォルダだけ読み直す (同じ Invoice = 1 回 · 読めない = 前の一覧 + 一行) · 候補があるのに全部読めない = 「Draft を読めません」 · 記録に候補 · 読めなかった Draft · FD エンジン v0.8 (RECOVERED PAPER) · 使い方 m16 · r75 で戻すと v0.49.6.21 と同じ',[html]],
   ['v49621.js','v0.49.6.21 — R71 決定 #59 REQ-21 S/I 推薦の文の欄 = 行ごとに L/C 原文 · 前回 S/I · 規則と照合 (どこにも無い行を外す · 根拠を照合の結果で) · 上限 = 前回 S/I の形 · ✏ 直す 上限 · 断りの日本語 · 使い方 m15 · r71 で戻すと v0.49.6.20 と同じ',[html]],
   ['v49620.js','v0.49.6.20 — R69 決定 #58 S/I 推薦 (T/T) の Shipper 4 欄 = 今の S/I → 前回 S/I → 会社マスター (仮 S/I = 推薦しない · L/C そのまま · REQ-22) · ACL エンジン v0.29 (コメントだけ) · FD エンジン v0.7 (d96a4ed · つないだ品名の行だけ 品名の後ろの数を落とす · 試験) · 試験の実名リスト = ハッシュ · 使い方 m14 · r69 で戻すと v0.49.6.19 と同じ',[html]],
