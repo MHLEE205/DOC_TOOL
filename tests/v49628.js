@@ -9,7 +9,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn'),os=require('os'),{pathToFileURL}=require('url');
 const X=require('./fake'), ENG=require('./engine'), R=require('./acl_fx/pdfread'), {PDFDocument,StandardFonts}=require('pdf-lib');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r84b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.29 (R84B): R84B 바뀜을 되돌려 v0.49.6.28 로 봄 (새 줄 = v49629.js) */
 const R84A=require('./r84a');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
