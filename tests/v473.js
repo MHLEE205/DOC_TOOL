@@ -145,7 +145,7 @@ if(prev){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAl
   const W8=['siWrite','siWrite0','dvWrite','siExecute','siRun','siLoadSaved','saveDo','saveLog','saveRemember','lcSaveDo','lcScanAnswer','autoRecord','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','stateWrite','saveAutoPass'];
   W8.forEach(n=>ok(!a['doc-app:'+n]||b['doc-app:'+n]===a['doc-app:'+n],'같음 = '+n));
   const gk=Object.keys(a).filter(k=>/:guard/.test(k)); ok(gk.length>=4&&gk.every(k=>a[k]===b[k]),'guard* '+gk.length+' 개 같음',gk);
-  const sp=t=>(t.match(/function spPut[\s\S]*?\n\}/)||[''])[0]; ok(sp(prev)===sp(HTML),'spPut 같음'); }
+  const sp=t=>(t.match(/function spPut[\s\S]*?\n\}/)||[''])[0]; ok(sp(prev)===sp(require('./r84a').html(HTML)),'spPut 같음 (v0.49.6.28 R84A 의 MT799 문지기 줄은 r84a 로 되돌려 비교)'); }
 else ok(false,'git show 093ad84 못 읽음');
 
 console.log((fail?'FAIL':'PASS')+' v473 — pass '+pass+' fail '+fail); process.exit(fail?1:0);

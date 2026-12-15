@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.27</title>
+<title>LEENAI D-00 書類ツール v0.49.6.28</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1968,10 +1968,11 @@ const DOC = (()=>{
   /* L1: 1 頁目の文字 (+ 名前) → {kind:'LC'|'AMEND'|null, why} — 11/23 (L/C 保存場所の整理) と同じ語 · 販売契約 · PO · L/C の案 は 外す */
   function lcKind(name, text){ const n=String(name||''), t=String(text||'').replace(/[\u3000\s]+/g,' '), head=t.slice(0,600);
     if(/^PO[\s_\-]/i.test(n)) return {kind:null, why:'PO'};
-    const lcH=V36.LC_HEAD.test(t), amH=V36.AM_HEAD.test(t), tags=V36.TAG20.test(t)&&V36.TAG27.test(t);
-    if(!lcH&&!amH&&!tags) return {kind:null, why:''};
+    const lcH=V36.LC_HEAD.test(t), amH=V36.AM_HEAD.test(t), tags=V36.TAG20.test(t)&&V36.TAG27.test(t), m799=mt799Is(n, t);   /* v0.49.6.28 (R84A): 訂正電文 (MT799 · :26E なし) */
+    if(!lcH&&!amH&&!tags&&!m799) return {kind:null, why:''};
     if(V36.NOT_HEAD.test(head.slice(0,300))&&!V36.LC_HEAD.test(head)) return {kind:null, why:'販売契約 · PO'};
     if(/DRAFT/i.test(n)||V36.DRAFT_HEAD.test(head)) return {kind:null, why:'L/C の案'};
+    if(m799) return {kind:'MT799', why:V4928.LBL};
     return {kind:amH?'AMEND':'LC', why:lcH?'L/C の見出し':amH?'Amend の見出し':':20: · :27:'}; }
   /* L/C 番号 (:20) · Amend 番号 (:26E) — 本文から (0 が抜ける銀行の様式は a1_bench の 0 復元の文字で呼ぶ) */
   function lcNoOf(text){ const t=String(text||'').replace(/[　]+/g,' ');
@@ -1988,6 +1989,78 @@ const DOC = (()=>{
     const name=ap.split(/\s(?:ADD(?:RESS)?\s*[:.]|:?\s?59\s?:|BENEFICIARY|:\s?\d{2}[A-Z]?\s?:)/i)[0].replace(/^(?:APPLICANT|NAME\s+AND\s+ADDRESS)\s*:?\s*/i,'').slice(0,80).trim();
     return {applicant:name, amount:amt.replace(/,(?=\d{3}\b)/g,'').replace(/,(\d{2})$/,'.$1'), d44:d44.trim()}; }
   function lcFileName(contract, lcNo, n){ return up(contract)+'_'+up(lcNo).replace(/[^A-Z0-9\-]/g,'')+(n?'_AMEND'+n:'')+'.pdf'; }
+  /* ══ v0.49.6.28 (R84A · 決定 #69 · D-53 (a) · REQ-26) 訂正電文 (MT799) — Amend でない (:26E なし) 銀行の訂正の電文 = L/C の一部
+     保存の入口: 1 頁目に MT799 (または FREE FORMAT MESSAGE) · :79: (NARRATIVE) · :26E の番号なし · :27: なし · L/C の見出しなし = 「訂正電文（MT799）」
+       → 古紙/LC/2026/{契約}_{L/C番号}_MT799_{n}.pdf (Amend の番号と別 · 上書き 0 · 同じ中身 = 保存しない)
+     判読 (_READ): 電文に 「DO NOT TREAT … AS AN AMENDMENT」 (同じ意味の原文) と 「F.{tag} … READ AS …」 / 「RE-READ … IN F.{tag} AS: …」 が両方 · 電文に その L/C 番号 があるときだけ
+       その欄を訂正 (元の値も残す · 根拠 = 電文の原文 · 名前の訂正 = :59 · :50 の名前だけ · 綴りの訂正 (近い名前) だけ)
+     形が違う · 欄が分からない · 文字が読めない = 反映しない + 黄 「訂正電文あり — 原文を確認」 (緩めない · #20) ══ */
+  const V4928 = {
+    HEAD:/\bMT\s*-?\s*799\b|MESSAGE\s+TYPE\s*:?\s*799\b|\bFIN\s*\.?\s*799\b|FREE\s+FORMAT\s+MESSAGE/i, N79:/(?:^|\s):?\s?79\s?:|\bNARRATIVE\b/i,
+    LC_HEAD:/ADVICE\s+OF\s+(?:COMMERCIAL\s+)?(?:LETTER\s+OF\s+CREDIT|DOCUMENTARY\s+CREDIT)|ISSUE\s+OF\s+A\s+DOCUMENTARY\s+CREDIT|\bMT\s*-?\s*70[01]\b/i,
+    NOT_AM:/\b(?:DO\s+NOT|DON'?T|NOT\s+TO|SHOULD\s+NOT|SHALL\s+NOT|MUST\s+NOT)\s+(?:BE\s+)?(?:TREAT(?:ED)?|CONSIDER(?:ED)?|REGARD(?:ED)?)\s+(?:THIS\s+(?:MESSAGE|MSG|MT\s*-?\s*799)\s+)?AS\s+(?:AN?\s+)?AMENDMENT\b|\b(?:THIS|IT)\s+IS\s+NOT\s+AN?\s+AMENDMENT\b/i,
+    READ1:/\b(?:RE-?\s?READ|READ)\s+((?:THE\s+)?NAME\s+(?:AND\s+ADDRESS\s+)?OF\s+(?:THE\s+)?[A-Z]+\s+)?(?:(?:IN|OF|UNDER|AT)\s+)?(?:F(?:IELD)?|TAG)\s*\.?\s*:?\s*(\d{2}[A-Z]?)\s*:?\s+AS\s*:?\s*/gi,
+    READ2:/\b(?:F(?:IELD)?|TAG)\s*\.?\s*:?\s*(\d{2}[A-Z]?)\b\s*:?\s*([A-Z'() ]{0,40}?)\s*(?:SHOULD|SHALL|IS\s+TO|TO|MUST)?\s*(?:BE\s+)?(?:RE-?\s?)?READ\s+AS\s*:?\s*/gi,
+    END:/\s+(?:INSTEAD\s+OF|IN\s+PLACE\s+OF|RATHER\s+THAN|PLEASE|PLS|KINDLY|ALL\s+OTHER|OTHER\s+TERMS|THIS\s+(?:MESSAGE|MSG|IS)|AND\s+NOT|REGARDS|BEST\s+REGARDS|THANKS?|THANK\s+YOU|B\.?\s?RGDS|RGDS|(?:F(?:IELD)?|TAG)\s*\.?\s*:?\s*\d{2}[A-Z]?\b|(?:RE-?\s?)?READ\b)|\s*:\s?\d{2}[A-Z]?\s?:|\s*\n|\s*;|\.\s*$|$/i,
+    REF:/(?:(?:^|\s):\s?(2[01])\s?:|(TRANSACTION\s+REFERENCE(?:\s+NUMBER)?|RELATED\s+REFERENCE|SENDER'?S\s+REFERENCE)\s*:?\s*(?:2[01]\s*:)?)\s*([A-Z0-9][A-Z0-9\-\/]{5,})/gi,
+    FILE_RE:/^([A-Z]{2,4}-\d{4}[A-Z0-9]{1,4})_([A-Za-z0-9\-]+)_MT799_(\d+)\.pdf$/,
+    TAGS:{'59':{field:'beneficiary', ja:'受益者名'}, '50':{field:'applicant_name', ja:'依頼人名'}},
+    LBL:'訂正電文（MT799）', LBL_S:'MT799', KIND:'訂正電文（MT799）{n}', SAVE_MSG:'{c} の 訂正電文（MT799）{n} として保存します: {f}',
+    WARN:'訂正電文あり — 原文を確認', W_NOAM:'「Amend ではない」の文がない', W_NOREAD:'「F.xx … READ AS」の形がない', W_LC:'電文に この L/C の番号がない', W_TAG:':{t} の訂正はまだ自動で反映しません',
+    W_NAME:':{t} の今の名前が読めない', W_FAR:':{t} の名前が今と大きく違う（綴りの訂正ではない）', W_TEXT:'電文の文字が読めない', W_ERR:'電文を読めない（{e}）', W_NOLC:'L/C の読み取り（_READ）がまだ — 読んだ後に反映',
+    DONE:'訂正電文（MT799）を L/C の読み取りに反映しました（{t}）', SAME:'訂正電文（MT799）= 反映済み', P_K:'訂正電文', P_V:'MT799{d} · {t}',
+    NOTE:'訂正（MT799{d}）: {a} → {b}', MD_H:'## 訂正電文 (MT799 · Amend ではない)', ITEM:'L/C 訂正電文（MT799）' };
+  const an4928 = s => up(s).replace(/[^A-Z0-9]/g,'');
+  function lev4928(a, b){ const m=a.length, n=b.length; if(!m||!n) return m||n; let p=Array.from({length:n+1},(_,j)=>j);
+    for(let i=1;i<=m;i++){ const q=[i]; for(let j=1;j<=n;j++) q[j]=Math.min(p[j]+1, q[j-1]+1, p[j-1]+(a[i-1]===b[j-1]?0:1)); p=q; } return p[n]; }
+  /* 1 頁目 (+ 名前) が 訂正電文 (MT799) か */
+  function mt799Is(name, text){ const t=String(text||'').replace(/[　\s]+/g,' '), head=t.slice(0,600);
+    return (V4928.HEAD.test(t)||/MT\s?_?799/i.test(String(name||'')))&&V4928.N79.test(t)&&!lcAmendNoOf(t)&&!V36.TAG27.test(t)&&!V4928.LC_HEAD.test(head); }
+  /* 電文の文字 → {notAm, corr:[{tag, name, value, quote}], refs:[番号], date, why} — 訂正の形 (READ1 · READ2) · 終わり = 次の決まった語 · 欄 · 行 */
+  function mt799Of(text, name){ const t=up(String(text||'').replace(/[　\s]+/g,' ')), corr=[], refs=[];
+    const cut=(i)=>{ const rest=t.slice(i), e=rest.search(V4928.END), v=(e>=0?rest.slice(0,e):rest).replace(/^["'“”‘’]+|["'“”‘’.,;:\s]+$/g,'').trim(); return v.slice(0,140); };
+    for(const [re,nm] of [[V4928.READ1,m=>!!m[1]],[V4928.READ2,m=>/\bNAME\b/.test(m[2]||'')]]){ re.lastIndex=0; let m;
+      while((m=re.exec(t))){ const value=cut(m.index+m[0].length); if(value&&/[A-Z0-9]{2}/.test(value)) corr.push({tag:m[2]&&re===V4928.READ1?m[2]:m[1], name:nm(m), value, quote:t.slice(m.index, m.index+m[0].length+value.length).slice(0,220)}); } }
+    V4928.REF.lastIndex=0; let r; while((r=V4928.REF.exec(t))){ const v=r[3].replace(/[^A-Z0-9\-]/g,''); if(/\d/.test(v)&&refs.indexOf(v)<0) refs.push(v); }
+    const dn=String(name||'').match(/_(20\d{2})(\d{2})(\d{2})\d{6}/), dt=t.match(/(?:DATE|SENT|RECEIVED|CREATED)[^0-9]{0,30}(20\d{2})[-\/.]?(0[1-9]|1[0-2])[-\/.]?(0[1-9]|[12]\d|3[01])\b/), d=dn||dt;
+    const notAm=V4928.NOT_AM.test(t), why=!t.replace(/\s/g,'')?V4928.W_TEXT:!notAm?V4928.W_NOAM:!corr.length?V4928.W_NOREAD:'';
+    return {notAm, corr, refs, date:d?d[1]+'-'+d[2]+'-'+d[3]:'', why}; }
+  function lc799FileName(contract, lcNo, n){ return up(contract)+'_'+up(lcNo).replace(/[^A-Z0-9\-]/g,'')+'_MT799_'+(+n||1)+'.pdf'; }
+  /* 訂正電文の PDF の書き込みの門番 — 古紙/LC/2026/{契約}_{L/C番号}_MT799_{n}.pdf (新規だけ · その契約だけ) */
+  function guardLc799(p, save){ const s=String(p||''), c=up(save&&save.contract||''), rest=s.slice(V36.LC_DIR.length+1), m=rest.match(V4928.FILE_RE);
+    if(!/^[A-Z]{2,4}-\d{4}[A-Z0-9]{1,4}$/.test(c)||/(^|\/)\.\.(\/|$)/.test(s)||s.indexOf(V36.LC_DIR+'/')!==0||rest.indexOf('/')>=0||!m||m[1]!==c||!save||save.lc!=='mt799'||save.ifMatch) throw new Error('書き込み禁止 (訂正電文): '+s); return true; }
+  /* 名前の訂正 — 今の値の頭の 名前 (会社名) を 訂正の名前に · 頭が名前でない = null */
+  function fix4928(cur, from, to){ const s=String(cur==null?'':cur); if(!from||an4928(s).indexOf(an4928(from))!==0) return null; const re=new RegExp('^\\s*'+from.trim().split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('\\s+'),'i');
+    return re.test(s)?s.replace(re, to):null; }
+  /* _READ の判 + 訂正電文 [{file, text, err}] (番号の順) → {rec (変わった新しい判 · 変わらなければ null), applied:[{tag, from, to, file}], warn:[{file, why}]} — 元の判は変えない */
+  function lc799Apply(rec, list, now){ const L=(list||[]).slice(), warn=[], applied=[]; if(!rec||!rec.fields) return {rec:null, applied, warn:L.map(x=>({file:x.file, why:V4928.W_NOLC}))};
+    const r=JSON.parse(JSON.stringify(rec)), C=(r.corrections=Array.isArray(r.corrections)?r.corrections:[]), lcA=an4928(r.lc_no||'');
+    L.forEach(x=>{ if(x.err){ warn.push({file:x.file, why:V4928.W_ERR.replace('{e}',x.err)}); return; } const p=mt799Of(x.text, x.file), md=p.date?' · '+fmtMD(p.date):'';
+      if(p.why){ warn.push({file:x.file, why:p.why}); return; } if(!lcA||(an4928(x.text).indexOf(lcA)<0&&!p.refs.some(v=>an4928(v)===lcA))){ warn.push({file:x.file, why:V4928.W_LC}); return; }
+      p.corr.forEach(k=>{ const T=V4928.TAGS[k.tag]; if(!T||!k.name){ warn.push({file:x.file, why:V4928.W_TAG.replace('{t}',k.tag)}); return; }
+        const f=r.fields[T.field]||null, top=k.tag==='59'?r.beneficiary:(r.applicant&&r.applicant.name), from=coName(top)||coName(f&&f.value);
+        if(!from){ warn.push({file:x.file, why:V4928.W_NAME.replace('{t}',k.tag)}); return; }
+        if(an4928(from)===an4928(k.value)) return;   // 反映済み (同じ名前)
+        const d=lev4928(an4928(from), an4928(k.value)); if(d>Math.max(2, Math.floor(an4928(from).length*0.25))){ warn.push({file:x.file, why:V4928.W_FAR.replace('{t}',k.tag)}); return; }
+        const to=k.value, mark={by:'MT799', file:x.file, date:p.date, quote:k.quote};
+        if(k.tag==='59'){ const v=fix4928(r.beneficiary, from, to); if(v!=null) r.beneficiary=v; } else if(r.applicant&&typeof r.applicant==='object'){ const v=fix4928(r.applicant.name, from, to); if(v!=null) r.applicant.name=v; }
+        if(f){ const v=fix4928(f.value, from, to); if(v!=null){ if(f.orig_value==null) f.orig_value=f.value; f.value=v; f.corrected=mark; f.note=[f.note, V4928.NOTE.replace('{d}',md).replace('{a}',from).replace('{b}',to)].filter(Boolean).join(' / '); } }
+        const q=r.doc_requirements; if(q){ (q.rows||[]).forEach(w=>{ if(w.source!==':'+k.tag) return; ['quote','expect'].forEach(c=>{ if(typeof w[c]!=='string') return; const v=fix4928(w[c], from, to); if(v!=null){ if(w['orig_'+c]==null) w['orig_'+c]=w[c]; w[c]=v; w.corrected=mark; } }); });
+          (q.clauses||[]).forEach(w=>{ if(w.key!==':'+k.tag||typeof w.quote!=='string') return; const v=fix4928(w.quote, from, to); if(v!=null){ if(w.orig_quote==null) w.orig_quote=w.quote; w.quote=v; w.corrected=mark; } }); }
+        C.push({tag:k.tag, field:T.field, from, to, by:'MT799', file:x.file, date:p.date, quote:k.quote}); applied.push({tag:k.tag, from, to, file:x.file}); }); });
+    if(!C.length) delete r.corrections; if(warn.length) r.correction_warn=warn; else delete r.correction_warn;
+    const same=JSON.stringify(Object.assign({}, r, {corrections:null, correction_warn:null}))===JSON.stringify(Object.assign({}, rec, {corrections:null, correction_warn:null}))&&JSON.stringify(r.corrections||null)===JSON.stringify(rec.corrections||null)&&JSON.stringify(r.correction_warn||null)===JSON.stringify(rec.correction_warn||null);
+    return {rec:same?null:r, applied, warn}; }
+  /* 訂正の後の名前 — _READ の corrections (その欄の 最後の訂正) · なければ '' */
+  function lc799Name(L, tag){ const c=((L&&L.corrections)||[]).filter(x=>x&&x.tag===tag&&x.to); return c.length?c[c.length-1].to:''; }
+  /* 当事者の行 · 名前 — 頭が訂正前の名前なら 訂正の名前に (L/C の字は そのまま · 判定の値だけ) */
+  function lc799Fix(s, L, tag){ const c=((L&&L.corrections)||[]).filter(x=>x&&x.tag===tag&&x.from&&x.to); let v=String(s==null?'':s); c.forEach(x=>{ const w=fix4928(v, x.from, x.to); if(w!=null) v=w; }); return v; }
+  /* _READ の .md の後ろ — 訂正 · 反映しなかった電文 (無ければ '') */
+  function lc799Md(r){ const C=(r&&r.corrections)||[], W=(r&&r.correction_warn)||[]; if(!C.length&&!W.length) return '';
+    return '\n\n'+V4928.MD_H+'\n'+C.map(c=>'- :'+c.tag+' '+(V4928.TAGS[c.tag]||{}).ja+': '+c.from+' → **'+c.to+'** (MT799'+(c.date?' '+c.date:'')+' · '+c.file+') — 原文: 「'+c.quote+'」').concat(W.map(w=>'- ⚠️ '+V4928.WARN+': '+w.file+' ('+w.why+')')).join('\n')+'\n'; }
+  /* 「この L/C の要点」 の 訂正電文 行 {k, v, warn} — 訂正 · 反映しなかった電文があるときだけ */
+  function lc799Point(r){ const C=(r&&r.corrections)||[], W=(r&&r.correction_warn)||[]; if(!C.length&&!W.length) return null; const d=C.map(c=>c.date).filter(Boolean).sort().pop()||'';
+    return {k:V4928.P_K, v:V4928.P_V.replace('{d}',d?' ('+fmtMD(d)+')':'').replace('{t}',C.length?C.map(c=>':'+c.tag+' '+(V4928.TAGS[c.tag]||{}).ja+' '+c.from+' → '+c.to).join(' · '):V4928.WARN), warn:W.length?V4928.WARN+'（'+W.map(w=>w.why).join(' · ')+'）':''}; }
   /* L/C の書き込みの門番 — pdf = 古紙/LC/2026/{契約}_{L/C番号}[_AMEND{n}].pdf (新規だけ) · read = 古紙/LC/_READ の その契約の 決まった名前 (+ _index.json · _old/{契約}_v{n}.json) */
   function guardLc(p, save){ const s=String(p||''), c=up(save&&save.contract||''); if(!/^[A-Z]{2,4}-\d{4}[A-Z0-9]{1,4}$/.test(c)||/(^|\/)\.\.(\/|$)/.test(s)) throw new Error('書き込み禁止 (L/C): '+s);
     if(save.lc==='pdf'){ const m=s.slice(V36.LC_DIR.length+1).match(V36.FILE_RE); if(s.indexOf(V36.LC_DIR+'/')!==0||!m||m[1]!==c||s.slice(V36.LC_DIR.length+1).indexOf('/')>=0) throw new Error('書き込み禁止 (L/C): '+s); return true; }
@@ -3963,7 +4036,7 @@ const DOC = (()=>{
   function lcPartyName(raw, tag){ return (lcSec(raw, tag).split('\n').map(x=>x.trim()).filter(x=>x&&!/^\/|^\d[\d\- ]{6,}$/.test(x))[0]||'').replace(/^(?:NAME\s+AND\s+ADDRESS|APPLICANT|BENEFICIARY)\s*:?\s*/i,'').replace(/[,.;\s]+$/,'').trim(); }
   const coName = v => { const s=String(v&&v.name||v||'').replace(/\s+/g,' ').trim(), m=s.match(/^(.*?\b(?:CORPORATION|CORP\.?|CO\.?\s*,?\s*LTD\.?|LIMITED|INC\.?|COMPANY|JOINT STOCK COMPANY|PTE\.?\s*LTD\.?))(?=[\s,]|$)/i); return (v&&v.name)?s:m?m[1]:''; };
   function lcNameSub(s, raw, L){ const t=String(s||''); if(!/\b(?:APPLICANT|BENEFICIARY)\b/i.test(t)) return {text:t, sub:''};
-    const a=(raw&&lcPartyName(raw,'50'))||coName(L&&L.applicant), b=(raw&&lcPartyName(raw,'59'))||coName(L&&L.beneficiary); let sub='';
+    const a=lc799Fix((raw&&lcPartyName(raw,'50'))||coName(L&&L.applicant), L, '50'), b=lc799Fix((raw&&lcPartyName(raw,'59'))||coName(L&&L.beneficiary), L, '59'); let sub='';   /* v0.49.6.28 (R84A): 訂正電文の名前 */
     let out=t.replace(/(?:\bTHE\s+)?\bAPPLICANT\b(?!\s+AS\s+FOLLOWING)(?:'S)?/gi, m=>{ if(!a) return m; sub+='A'; return a; });
     out=out.replace(/(?:\bTHE\s+)?\bBENEFICIARY\b(?!'?S?\s+CERTIFICATE)(?:'S)?/gi, m=>{ if(!b) return m; sub+='B'; return b; });
     return {text:out, sub, a, b}; }
@@ -4018,7 +4091,7 @@ const DOC = (()=>{
     LC_REF:'L/C どおり（前回 S/I {no} は参考 · N120）', PREV_REF:'前回（参考）' };
   /* 当事者の行 — :50 / :59 の 名前 + 住所 (口座番号の行を除く) · L/C の字がなければ _READ の applicant */
   function lcPartyLines(raw, tag, L){ const ls=lcSec(raw||'', tag).split('\n').map(x=>x.trim()).filter(x=>x&&!/^\/|^\d[\d\- ]{6,}$/.test(x)).map(x=>x.replace(/^(?:NAME\s+AND\s+ADDRESS|APPLICANT|BENEFICIARY)\s*:?\s*/i,'').replace(/[,;\s]+$/,'')).filter(Boolean);
-    if(ls.length) return ls; const p=tag==='50'?(L&&L.applicant):(L&&L.beneficiary); if(p&&p.name) return [p.name].concat(String(p.address||'').split(/\n/).map(x=>x.trim()).filter(Boolean)); const n=coName(p); return n?[n]:[]; }
+    if(ls.length) return [lc799Fix(ls[0], L, tag)].concat(ls.slice(1));   /* v0.49.6.28 (R84A): 訂正電文の名前 */ const p=tag==='50'?(L&&L.applicant):(L&&L.beneficiary); if(p&&p.name) return [p.name].concat(String(p.address||'').split(/\n/).map(x=>x.trim()).filter(Boolean)); const n=coName(p); return n?[n]:[]; }
   /* K1: 指示の文 → {box:'ntf'|'con', want (名前, 住所, 指示の値), extra} · 指示の文でなければ null */
   function lcDirective(text, raw, L){ const t=String(text||'').replace(/\s+/g,' ').trim(); let m=t.match(V45.DIR_RE), box='', who='', rest='';
     if(m){ who=m[1]; box=/CONSIGNEE/i.test(m[2])?'con':'ntf'; rest=m[3]; }
@@ -4842,7 +4915,7 @@ LC_TEXT_END`,
     const st=+m[1], t=m[2]||'', cols=[...new Set((t.match(/\b(?:crcf9|cr49f)_[a-z0-9_]+/gi)||[]).map(x=>x.toLowerCase()))].filter(x=>!/^(?:cr49f_s_i|crcf9_s_i_detail)s?$/.test(x));   /* 表の名前 (cr49f_s_i) は欄ではない */
     if(st===400&&/maximum allowed length|exceed/i.test(t)) return {ja:V71.E_MAX.replace('{l}', cols.map(x=>SI_LABEL[x]||x).join(' · ')||'—'), raw:s};
     return {ja:st===401||st===403?V71.E_AUTH:st===404?V71.E_404:st===412?V71.E_412:(st===429||st>=500)?V71.E_BUSY:V71.E_OTHER.replace('{s}',st), raw:s}; }
-  return {/* v0.49.6.26 */ V82, partsState82, orderOk82, boxOrderOnly82, /* v0.49.6.25 */ V81, /* v0.49.6.24 */ V80, lcErrJa80, /* v0.49.6.23 */ V77, blLatest77, blUnread77, /* v0.49.6.22 */ V75, blUnread75, /* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.49.6.28 */ V4928, mt799Is, mt799Of, lc799FileName, guardLc799, lc799Apply, lc799Name, lc799Fix, lc799Md, lc799Point, /* v0.49.6.26 */ V82, partsState82, orderOk82, boxOrderOnly82, /* v0.49.6.25 */ V81, /* v0.49.6.24 */ V80, lcErrJa80, /* v0.49.6.23 */ V77, blLatest77, blUnread77, /* v0.49.6.22 */ V75, blUnread75, /* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -4938,7 +5011,7 @@ async function spChildren(path){ let url=drv()+'/root:/'+spEnc(path)+':/children
   while(url){ const j=await graphJson(url); if(!j) return null; out=out.concat(j.value||[]); url=j['@odata.nextLink']||null; } return out; }
 async function spText(path){ const r=await graphFetch(drv()+'/root:/'+spEnc(path)+':/content'); if(r.status===404) return null; if(!r.ok) throw new Error('SP '+r.status); return r.text(); }
 async function spPut(p, content, type, save){   // 新規のみ (上書きしない) · v0.9: save = ACL の保存 (保存の入口 · DOC.guardSave)
-  DOC.guardOut(p, save);
+  if(save&&save.lc==='mt799') DOC.guardLc799(p, save); else DOC.guardOut(p, save);   /* v0.49.6.28 (R84A): 訂正電文 (MT799) の PDF = 古紙/LC/2026 の決まった名前 · 新規だけ */
   const pt=!!(save&&(save.portal||(save.lc==='read'&&save.ifMatch)||(save.chain&&save.ifMatch)||(save.learn&&save.ifMatch)));   // v0.40: 鎖 = 読んだ時の eTag だけ   // v0.36 (N67 L4): _READ の上書きも 読んだ時の eTag だけ (違えば 412) · それ以外 = 新規だけ   // v0.16: PORTAL のファイルだけ 上書き (If-Match = 読んだ時の eTag · 違えば 412)
   const r=await graphFetch(drv()+'/root:/'+spEnc(p)+':/content'+(pt?'':'?@microsoft.graph.conflictBehavior=fail'),{method:'PUT',headers:Object.assign({'Content-Type':type||'application/json'},pt?{'If-Match':save.ifMatch}:{}),body:new Blob([content],{type:type||'application/json'})});
   if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error('SP PUT '+r.status+': '+(e.error&&e.error.message||'')); }
@@ -6922,7 +6995,7 @@ async function reqNoteSave(no, items){ const c=DOC.up(no), R=S.req[c]; if(!R) re
 const reqExp = e => e==null?'':(typeof e==='string'?e:Array.isArray(e)?e.filter(Boolean).join(' / '):JSON.stringify(e));
 /* v0.49.5 (R26 Part ①): 「この L/C の要点」 — 有効期限 の次に 呈示期間 (L/C 契約だけ · 黄 = 理由 1 行) */
 /* v0.49.5.4 (R32): 「この L/C の要点」 — Amend を反映できない欄があれば 最後に Amend 行 (黄) */
-function amendPts(pts, R){ const p=R&&R.rec?DOC.lcAmendPoint(R.rec):null; return p?pts.concat([p]):pts; }
+function amendPts(pts, R){ const p=R&&R.rec?DOC.lcAmendPoint(R.rec):null, q=R&&R.rec?DOC.lc799Point(R.rec):null; return pts.concat([p,q].filter(Boolean)); }   /* v0.49.6.28 (R84A): 訂正電文の行 */
 /* v0.49.6.1 (R37): 「この L/C の要点」 — 書き写した 画像 L/C = 最後に 「画像の L/C — 文字は AI 読み取り」 (確認が要れば 黄) */
 function imgPts(pts, R){ const p=R&&R.rec?DOC.imgPoint(R.rec):null; return p?pts.concat([p]):pts; }
 function presPts(pts, R){ const p=R&&R.rec?DOC.presPoint(DOC.presInfo(R.rec, R.text||'')):null; if(!p) return pts; const i=pts.findIndex(x=>x.k===DOC.V474.P_EXP), out=pts.slice(); out.splice(i>=0?i+1:out.length, 0, p); return out; }
@@ -7785,7 +7858,7 @@ async function siRecommend(id, say, opt){
   say('販売契約 · バイヤー…'); await A.loadCompass();
   const c=X.byNo[no]; if(!c) throw new Error('LRS-25 · LRS-26 の契約にない: '+no);
   say('LC 原本の一覧 ('+A.LC_DIR+')…');
-  (await A.spList(A.LC_DIR)).filter(f=>f.file).forEach(f=>{ const p=A.A1C.parseLcFileName(f.name); if(!p) return; const g=X.lcFiles[p.contract]=X.lcFiles[p.contract]||{base:[],amends:[]}; (p.amend?g.amends:g.base).push({name:f.name, amend:p.amend, size:f.size}); });
+  (await A.spList(A.LC_DIR)).filter(f=>f.file).forEach(f=>{ const p=A.A1C.parseLcFileName(f.name); if(!p||DOC.V4928.FILE_RE.test(f.name)) return;   /* v0.49.6.28 (R84A): 訂正電文は 本 L/C でない */ const g=X.lcFiles[p.contract]=X.lcFiles[p.contract]||{base:[],amends:[]}; (p.amend?g.amends:g.base).push({name:f.name, amend:p.amend, size:f.size}); });
   if(!X.lcFiles[no]||!X.lcFiles[no].base.length) throw new Error('L/C 未着 — '+guideOf(no));   // v0.15 (B1): D-01 · a1_bench の案内はしない
   const prev=X.contracts.filter(x=>x.buyerId===c.buyerId&&x.no!==no&&/^LRS-26/.test(x.no)&&X.lcFiles[x.no]&&X.lcFiles[x.no].base.length&&A.A1C.isEarlier({no:x.no,date:x.date},{no:c.no,date:c.date}));
   const list=prev.map(x=>x.no).concat([no]); let k=0;
@@ -8642,18 +8715,20 @@ async function lcExactText(row){ try{ const A=await loadA1Engine(), f=new File([
     if(r&&(r.ok||r.textLen>200)) return r.text||''; try{ return await A.extractPdfText(f)||''; }catch(e){ return ''; } }catch(e){ return ''; } }
 const lcTag = (t, tag) => { const m=String(t||'').match(new RegExp('(?:^|\\s):?\\s?'+tag+'\\s?:?\\s+([^\\n]+)')); return m?m[1].trim():''; };
 async function lcProcess(row, lk){
-  const amend=lk.kind==='AMEND'; row.kind={key:'LC', label:amend?'Amend':'L/C', sub:amend?'L/C Amend':'L/C', ok:true, skip:false, lc:true};
+  const amend=lk.kind==='AMEND', m799=lk.kind==='MT799'; row.kind=m799?{key:'LC', label:DOC.V4928.LBL_S, sub:DOC.V4928.LBL, ok:true, skip:false, lc:true, mt799:true}:{key:'LC', label:amend?'Amend':'L/C', sub:amend?'L/C Amend':'L/C', ok:true, skip:false, lc:true};   /* v0.49.6.28 (R84A): 訂正電文 */
   const fp=(row.pages||[]).map(p=>(p.items||[]).map(i=>i.s).join(' ')).join('\n'), tx=(await lcExactText(row))||fp;
   const info={name:row.attName||row.name, lcNo:DOC.lcNoOf(tx)||DOC.lcNoOf(fp), amend:amend?(DOC.lcAmendNoOf(tx)||DOC.lcAmendNoOf(fp)):0, isAmend:amend,
     text:tx}; const F=DOC.lcFieldsOf(tx), F2=DOC.lcFieldsOf(fp); info.applicant=F2.applicant||F.applicant; info.amount=(/\d/.test(F.amount)?F.amount:'')||F2.amount;   /* v0.36 実データ: 0 復元の文字は 欄の順が逆のことがある → 名前は 普通の文字 · 数字は 0 復元 */
   const d44=F2.d44||F.d44; try{ const A=await loadA1Engine(); info.latest=d44?(A.A1C.swiftDate(d44)||''):''; }catch(e){}
-  row.lc=info; const c=DOC.lcCands(Object.assign({}, info, {amend:amend?1:0}), await lcCtx()); row.lcHow=c.how; row.cands=c.cands.map(x=>x.no); row.lcCands=c.cands;
+  if(m799) await lc799Pick(info, fp, row.attName||row.name);   /* v0.49.6.28 (R84A): 電文の :20 · :21 から この L/C の番号 */
+  row.lc=info; const c=DOC.lcCands(Object.assign({}, info, {amend:(amend||m799)?1:0}), await lcCtx()); row.lcHow=c.how; row.cands=c.cands.map(x=>x.no); row.lcCands=c.cands;
   row.ct=c.cands.length===1?c.cands[0].no:''; row.ctHow=row.ct?({name:'ファイル名',lcno:'L/C 番号',content:'L/C の中身 ↔ 販売契約'})[c.how]||'':'';
   return await lcJudge(row); }
 /* L3: 名前 · 同じ中身 · 同じ名前で中身が違う */
 async function lcJudge(row){ const L=row.lc||{}, V=DOC.V36;
   if(!row.ct){ row.res=V.ASK; row.msg=row.cands&&row.cands.length?V.ASK_MSG.replace('{n}',row.cands.length):V.ASK_NONE; return row; }
   if(!L.lcNo){ row.res='再確認'; row.msg=row.kind&&row.kind.scan?V.SCAN_NONO:'L/C 番号（:20）が読めません — 保存しません'; return row; }
+  if(row.kind&&row.kind.mt799) return await lc799Judge(row);   /* v0.49.6.28 (R84A) */
   if(L.isAmend&&!L.amend){ row.res='再確認'; row.msg=V.AM_NO; return row; }
   const name=DOC.lcFileName(row.ct, L.lcNo, L.isAmend?L.amend:0), list=((await spChildren(V.LC_DIR))||[]).filter(f=>f.file), mine=list.filter(f=>(f.name.match(V.FILE_RE)||[])[1]===row.ct);
   for(const f of mine){ let h=SAVE.hashCache[f.id]&&SAVE.hashCache[f.id].hash; if(!h&&f.size===row.bytes.byteLength){ try{ const r=await graphFetch(drv()+'/items/'+f.id+'/content'); if(r.ok){ h=await sha256Hex(await r.arrayBuffer()); SAVE.hashCache[f.id]={hash:h, tkey:''}; } }catch(e){} }
@@ -8681,13 +8756,50 @@ function ctOpts(r){ const C=(r.lcCands||[]), seen=new Set(C.map(x=>x.no)), rest=
 /* L3: 保存 (新規だけ · 409 = 保存しない) → 読み直してハッシュ確認 → 記録 → 読む (L4) → S/I (L5) */
 async function lcSaveDo(row){ if(row.res!=='新規'||!row.ct||!row.target) return; const test=saveTest(), path=test?DOC.OUT_ROOT+DOC.SAVE_RULES.TEST_DIR+'LC/'+row.target:DOC.V36.LC_DIR+'/'+row.target;
   row.busy=true; renderInbox();
-  try{ await spPut(path, new Blob([row.bytes],{type:'application/pdf'}), 'application/pdf', test?undefined:{lc:'pdf', contract:row.ct});
+  try{ await spPut(path, new Blob([row.bytes],{type:'application/pdf'}), 'application/pdf', test?undefined:{lc:row.kind&&row.kind.mt799?'mt799':'pdf', contract:row.ct});   /* v0.49.6.28 (R84A): 訂正電文 */
     const back=await graphFetch(drv()+'/root:/'+spEnc(path)+':/content'); const ok=back.ok&&(await sha256Hex(await back.arrayBuffer()))===row.hash;
     row.res='保存済'; row.saved=path; row.msg=(test?'【試験】 ':'')+row.target+' に保存しました'+(ok?'（読み直し = 同じ）':' · ⚠ 読み直しが一致しません'); await saveLog(row,'保存'); SAVE.lcCtx=null; S.lcFiles=null;
     row.busy=false; renderInbox(); if(!test) await lcAfterSave(row); }
   catch(e){ row.msg=/409|nameAlreadyExists|already exists/i.test(e.message)?DOC.V36.CONFLICT.replace('{f}',row.target):'保存できません: '+e.message; if(/409|nameAlreadyExists/.test(e.message)) row.res='再確認'; }
   row.busy=false; renderInbox(); }
+/* ══ v0.49.6.28 (R84A · 決定 #69 · D-53 (a) · REQ-26) 訂正電文 (MT799) — 保存 (古紙/LC/2026/{契約}_{L/C番号}_MT799_{n}.pdf) · 今の読み取り (_READ) に訂正を反映 (AI 0 · 原文の形があるときだけ) ══ */
+/* 電文の :20 · :21 (· L/C 番号の欄) のうち 契約が見つかる番号 (_READ · LC/2026 · S/I) → info.lcNo · 電文の中身 → info.m799 */
+async function lc799Pick(info, fp, name){ const p=DOC.mt799Of(fp, name), ctx=await lcCtx(), nos=[...new Set(p.refs.concat([DOC.lcNoOf(info.text), DOC.lcNoOf(fp)]).filter(Boolean))];
+  info.m799=p; info.lcNo=nos.find(no=>DOC.lcCands({name:'', lcNo:no, amend:1}, ctx).cands.length)||nos[0]||''; return info; }
+/* 名前 (MT799 の番号 = その契約の 次の番号) · 同じ中身 = 保存しない · 同じ名前 = 保存しない · 訂正の形がない = 黄 (保存はする) */
+async function lc799Judge(row){ const L=row.lc||{}, V=DOC.V36, W=DOC.V4928, list=((await spChildren(V.LC_DIR))||[]).filter(f=>f.file), mine=list.filter(f=>(f.name.match(W.FILE_RE)||[])[1]===row.ct);
+  for(const f of mine){ let h=SAVE.hashCache[f.id]&&SAVE.hashCache[f.id].hash; if(!h&&f.size===row.bytes.byteLength){ try{ const r=await graphFetch(drv()+'/items/'+f.id+'/content'); if(r.ok){ h=await sha256Hex(await r.arrayBuffer()); SAVE.hashCache[f.id]={hash:h, tkey:''}; } }catch(e){} }
+    if(h&&h===row.hash){ row.res='重複'; row.same=f.name; row.target=''; row.msg=V.SAME.replace('{f}',f.name); return row; } }
+  const n=mine.reduce((m,f)=>Math.max(m, +(f.name.match(W.FILE_RE)||[])[3]||0), 0)+1, name=DOC.lc799FileName(row.ct, L.lcNo, n);
+  if(list.some(f=>f.name.toUpperCase()===name.toUpperCase())){ row.res='再確認'; row.target=''; row.msg=V.CONFLICT.replace('{f}',name); return row; }
+  row.res='新規'; row.target=name; row.msg=W.SAVE_MSG.replace('{c}',row.ct).replace('{n}',n).replace('{f}',V.LC_DIR+'/'+name)+(row.ctHow?'（契約 = '+row.ctHow+'）':'');
+  row.msg2=L.m799&&L.m799.why?W.WARN+'（'+L.m799.why+'）':''; return row; }
+/* その契約の 訂正電文 [{file, text, err}] (番号の順 · PDF の文字 = 保存の入口と同じ読み方) */
+async function lc799Load(c){ const W=DOC.V4928, L=((await spChildren(DOC.V36.LC_DIR))||[]).filter(f=>f.file&&(f.name.match(W.FILE_RE)||[])[1]===DOC.up(c)).sort((a,b)=>+a.name.match(W.FILE_RE)[3]-+b.name.match(W.FILE_RE)[3]), out=[];
+  for(const f of L){ try{ const r=await graphFetch(drv()+'/items/'+f.id+'/content'); if(!r.ok) throw new Error(String(r.status)); const pages=await readPdfBytes(await r.arrayBuffer()); out.push({file:f.name, text:pages.map(p=>(p.items||[]).map(i=>i.s).join(' ')).join('\n')}); }
+    catch(e){ out.push({file:f.name, text:'', err:String(e.message||e)}); } }
+  return out; }
+/* 今の読み取り (_READ/{契約}.json) + 訂正電文 → 変わったら 前の判 = _old/{契約}_v{n}.json · json · md · _index (読んだ時の eTag) · _text (L/C の字) は そのまま · AI 0 */
+async function lcCorrectNow(no){ const c=DOC.up(no), R=DOC.V36.READ_DIR, sv={lc:'read', contract:c}, meta=async p=>await graphJson(drv()+'/root:/'+spEnc(p)+'?$select=id,eTag').catch(()=>null);
+  const K=await lc799Load(c), pm=await meta(R+'/'+c+'.json'); if(!pm) return {none:true, applied:[], warn:[]};
+  const prevText=String(await spText(R+'/'+c+'.json')||'').replace(/^﻿/,''), prev=JSON.parse(prevText), a=DOC.lc799Apply(prev, K);
+  if(!a.rec) return {same:true, applied:a.applied, warn:a.warn, version:prev.version};
+  const fin=a.rec; fin.version=(+prev.version||1)+1; const LIB=await loadLcLib(); let Q=null; try{ Q=await loadLcReq(); }catch(e){ Q=null; }
+  const md=LIB.renderMd(fin)+(fin.doc_requirements&&Q?'\n\n'+Q.reqMd(fin.doc_requirements):'')+DOC.lc799Md(fin); if(fin.doc_requirements&&!Q) throw new Error('書類別の要件の部品を読めません — 書きません');
+  try{ await spPut(R+'/_old/'+c+'_v'+prev.version+'.json', prevText, 'application/json', sv); }catch(e){ if(!/409|nameAlreadyExists/.test(e.message)) throw e; }
+  await spPut(R+'/'+c+'.json', JSON.stringify(fin,null,1), 'application/json', Object.assign({ifMatch:pm.eTag||null}, sv));
+  { const m=await meta(R+'/'+c+'.md'); await spPut(R+'/'+c+'.md', md, 'text/markdown; charset=utf-8', Object.assign({ifMatch:m&&m.eTag||null}, sv)); }
+  for(let i=0;i<3;i++){ const im=await meta(R+'/_index.json'), it=im?await spText(R+'/_index.json'):null, ix=it?JSON.parse(String(it).replace(/^﻿/,'')):{schema:'lc_read_index/1', items:[]};
+    ix.items=(ix.items||[]).filter(r=>r.contract!==c).concat([LIB.indexRow(fin)]).sort((x,y)=>x.contract.localeCompare(y.contract)); ix.contracts=ix.items.length; ix.updated_at=new Date().toISOString();
+    try{ await spPut(R+'/_index.json', JSON.stringify(ix,null,1), 'application/json', Object.assign({ifMatch:im&&im.eTag||null}, sv)); break; }catch(e){ if(!/412/.test(e.message)||i===2) throw e; } }
+  S.req[c]=undefined; S.reqList=null; return {applied:a.applied, warn:a.warn, version:fin.version}; }
+async function lc799After(row, say){ const W=DOC.V4928;
+  try{ const R=await lcCorrectNow(row.ct); if(R.warn&&R.warn.length) row.msg2=W.WARN+'（'+R.warn.map(x=>x.why).join(' · ')+'）';
+    say(R.none?W.W_NOLC:R.applied.length?W.DONE.replace('{t}',R.applied.map(x=>':'+x.tag+' '+x.from+' → '+x.to).join(' · '))+(S.me.admin?' · _READ v'+R.version:''):R.same&&!(R.warn&&R.warn.length)?W.SAME:W.WARN);
+    S.lcFiles=null; await loadLcFiles().catch(()=>{}); }
+  catch(e){ say('L/C の読み取りに 訂正を反映できません: '+e.message+' — 保存はしました'); } }
 async function lcAfterSave(row){ const say=m=>{ row.after=m; renderInbox(); };
+  if(row.kind&&row.kind.mt799) return lc799After(row, say);   /* v0.49.6.28 (R84A): 訂正電文 = 今の読み取り (_READ) に訂正を反映 (AI 0) */
   if(!lsGet(LS.apikey,'')){ say(DOC.V36.NOKEY); return; }
   try{ say(DOC.V36.READ_ST); const R=await lcReadNow(row.ct, m=>say(m)); row.lcRead={version:R.rec.version, same:R.same, checks:(R.rec.checks||[]).length, cost:R.cost};
     say((R.same?DOC.V36.READ_SAME:DOC.V36.READ_OK).replace('{v}',R.rec.version)+(R.rec.checks&&R.rec.checks.length?' · 2 回の読み取りが違う欄 '+R.rec.checks.length:'')+(S.me.admin?' · US$ '+(+R.cost||0).toFixed(2):''));
@@ -8709,7 +8821,7 @@ async function lcImgRead(A, t, lcp, opts, say){ const V=DOC.V4961, content=[]; f
 /* L4: lc_read_one.mjs と同じ判読 — a1_bench の parseContractLc → runR2Extract ×2 (順に · 同じ質問 · claude-opus-5-5 · high · 32000) → A1C.r2Check → lc_read_lib buildRecord (→ Amend があり前の判があれば mergeRecords) → _READ (前の判 = _old/{契約}_v{n}.json) */
 async function lcReadNow(no, say){ say=say||(()=>{}); const A=await loadA1Engine(), X=A.S, c=DOC.up(no), LIB=await loadLcLib(), ACL=await loadAclEngine();
   X.lcFiles={}; X.lcParsed={}; X.stop=false;
-  (await A.spList(A.LC_DIR)).filter(f=>f.file).forEach(f=>{ const p=A.A1C.parseLcFileName(f.name); if(!p||p.contract!==c) return; const g=X.lcFiles[c]=X.lcFiles[c]||{base:[],amends:[]}; (p.amend?g.amends:g.base).push({name:f.name, amend:p.amend, size:f.size}); });
+  (await A.spList(A.LC_DIR)).filter(f=>f.file).forEach(f=>{ const p=A.A1C.parseLcFileName(f.name); if(!p||p.contract!==c||DOC.V4928.FILE_RE.test(f.name)) return;   /* v0.49.6.28 (R84A): 訂正電文は 本 L/C でない */ const g=X.lcFiles[c]=X.lcFiles[c]||{base:[],amends:[]}; (p.amend?g.amends:g.base).push({name:f.name, amend:p.amend, size:f.size}); });
   if(!X.lcFiles[c]||!X.lcFiles[c].base.length) throw new Error(DOC.V36.LC_DIR+' に本 L/C の PDF がない'+(X.lcFiles[c]?' (Amend だけある)':''));
   const lcp=await A.parseContractLc(c), opts={r2Model:A.MODEL, effort:'high', maxTokens:32000}, t={no:c};
   say(DOC.V36.READ_ST+' 1 / 2'); const x1=await A.runR2Extract(t,lcp,opts,1); say(DOC.V36.READ_ST+' 2 / 2'); const x2=await A.runR2Extract(t,lcp,opts,2);
@@ -8726,10 +8838,11 @@ async function lcReadNow(no, say){ say=say||(()=>{}); const A=await loadA1Engine
   if(fin!==rec&&rec.source.image_text&&fin.source) fin.source.image_text=rec.source.image_text;   /* v0.49.6.1 (R37) */
   /* v0.42 (W4): 判読 + 書類別の要件 + bl_form を そのまま _READ へ (lc_read/2 · 置き場は通さない) */
   try{ say('書類別の要件を作っています'); Q=await loadLcReq(); const req=await reqMake(fin, lcText, say); fin.doc_requirements=req; fin.schema='lc_read/2'; reqCov=req.coverage; }catch(e){ reqCov={err:String(e.message||e)}; }
+  { const K=await lc799Load(c).catch(e=>[{file:DOC.V4928.ITEM, text:'', err:String(e.message||e)}]); if(K.length){ const a=DOC.lc799Apply(fin, K); if(a.rec) fin=a.rec; } }   /* v0.49.6.28 (R84A): 訂正電文 (MT799) を 読み直しても 反映 */
   if(prev&&DOC.lcSameKey(prev)===DOC.lcSameKey(fin)){ fin=prev; same=true; }
   else { if(prev){ fin.version=Math.max(+fin.version||1,(+prev.version||1)+1); try{ await spPut(R+'/_old/'+c+'_v'+prev.version+'.json', prevText, 'application/json', sv); }catch(e){ if(!/409|nameAlreadyExists/.test(e.message)) throw e; } }
     const put=async(p, body, type)=>{ const m=await meta(p); await spPut(p, body, type, Object.assign({ifMatch:m&&m.eTag||null}, sv)); };
-    await put(R+'/'+c+'.json', JSON.stringify(fin,null,1), 'application/json'); await put(R+'/'+c+'.md', LIB.renderMd(fin)+(fin.doc_requirements&&Q?'\n\n'+Q.reqMd(fin.doc_requirements):''), 'text/markdown; charset=utf-8'); await put(R+'/_text/'+c+'.txt', lcText, 'text/plain; charset=utf-8');
+    await put(R+'/'+c+'.json', JSON.stringify(fin,null,1), 'application/json'); await put(R+'/'+c+'.md', LIB.renderMd(fin)+(fin.doc_requirements&&Q?'\n\n'+Q.reqMd(fin.doc_requirements):'')+DOC.lc799Md(fin), 'text/markdown; charset=utf-8'); await put(R+'/_text/'+c+'.txt', lcText, 'text/plain; charset=utf-8');
     for(let i=0;i<3;i++){ const im=await meta(R+'/_index.json'), it=im?await spText(R+'/_index.json'):null, ix=it?JSON.parse(it):{schema:'lc_read_index/1', items:[]};
       ix.items=(ix.items||[]).filter(r=>r.contract!==c).concat([LIB.indexRow(fin)]).sort((a,b)=>a.contract.localeCompare(b.contract)); ix.contracts=ix.items.length; ix.updated_at=new Date().toISOString();
       try{ await spPut(R+'/_index.json', JSON.stringify(ix,null,1), 'application/json', Object.assign({ifMatch:im&&im.eTag||null}, sv)); break; }catch(e){ if(!/412/.test(e.message)||i===2) throw e; } } }
@@ -9330,7 +9443,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.27', date:'2026-12-15',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.28', date:'2026-12-15',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
