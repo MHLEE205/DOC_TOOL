@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.26']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.27']],
+  ['v49627.js','v0.49.6.27 — R84 決定 #63 D-48 (a′) 仮 REQ-25 船積書類送付 (en) の下書きの本文 = 本人がそのバイヤーに送った いちばん新しい Shipping docs メールの形 (Dear · 番号の種類 · 結び · 名前の行 · mailBodyForm 1 か所) · 見つからない · 読めない = いつもの形 + 「本文を確認してください」 · ko · ja · depo · 件名 そのまま · 使い方 m21 · r84 で戻すと v0.49.6.26 と同じ',[html]],
   ['v49626.js','v0.49.6.26 — R82 D-50 (a) 決定 #62 REQ-23 B/L チェック Consignee · Notify の欄 = 部分は全部ある · 欄の中の順だけ違う = △ 「L/C と順番が違う（中身は全部ある）— 確認」 (文字 · AI の引用 · 別紙) · 抜け · ラベル · 番号 · THE · 切れ · 欄の間の移動 · 番号の所 = ✗ のまま · S/I チェックと同じ partsState82 · 使い方 m20 · r82 で戻すと v0.49.6.25 と同じ',[html]],
   ['v49625.js','v0.49.6.25 — R81 L/C 保管所の一覧を読めない ≠ L/C 未着 (契約の表 · L/C タブ · 呈示期間 · S/I タブ = 「L/C の保管所を読めませんでした」 · S/I 推薦は止める) · openCt · presLoad · S/I (ベトナム) = 読めなかった一覧を読み直す · B/L チェック 1 件 = 一覧 1 回 · dvGet 429 = Retry-After · 使い方 m19 · r81 で戻すと v0.49.6.24 と同じ',[html]],
   ['v49624.js','v0.49.6.24 — R80 B/L チェック L/C 保管所を読めない = 「L/C を読めませんでした」 (対象外 にしない · 記録に lcErr · 表の B/L 欄) · 読めなかった一覧は次のチェックで読み直す (進行中 1 回) · 本当に L/C なし · T/T = 対象外 そのまま · B/L チェック 同時 3 件 (手で押した = 先頭) · 使い方 m18 · r80 で戻すと v0.49.6.23 と同じ',[html]],
