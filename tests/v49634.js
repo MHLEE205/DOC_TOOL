@@ -4,7 +4,7 @@
    (b) insPlan Goods — 날짜 없는 요건 → 날짜 요건 순 (옛 판 = 2 줄 재현 · 새 판 = 1 줄 · 자리 그대로 · map 행 2 개 그대로) · 반대 순 · 날짜 없는 요건만 · 31C 없음 · 번호 다른 L/C · PO 줄 · 품목 머리에 이미 L/C NO. · 참고 줄만
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r87c').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.35 (R87C): R87C 바뀜 되돌린 꼴 */
 const R87B=require('./r87b');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

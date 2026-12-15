@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.34</title>
+<title>LEENAI D-00 書類ツール v0.49.6.35</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -6103,12 +6103,13 @@ const DV = (function(){
 const DV_TABS = {acl:1, bl:1, fd:1, customs:1};   /* v0.49.2 (R24E · REQ-11): 通関 = IV · PL · S/I */
 const dvWrap = (tab, inner) => DV_TABS[tab]?'<div class="dv-split"><div class="dv-left"><div class="dv" id="dtDV"></div></div><div class="dv-right">'+inner+'</div></div>':inner;
 const dvItemDoc = f => ({id:f.id, name:f.name, label:f.name, webUrl:f.webUrl||'', load:async()=>{ const r=await graphFetch(drv()+'/items/'+f.id+'/content'); if(!r.ok) throw new Error('取得 '+r.status); return r.arrayBuffer(); }});
-/* そのタブの書類 — ACL = 照合に使った ACL · B/L = 照合した Draft · FD = 読んだ部品 PDF (+ TO BANK) */
+/* そのタブの書類 — ACL = 照合に使った ACL · B/L = 照合した Draft · FD = 読んだ部品 PDF (+ FD 本体 + TO BANK) */
 function dvDocsFor(r, tab){ const f=S.folders[r.iv], files=(f&&f.files)||[], byName=n=>files.find(x=>((x.sub?x.sub+'/':'')+x.name)===n||x.name===n);
   if(tab==='acl'){ const p=r.cells.acl&&r.cells.acl.pick&&r.cells.acl.pick.f; return p&&p.id?[dvItemDoc(p)]:[]; }
   if(tab==='bl'){ const X=S.blRes&&S.blRes[r.iv], res=X&&X.res, x=res&&res.fileId?files.find(y=>y.id===res.fileId)||{id:res.fileId, name:res.file||'Draft', webUrl:res.webUrl}:null; if(x) return [dvItemDoc(x)];
     const pk=r.cells.bl&&r.cells.bl.pick&&r.cells.bl.pick.file; return pk&&pk.id?[dvItemDoc(pk)]:[]; }
   if(tab==='fd'){ const X=S.fdRes[r.iv], out=[], seen=new Set(); ((X&&X.res&&X.res.read)||[]).forEach(d=>{ const x=byName(d.file); if(x&&!seen.has(x.id)){ seen.add(x.id); const o=dvItemDoc(x); o.name=d.file; o.label=((FDX&&FDX.TYPES[d.type])||d.type)+' · '+d.file; out.push(o); } });
+    DOC.fdFiles(files, r.iv).slice().sort((a,b)=>String(b.lastModified||'').localeCompare(String(a.lastModified||''))).forEach(x=>{ if(seen.has(x.id)) return; seen.add(x.id); const o=dvItemDoc(x); o.label=((FDX&&FDX.TYPES&&FDX.TYPES.FD)||'FD')+' · '+x.name; out.push(o); });   /* v0.49.6.35 (R87C · REQ-35): FD 本体 ({IV}_FD.pdf · FD の名前の規則 fdFiles · 仮は出さない) = 部品の後 · TO BANK の前 · 新しい順 · FD チェックの前も */
     const tb=files.filter(x=>!x.sub&&/TO[ _]?BANK/i.test(x.name)&&/\.pdf$/i.test(x.name)).sort((a,b)=>String(b.lastModified||'').localeCompare(String(a.lastModified||'')))[0]; if(tb&&!seen.has(tb.id)){ const o=dvItemDoc(tb); o.label='TO BANK · '+tb.name; out.push(o); }
     return out; }
   if(tab==='customs'){ const have=new Set(files.map(x=>x.id)), more=((CU_SUB[r.iv]&&CU_SUB[r.iv].files)||[]).filter(x=>!have.has(x.id));   /* v0.49.4 (R24G · REQ-11): 通関/ の中も (タブを開いたときに読んだ分) */
@@ -9489,7 +9490,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.34', date:'2026-12-15',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.35', date:'2026-12-15',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
