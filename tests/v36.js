@@ -71,8 +71,8 @@ eq([DOC.lgName('TST2699-01',[]),DOC.lgName('TST2699-01',['TST2699-01_LG.xlsx']),
 ok(DOC.NAME.LG.test('TST2699-01_LG_REV2.xlsx')&&DOC.NAME.LG.test('TST2699-01_LG REV2.xlsx'),'읽기 = 둘 다');
 
 console.log('Part ② 44B ↔ Place of Delivery (N69 · bl_bench v0.9)');
-{ ok(/const BL_ENGINE = \{commit:'(?:2324aea35eba5c02454e4fb9a686f715db8be010'.*ver:'0\.9|fa726b1801d6d030e11718b49c40e9ea367c01cd'.*ver:'0\.10)'\}/.test(HTML),'B/L 엔진 = bl_bench v0.9 (2324aea)');
-  const B=ENG.blEngine(HTML); ok(['0.9','0.10'].indexOf(B.VERSION)>=0&&typeof B.judgeInvoice==='function','bl-core v0.9 (sha256 일치)');
+{ ok(/const BL_ENGINE = \{commit:'(?:2324aea35eba5c02454e4fb9a686f715db8be010'.*ver:'0\.9|fa726b1801d6d030e11718b49c40e9ea367c01cd'.*ver:'0\.10|7d1a2596fc1fe137712e870bcdcf9f56df3c85d4'.*ver:'0\.11)'\}/.test(HTML),'B/L 엔진 = bl_bench v0.9 (2324aea)');
+  const B=ENG.blEngine(HTML); ok(['0.9','0.10','0.11'].indexOf(B.VERSION)>=0&&typeof B.judgeInvoice==='function','bl-core v0.9 (sha256 일치)');
   const res={iv:'NTE2699-01',A:[],B:[{item:V.FD44B_ITEM,result:'DIFF',draft:'(空欄)',lc_quote:'HO CHI MINH OR CAT LAI PORT, VIETNAM',si:'S/I CAT LAI PORT, VIETNAM',note:'44B 最終仕向地がない（Place of Delivery 空欄）'}],CP:[]};
   const m=DOC.blMailDraft(res,'fix',{iv:'NTE2699-01',blNo:'TESTBL1'});
   ok(/■ Place of Delivery \(L\/C 44B 最終仕向地\)\n（現在）\(空欄\)\n（訂正後）HO CHI MINH OR CAT LAI PORT, VIETNAM\nPlace of Delivery に CAT LAI PORT, VIETNAM を記載してください\n/.test(m.body)&&m.blocks===1,'선사 訂正依頼 下書き — 44B 欄 + 「Place of Delivery に {S/I 値} を記載してください」',m.body);

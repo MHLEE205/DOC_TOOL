@@ -6,7 +6,7 @@
    (d) judgeCt L/C 칸 (a) = 「L/C 未着」 (none) · S/I 칸 「L/C 未着」 · 仮 S/I + MT799 만 = 「L/C 着 · S/I 未更新」 빨강 0 (옛 판 = 빨강)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r85').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.30 (R85): R85 바뀜을 되돌려 v0.49.6.29 로 */
 const R84B=require('./r84b');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
