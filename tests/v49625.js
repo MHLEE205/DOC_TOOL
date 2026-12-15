@@ -10,7 +10,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),acorn=require('acorn');
 const X=require('./fake'), R=require('./acl_fx/pdfread'), BF=require('./bl_fx/draft');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE0=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r82').html(fs.readFileSync(HFILE0,'utf8')), HFILE=path.join(os.tmpdir(),'doc_tool_v49625_r82.html'); fs.writeFileSync(HFILE,HTML);   /* v0.49.6.26 (R82): R82 바뀜을 되돌려 v0.49.6.25 로 봄 (새 줄 = v49626.js) */
 const R81=require('./r81');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -113,6 +113,6 @@ console.log('(f) dvGet 429 = Retry-After');
     ok(r.ok&&Array.isArray(r.ok.value)&&dt>=lo&&dt<hi,tag+' ('+dt+' ms)',[dt,r.err]); W.dvAt=null; }
   ok(/Math\.min\(ra\*1000,30000\)/.test(B['doc-app:dvGet']||'')&&/_r<2/.test(B['doc-app:dvGet']||''),'상한 30 초 · 다시 하기 2 번 그대로'); }
 
-try{ fs.unlinkSync(OLDF); }catch(e){}
+try{ fs.unlinkSync(OLDF); fs.unlinkSync(HFILE); }catch(e){}
 console.log(fail?'FAIL '+fail+' / pass '+pass:'ALL PASS ('+pass+')'); process.exit(fail?1:0);
 })().catch(e=>{ console.log('FAIL (예외)',e&&e.stack||e); process.exit(1); });
