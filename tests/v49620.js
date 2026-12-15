@@ -84,7 +84,7 @@ console.log('(c) 실명 금지 목록 = 해시');
 
 console.log('(d) 使い方');
 const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok((MJ.version==='m14'&&MJ.tool==='v0.49.6.20')||(MJ.version==='m15'&&MJ.tool==='v0.49.6.21')||(MJ.version==='m16'&&MJ.tool==='v0.49.6.22')||(MJ.version==='m17'&&MJ.tool==='v0.49.6.23')||(MJ.version==='m18'&&MJ.tool==='v0.49.6.24')||(MJ.version==='m19'&&MJ.tool==='v0.49.6.25')||(MJ.version==='m20'&&MJ.tool==='v0.49.6.26')||(MJ.version==='m21'&&MJ.tool==='v0.49.6.27')||(MJ.version==='m22'&&MJ.tool==='v0.49.6.28'),'使い方 m14 · tool v0.49.6.20 (m15 · v0.49.6.21 허용)',[MJ.version,MJ.tool]);
+ok((MJ.version==='m14'&&MJ.tool==='v0.49.6.20')||(MJ.version==='m15'&&MJ.tool==='v0.49.6.21')||(MJ.version==='m16'&&MJ.tool==='v0.49.6.22')||(MJ.version==='m17'&&MJ.tool==='v0.49.6.23')||(MJ.version==='m18'&&MJ.tool==='v0.49.6.24')||(MJ.version==='m19'&&MJ.tool==='v0.49.6.25')||(MJ.version==='m20'&&MJ.tool==='v0.49.6.26')||(MJ.version==='m21'&&MJ.tool==='v0.49.6.27')||(MJ.version==='m22'&&MJ.tool==='v0.49.6.28')||(MJ.version==='m23'&&MJ.tool==='v0.49.6.31'),'使い方 m14 · tool v0.49.6.20 (m15 · v0.49.6.21 허용)',[MJ.version,MJ.tool]);
 ok(/T\/T の契約の S\/I 推薦にも Shipper/.test(JSON.stringify(MJ))&&/仮 S\/I では推薦しません/.test(JSON.stringify(MJ)),'4 장 T/T Shipper 1 줄');
 ok(!/[가-힣]/.test(JSON.stringify(MJ)),'manual.json 한글 0');
 

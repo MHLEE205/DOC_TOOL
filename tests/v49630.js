@@ -5,7 +5,7 @@
    (c) 별표만 · 語の順が違う · 印の数が違う = 相違 그대로 (엄격 #20)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r86').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.31 (R86): R86 바뀜을 되돌려 v0.49.6.30 으로 봄 (새 줄 = v49631.js) */
 const R85=require('./r85'), ENG=require('./engine');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

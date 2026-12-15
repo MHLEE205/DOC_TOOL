@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.30']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.31']],
+  ['v49631.js','v0.49.6.31 — R86 決定 #65 D-51 案 1: L/C :50 の住所 「ADDRESS: PLS SEE FIELD 47A」 = Notify · Consignee の照合値 = 会社名 + 47A 「APPLICANT\'S ADDRESS:」 の住所 (1 行だけ · 住所まで厳しく) · 0 · 2 行 · 形が違う · :59 = 不明 「L/C の住所は 47A を参照 — 原文を確認」 · SEE47A に PLS · PLEASE · 不明の行は AI に聞かない · S/I 推薦 そのまま · 使い方 m23 · r86 で戻すと v0.49.6.30 と同じ',[html]],
   ['v49630.js','v0.49.6.30 — R85 決定 #64 D-47 (가): BL_ENGINE = bl_bench v0.11 (欄の外に続く文 「***」 → 一致 「はみ出しの続き」 · Notify · 揚地 44F · 積地 44E · Consignee · 印だけ · 語の順 · 印の数が違う = 相違のまま) · r85 で戻すと v0.49.6.29 と同じ · 関数 · 書き込み関数 変わり 0',[html]],
   ['v49629.js','v0.49.6.29 — R84B REQ-26 の後 lcOrigOf が 訂正電文 (_MT799_n.pdf) を 本 L/C として数えない (MT799 だけ = L/C 未着 · 仮 S/I の 「L/C 着 · S/I 未更新」 赤 0 · 本 L/C + MT799 = 本 L/C だけ · MT799 のない一覧 = 前の版と同じ) · r84b で戻すと v0.49.6.28 と同じ',[html]],
   ['v49628.js','v0.49.6.28 — R84A REQ-26 決定 #69 D-53 (가) 訂正電文 (MT799 · Amend ではない) = 保存の入口で 「訂正電文（MT799）」 · 古紙/LC/2026/{契約}_{L/C}_MT799_{n}.pdf (新規だけ · guardLc799) · F79 「DO NOT TREAT AS AN AMENDMENT」 + 「F.59 … READ AS」 の時だけ :59/:50 の名前を訂正 (原の値も残す · lcCorrectNow · _old · eTag) · 形が違う = 黄 「訂正電文あり — 原文を確認」 · MT707 そのまま · 使い方 m22 · r84a で戻すと v0.49.6.27 と同じ',[html]],
