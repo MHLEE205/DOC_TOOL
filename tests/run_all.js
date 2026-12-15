@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.32']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.33']],
+  ['v49633.js','v0.49.6.33 — R87 決定 #66 D-52 ① ②: 支払区分 L/C + 判読なし = B/L チェック 赤 「L/C がまだ読み取られていません」 (対象外 0 · T/T = 対象外のまま) · L/C を読めない · 判読なし = ACL 照合 · B/L 照合 · FD タブ · FD チェック の一番上に 1 行 + L/C の行 0 · lcNoOf = MT710 の :21 · r87 で戻すと v0.49.6.32 と同じ',[html]],
   ['v49632.js','v0.49.6.32 — R86A REQ-27 · 決定 #69: 1 頁目 = 銀行の表紙 (ADVICE OF AMENDMENT · :26E なし) · 2 〜 4 頁目 = MT799 → 訂正電文（MT799） (lcKind の 3 番目 · saveProcess 1 行) · MT707 · L/C · MT799 1 頁 · 2 引数の答え = 前と同じ · r86a で戻すと v0.49.6.31 と同じ',[html]],
   ['v49631.js','v0.49.6.31 — R86 決定 #65 D-51 案 1: L/C :50 の住所 「ADDRESS: PLS SEE FIELD 47A」 = Notify · Consignee の照合値 = 会社名 + 47A 「APPLICANT\'S ADDRESS:」 の住所 (1 行だけ · 住所まで厳しく) · 0 · 2 行 · 形が違う · :59 = 不明 「L/C の住所は 47A を参照 — 原文を確認」 · SEE47A に PLS · PLEASE · 不明の行は AI に聞かない · S/I 推薦 そのまま · 使い方 m23 · r86 で戻すと v0.49.6.30 と同じ',[html]],
   ['v49630.js','v0.49.6.30 — R85 決定 #64 D-47 (가): BL_ENGINE = bl_bench v0.11 (欄の外に続く文 「***」 → 一致 「はみ出しの続き」 · Notify · 揚地 44F · 積地 44E · Consignee · 印だけ · 語の順 · 印の数が違う = 相違のまま) · r85 で戻すと v0.49.6.29 と同じ · 関数 · 書き込み関数 変わり 0',[html]],
