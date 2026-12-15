@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.31</title>
+<title>LEENAI D-00 書類ツール v0.49.6.32</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1967,13 +1967,14 @@ const DOC = (()=>{
     REFRESH_MS:15*60e3, REFRESH_BTN:'↻ 更新', REFRESH_WAIT:'入力中 · 確認の窓 · S/I 登録中 — 終わってから更新します'
   };
   /* L1: 1 頁目の文字 (+ 名前) → {kind:'LC'|'AMEND'|null, why} — 11/23 (L/C 保存場所の整理) と同じ語 · 販売契約 · PO · L/C の案 は 外す */
-  function lcKind(name, text){ const n=String(name||''), t=String(text||'').replace(/[\u3000\s]+/g,' '), head=t.slice(0,600);
+  function lcKind(name, text, rest){ const n=String(name||''), t=String(text||'').replace(/[\u3000\s]+/g,' '), head=t.slice(0,600);   /* v0.49.6.32 (R86A · REQ-27): rest = 2 〜 4 頁目の文字 (表紙の後ろの 訂正電文 を見るだけ) */
     if(/^PO[\s_\-]/i.test(n)) return {kind:null, why:'PO'};
     const lcH=V36.LC_HEAD.test(t), amH=V36.AM_HEAD.test(t), tags=V36.TAG20.test(t)&&V36.TAG27.test(t), m799=mt799Is(n, t);   /* v0.49.6.28 (R84A): 訂正電文 (MT799 · :26E なし) */
     if(!lcH&&!amH&&!tags&&!m799) return {kind:null, why:''};
     if(V36.NOT_HEAD.test(head.slice(0,300))&&!V36.LC_HEAD.test(head)) return {kind:null, why:'販売契約 · PO'};
     if(/DRAFT/i.test(n)||V36.DRAFT_HEAD.test(head)) return {kind:null, why:'L/C の案'};
     if(m799) return {kind:'MT799', why:V4928.LBL};
+    if(amH&&!lcAmendNoOf(t)&&rest&&mt799Is(n, rest)) return {kind:'MT799', why:V4928.LBL, cover:true};   /* v0.49.6.32 (R86A · REQ-27 · 決定 #69): 1 頁目 = 銀行の表紙 (ADVICE OF AMENDMENT など · :26E なし) · 2 〜 4 頁目 = MT799 (:79 · :26E なし · :27 なし) → 訂正電文 · MT707 (:26E あり) · L/C = 今と同じ */
     return {kind:amH?'AMEND':'LC', why:lcH?'L/C の見出し':amH?'Amend の見出し':':20: · :27:'}; }
   /* L/C 番号 (:20) · Amend 番号 (:26E) — 本文から (0 が抜ける銀行の様式は a1_bench の 0 復元の文字で呼ぶ) */
   function lcNoOf(text){ const t=String(text||'').replace(/[　]+/g,' ');
@@ -8660,7 +8661,7 @@ async function saveExisting(iv, kind){
 async function saveProcess(row){
   try{
     row.hash=await sha256Hex(row.bytes); row.pages=await readPdfBytes(row.bytes);
-    { const fp=((row.pages[0]&&row.pages[0].items)||[]).map(i=>i.s).join(' '), lk=DOC.lcKind(row.attName||row.name, fp); if((lk.kind||lk.why==='L/C の案')&&DOC.mailLcSkip(row,'text')) return row; if(lk.kind) return await lcProcess(row, lk);
+    { const fp=((row.pages[0]&&row.pages[0].items)||[]).map(i=>i.s).join(' '), fr=row.pages.slice(1,4).map(p=>((p&&p.items)||[]).map(i=>i.s).join(' ')).join('\n'), lk=DOC.lcKind(row.attName||row.name, fp, fr);   /* v0.49.6.32 (R86A · REQ-27): 表紙の後ろ (2 〜 4 頁目) も */ if((lk.kind||lk.why==='L/C の案')&&DOC.mailLcSkip(row,'text')) return row; if(lk.kind) return await lcProcess(row, lk);
       if(DOC.lcScanAsk(row.attName||row.name, row.pages)&&DOC.mailLcSkip(row,'scan')) return row;   /* v0.48.7 (#22): メールの L/C = 聞かない · 読まない (置いた = そのまま) */
       if(DOC.lcScanAsk(row.attName||row.name, row.pages)){ row.kind={key:'LC', label:'L/C?', sub:'L/C（スキャン）', ok:true, skip:false, lc:true, scan:true}; row.res=DOC.V36.SCAN_ASK; row.msg=DOC.V36.SCAN_MSG; row.draft=DOC.lcDraftName(row.attName||row.name); row.note=DOC.lcOrigNote(row.attName||row.name)||row.note; return row; } }   /* v0.36 (N67 L1): L/C · Amend · v0.36.1: 文字のない PDF = 聞く */
     const E=S.aclE, fm0=E?E.classifyFormat(row.pages).format:''; let fm=fm0==='DR'?'NACCS':fm0;   /* v0.49.3 (R24F): D/R (NAHA の ACL) = ACL として保存 (v0.49.2 まで NACCS と判定 — 同じ扱い) */
@@ -9458,7 +9459,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.31', date:'2026-12-15',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.32', date:'2026-12-15',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

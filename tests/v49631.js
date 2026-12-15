@@ -7,7 +7,7 @@
    (e) 가리킴 없는 L/C = 옛 판과 같은 값 · S/I 推薦 (notify46 · lc50 · V4968) 그대로 · AI 확인 (blChkAi) 은 不明 행을 묻지 않음
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r86a').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.32 (R86A): R86A 바뀜을 되돌려 v0.49.6.31 로 봄 (새 줄 = v49632.js) */
 const R86=require('./r86');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
