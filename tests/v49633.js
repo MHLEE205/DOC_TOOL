@@ -9,7 +9,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),acorn=require('acorn');
 const X=require('./fake'), R=require('./acl_fx/pdfread'), BF=require('./bl_fx/draft');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r87b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.34 (R87B): R87B 바뀜 되돌린 꼴 */
 const R87=require('./r87');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
