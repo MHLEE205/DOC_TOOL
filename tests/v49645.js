@@ -6,7 +6,7 @@
    (d) 使い方 m35 (tool v0.49.6.45)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96m').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.46 (R96M): R96M 바뀜 되돌림 (새 줄 = v49646.js) */
 const R=require('./r96i1'), ENG=require('./engine');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -53,6 +53,6 @@ eq(JSON.stringify(F.insWording({lcText:LT, insAi:Object.assign({},ins,{reads:[ok
 
 console.log('(d) 매뉴얼');
 const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok(M.version==='m35'&&M.tool==='v0.49.6.45'&&/版の書き方が違う = ✗/.test(JSON.stringify(M)),'使い方 m35 (tool v0.49.6.45 · 8 章 「版の書き方が違う = ✗」 그대로)',[M.version,M.tool]);
+ok((M.version==='m35'&&M.tool==='v0.49.6.45'||M.version==='m36'&&M.tool==='v0.49.6.46')&&/版の書き方が違う = ✗/.test(JSON.stringify(M)),'使い方 m35 (tool v0.49.6.45 · 8 章 「版の書き方が違う = ✗」 그대로)',[M.version,M.tool]);
 ok(!/@(?!example\.test)[a-z0-9.-]+\.(com|jp|vn|kr)/i.test(fs.readFileSync(__filename,'utf8')),'실제 메일 주소 0');
 console.log(fail?'FAIL '+fail+' / pass '+pass:'ALL PASS '+pass); process.exit(fail?1:0);
