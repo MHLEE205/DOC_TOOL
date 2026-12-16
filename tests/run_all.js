@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.44']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.45']],
+  ['v49645.js','v0.49.6.45 — R96I1 (ミツナリ M-10 · M-13): FD_ENGINE fd_bench v0.10 (ICC の版 = 同じ年の別の書き方 = 相違 · この TOOL の insPick = v0.9 と同じ) · 関数の変わり 0 · 使い方 m35',[html]],
   ['v49644.js','v0.49.6.44 — R96I (決定 #94 D-80): FD チェック 保険 「文言」 (L/C 46A の ICC の版 · CLAIM PAYABLE が保険証に字のまま · 判定 = fd_bench v0.9 insWording · 実際の形 ✗ 2 · 直した保険証 ✓ · 読めない = 不明) · FD_ENGINE v0.9 · 使い方 m34',[html]],
   ['v49643.js','v0.49.6.43 — R96B (決定 #76 · #74 · #20 · REQ-30 · 31 · 33 · 36 · 37): 保険 Goods = D-04 の形 (品目 → L/C NO. 1 回 → PO → VO → HS → L/C 原文 46A の保険の項目を一続き → 代理店) · Goods の保険の条件 = 原文の続いた一部 (字で確かめる) · 原文なし = 赤 · 画面 ①②③④ + 詳細 · r96b で戻すと v0.49.6.42 と同じ',[html]],
   ['v49642.js','v0.49.6.42 — R96A (決定 #74 · D-61 · REQ-30 · 31 · 33 · 36 · 37): 保険 Goods = 46A の保険の条項を 文の単位で L/C 原文のまま (ICC の判の表記そのまま · 提出の条件の言葉 0 · 切り貼り 0 · 46A の行 = 原文の続いた一部か 字で確かめる) · 専用の欄 = そのまま · r96a で戻すと v0.49.6.41 と同じ',[html]],

@@ -186,7 +186,7 @@ if(OLD){ const c0=catches(OLD), t0=tries(OLD), gone=t0.slice(); T_NEW.forEach(x=
 ok(['fdLatestLoad','chainActiveLoad','blLatestLoad','blPrevLoad','loadAclLocal','aclOlderLoad','mailDoneLoad'].every(f=>C_NEW.concat(T_NEW).every(x=>x.split(':')[0]!==f)),'고친 7 함수 = 말 없는 catch 0');
 
 console.log('(h) 使い方 m30');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m30'&&MJ.tool==='v0.49.6.40')||(MJ.version==='m31'&&MJ.tool==='v0.49.6.41')||(MJ.version==='m32'&&MJ.tool==='v0.49.6.42')||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43')||(MJ.version==='m34'&&MJ.tool==='v0.49.6.44'),'manual.json m30 · tool v0.49.6.40',{v:MJ.version,t:MJ.tool});
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m30'&&MJ.tool==='v0.49.6.40')||(MJ.version==='m31'&&MJ.tool==='v0.49.6.41')||(MJ.version==='m32'&&MJ.tool==='v0.49.6.42')||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43')||(MJ.version==='m34'&&MJ.tool==='v0.49.6.44')||(MJ.version==='m35'&&MJ.tool==='v0.49.6.45'),'manual.json m30 · tool v0.49.6.40',{v:MJ.version,t:MJ.tool});
   const s=JSON.stringify(MJ); ok(s.indexOf('FD 確認の結果を読めませんでした')>0&&s.indexOf('前回の照合を読めませんでした')>0&&s.indexOf('この TOOL の ACL 照合結果を読めませんでした')>0&&s.indexOf('作った下書きの記録を読めませんでした')>0,'새 줄 (화면 문구 그대로)'); ok(!HG.test(s),'매뉴얼 한글 0'); }
 
 console.log(`v0.49.6.40 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);
