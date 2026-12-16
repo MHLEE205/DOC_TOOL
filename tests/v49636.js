@@ -5,7 +5,7 @@
    (c) 되돌린 옛 판 = (a) ① 이 ✗ (거짓 ✗ 재현) · L/C 표시 문구 (V87.NONE) 그대로 (Part ② = 이번 판에서 안 바꿈)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r92').html(fs.readFileSync(HFILE,'utf8'));
 const R91=require('./r91');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
