@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.39</title>
+<title>LEENAI D-00 書類ツール v0.49.6.40</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1389,6 +1389,19 @@ const DOC = (()=>{
     LRN:'学習した規則を読めませんでした — 少し待って もう一度開いてください', LRN_N:'学習した規則の記録 {n} 件を読めませんでした — 少し待って もう一度開いてください',
     DROP:'保険 Goods の「外す」の規則を読めませんでした — Goods に 反映されていないことがあります · 少し待って もう一度開いてください', BADGE:'?', RETRY_MS:60000 };
   const ng39 = (k, o) => { const x=o||{}; return String(V49639[x.n?k+'_N':k]||V49639[k]||'').replace('{n}', x.n||'')+(x.e?'（'+String(x.e).slice(0,60)+'）':''); };
+  /* v0.49.6.40 (R95 · 決定 #52 · #20): 判定の材料 · 表示の読み (FD 確認の結果 fdLatestLoad · 鎖 chainActiveLoad · 保存した B/L 照合 blLatestLoad / blPrevLoad ·
+     この TOOL の ACL 照合結果 loadAclLocal / aclOlderLoad · 作った下書きの記録 mailDoneLoad) を読めなかった時 (通信 · 429 · 5xx · 形が違う) — 「ない」 (404) と分ける ·
+     空を覚えない (1 分あけて 次に読み直す) · その画面に 赤 1 行 · 一部だけ = 読めた分は使い 件数を 1 行 · 判定の値 = 前の判の 読めない時と同じ (表示だけ足す) · 読めた時 = 今までと同じ */
+  const V49640 = { FD:'FD 確認の結果を読めませんでした — 「FD 確認 — 相違」の印が出ていないことがあります · 少し待って 「↻ 更新」を押してください',
+    CHAIN:'チェックの流れ（鎖）を読めませんでした — 少し待って 「↻ 更新」を押してください', CHAIN_N:'チェックの流れ（鎖）の記録 {n} 件を読めませんでした — 少し待って 「↻ 更新」を押してください',
+    BL:'保存した B/L 照合の結果を読めませんでした — 少し待って 「↻ 更新」を押してください', BL_N:'保存した B/L 照合の結果 {n} 件を読めませんでした — 少し待って 「↻ 更新」を押してください',
+    BLPREV:'前回の照合を読めませんでした — 「なし」ではありません · 少し待って もう一度開いてください',
+    ACL:'この TOOL の ACL 照合結果を読めませんでした — 全体照合の結果で表示しています · 少し待って 「↻ 更新」を押してください', ACL_N:'この TOOL の ACL 照合結果 {n} 件を読めませんでした — 全体照合の結果で表示しています · 少し待って 「↻ 更新」を押してください',
+    ACLOLD:'この TOOL の前の ACL 照合結果 {n} 件を読めませんでした — 少し待って もう一度開いてください',
+    MAIL:'作った下書きの記録を読めませんでした — 「下書き作成済」が出ていないことがあります · 少し待って 「↻ 更新」を押してください', RETRY_MS:60000 };
+  const ng40 = (k, o) => { const x=o||{}; return String(V49640[x.n&&V49640[k+'_N']?k+'_N':k]||'').replace('{n}', x.n||'')+(x.e?'（'+String(x.e).slice(0,60)+'）':''); };
+  const er40 = e => e instanceof SyntaxError?'形が違う':String((e&&e.message)||e);
+  const due40 = (g, now) => !!g&&(now==null?Date.now():now)-g.at>=V49640.RETRY_MS;
   const fdcReqErr37 = e => ({grp:'DOCS', cls:'FD', id:'req_err', key:'d_req_err', label:V49637.DOCS_LABEL, ok:null, why:V49637.DOCS_WHY, src:'_READ', req_err:String(e||'').slice(0,120)});
   const V49636 = { ORIG_DIFF:'原本 {n} 通 — B/L の欄は {m} 通（{v}）', LAB:/^\s*(?:NUMBER\s*(?:&|AND)\s*SEQUENCE\s+OF|NO\.?\s*OF|NUMBERS?\s+OF)\s+(?:THE\s+)?ORIGINALS?(?:\s*B\s*\(?\s*S?\s*\)?\s*\/\s*L|\s+BILLS?\s+OF\s+LADING)?(?:\s+ISSUED)?\s*[:.\-]?/, DY:24, DX:12 };
   function origNum36(s){ const W=V39.NUMW, t=bkU(s).replace(/\s+/g,' ').trim(), w='(\\d{1,2}|'+W.join('|')+')', v=x=>/^\d+$/.test(x)?+x:W.indexOf(x); if(!t) return null;
@@ -4979,7 +4992,7 @@ LC_TEXT_END`,
     const st=+m[1], t=m[2]||'', cols=[...new Set((t.match(/\b(?:crcf9|cr49f)_[a-z0-9_]+/gi)||[]).map(x=>x.toLowerCase()))].filter(x=>!/^(?:cr49f_s_i|crcf9_s_i_detail)s?$/.test(x));   /* 表の名前 (cr49f_s_i) は欄ではない */
     if(st===400&&/maximum allowed length|exceed/i.test(t)) return {ja:V71.E_MAX.replace('{l}', cols.map(x=>SI_LABEL[x]||x).join(' · ')||'—'), raw:s};
     return {ja:st===401||st===403?V71.E_AUTH:st===404?V71.E_404:st===412?V71.E_412:(st===429||st>=500)?V71.E_BUSY:V71.E_OTHER.replace('{s}',st), raw:s}; }
-  return {/* v0.49.6.39 */ V49639, ng39, /* v0.49.6.38 */ V49638, lcNg38, /* v0.49.6.37 */ V49637, reqNg37, fdcReqErr37, /* v0.49.6.36 */ V49636, origNum36, blkOrig36, /* v0.49.6.34 */ insLcNoGrow, /* v0.49.6.33 */ V87, lcState87, lcLine87, aclHide87, fdHide87, fdcHide87, /* v0.49.6.31 */ V86, lc47Addr, see47Lines, /* v0.49.6.28 */ V4928, mt799Is, mt799Of, lc799FileName, guardLc799, lc799Apply, lc799Name, lc799Fix, lc799Md, lc799Point, /* v0.49.6.26 */ V82, partsState82, orderOk82, boxOrderOnly82, /* v0.49.6.25 */ V81, /* v0.49.6.24 */ V80, lcErrJa80, /* v0.49.6.23 */ V77, blLatest77, blUnread77, /* v0.49.6.22 */ V75, blUnread75, /* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.49.6.40 */ V49640, ng40, er40, due40, /* v0.49.6.39 */ V49639, ng39, /* v0.49.6.38 */ V49638, lcNg38, /* v0.49.6.37 */ V49637, reqNg37, fdcReqErr37, /* v0.49.6.36 */ V49636, origNum36, blkOrig36, /* v0.49.6.34 */ insLcNoGrow, /* v0.49.6.33 */ V87, lcState87, lcLine87, aclHide87, fdHide87, fdcHide87, /* v0.49.6.31 */ V86, lc47Addr, see47Lines, /* v0.49.6.28 */ V4928, mt799Is, mt799Of, lc799FileName, guardLc799, lc799Apply, lc799Name, lc799Fix, lc799Md, lc799Point, /* v0.49.6.26 */ V82, partsState82, orderOk82, boxOrderOnly82, /* v0.49.6.25 */ V81, /* v0.49.6.24 */ V80, lcErrJa80, /* v0.49.6.23 */ V77, blLatest77, blUnread77, /* v0.49.6.22 */ V75, blUnread75, /* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -5706,13 +5719,17 @@ function v8CtTodoRowH(o){ const r=o.r, bd=v8Band(r), d=o.key.cut?DOC.ptDateS(o.k
 const v8Th = (k, l, src, cls) => '<th data-c="'+k+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(l)+(src?'<sup>'+esc(src)+'</sup>':'')+'</th>';
 function v8IvHead(){ const C=DOC.V28.COLS, h=k=>{ const c=C.find(x=>x[0]===k); return v8Th(k,c[1],k==='pay'?'':c[2],k==='pay'?'v8-pk':''); };
   return '<tr><th class="v8-bd"></th>'+DOC.V29.COLS_IV.map(h).join('')+DOC.V28.ST_HEAD.map((s,j)=>'<th class="v8-s v8-s'+j+'" data-c="st">'+esc(s[1])+'</th>').join('')+['next','pay','fd','memo'].map(h).join('')+'</tr>'; }
+/* v0.49.6.40 (R95): 表の上の 赤 — 判定の材料を読めなかった (FD 確認の結果 · 鎖 · 保存した B/L 照合 · この TOOL の ACL 照合結果 · 作った下書きの記録) · 読めた = 何も出さない */
+function ng40Html(){ const L=[], add=(k,g)=>{ if(g) L.push('<div class="av-concl av-ng" data-ng40="'+k+'">'+esc(DOC.ng40(k, g))+'</div>'); };
+  add('FD', S.fdLatestErr); add('CHAIN', S.chainErr); add('BL', S.blLatestErr); add('ACL', S.aclLocalErr); add('MAIL', MAILD.err);
+  return L.length?'<div class="dt-card" id="dtNg40">'+L.join('')+'</div>':''; }
 function v8Top(){ const el=$('dtTop'); if(!el) return; const now=TODO.asof!=null?TODO.asof:null;
-  el.innerHTML=cpBannerHtml()+(now!=null?'<div class="dt-card td-asof">asof '+esc(DOC.dayOf(now)+' '+DOC.hmOf(now))+' の時点で計算しています（管理者 · 試験 · その時刻より前の信号だけ）</div>':'')+(TODO.mailSt==='error'?todoBannerHtml():'');
+  el.innerHTML=cpBannerHtml()+ng40Html()+(now!=null?'<div class="dt-card td-asof">asof '+esc(DOC.dayOf(now)+' '+DOC.hmOf(now))+' の時点で計算しています（管理者 · 試験 · その時刻より前の信号だけ）</div>':'')+(TODO.mailSt==='error'?todoBannerHtml():'');
   cpBannerBind(el); const b=$('dtMailRetry'); if(b) b.onclick=()=>{ TODO.mailSeq++; loadTodoMail(TODO.mailSeq); }; }
 function renderIvTable(){
   const t0=perfNow(), box=$('dtTable'); box.classList.add('v8-wrap');
   if(!S.bk.length&&!S.doneMsg){ box.innerHTML='<div class="v8-empty">読み込み中…</div>'; $('dtTop').innerHTML=''; $('dtAfter').innerHTML=''; return; }
-  if(S.fdLatest===undefined) fdLatestLoad().then(()=>render()).catch(()=>{});   // v0.21: FD 確認の結果 (名前だけ)
+  if(S.fdLatest===undefined||DOC.due40(S.fdLatestErr)) fdLatestLoad().then(()=>render()).catch(()=>{});   // v0.21: FD 確認の結果 (名前だけ) · v0.49.6.40 (R95): 読めなかった = 1 分あけて 読み直す
   const R=v8Compute(), V=v8Shown(R), shown=V.shown, op=v29FarOpen(), W=DOC.V29, rowH=o=>o.kind==='ct'?v8CtTodoRowH(o):v8IvRowH(o);
   $('dtTodo').textContent='要対応のみ '+(R.req.length+R.farReq.length); $('dtAll').textContent='すべて '+(R.all.length+R.far.length); V8.last=shown.concat(op?V.farShown:[]);
   v8Top();
@@ -6200,6 +6217,7 @@ function aclTabHtml(r){
     (fresh&&S.me.admin?' 表示中: '+esc(r.x.acl.runId)+(res.aclVersion?' · ACL '+esc(res.aclVersion):'')+(c.final&&c.final.short?' · '+esc(c.final.short):''):'')+'</div></div>';   // v0.17 (D2): 管理者だけ
   let body=c.tent?'<div class="av-concl av-note" id="dtAclTent">'+esc(DOC.ACL_TENT_NOTE)+'</div>':'';   // v0.6 (D3): 結論の上に 1 行
   const l87=fresh?DOC.lcState87(res.meta):null; if(l87) body='<div class="av-concl av-ng" id="dtAcl87">'+esc(DOC.lcLine87(l87))+'</div>'+body;   /* v0.49.6.33 (R87 · 決定 #66 D-52): 一番上 · L/C の行は aclHide87 */
+  body=aclNg40(r.iv)+body;   /* v0.49.6.40 (R95): この TOOL の ACL 照合結果を読めなかった = 赤 1 行 (一番上) */
   if(fresh&&res.ai) body+='<div class="av-concl av-note" id="dtAclScan">'+esc((res.ai.label||'AI 判読 (スキャン)')+(res.ai.other?' · 様式 '+(res.ai.form||'(名前なし)')+' · この様式にない欄 '+((res.ai.naFields||[]).length)+'（対象外）':' — スキャンの ACL を AI で 2 回読み、同じ値の欄だけ照合しています')+((res.ai.diffFields||[]).length+(res.ai.diffRows||[]).length?'（2 回で違う欄 = 読取確認要）':''))+'</div>';   // v0.17 (G10) · v0.18 (T-1): 乙仲様式
   if(S.engine==='error'||!DOC.aclReady()||!S.aclE) body+='<div class="dt-p">'+(S.engine==='error'?errHtml(S.engineErr,'ACL の判定ルールを読めません','acl_bench'):'読み込み中…')+'</div>';
   let list='';   // v0.22 (V4): 項目ごとのチェックリスト = 一番下 (たたむ) · ボタンは その上
@@ -6539,21 +6557,30 @@ async function aclCompareOne(iv){
 }
 /* この TOOL の照合結果 — 保存済みの全体照合 (ACL_bench) より新しければこちらを使う */
 async function loadAclLocal(){
-  S.aclLocal={}; S.aclNames={}; S.aclOld={}; S.aclRedo={};   /* v0.49.4.2 (R24H2) */
-  try{ const k=await spChildren(DOC.OUT_ROOT+'acl'); if(!k) return; const L=DOC.latestAcl(k.filter(x=>x.file).map(x=>x.name)), runSt=DOC.runStamp(S.acl&&S.acl.runId);
+  S.aclLocal={}; S.aclNames={}; S.aclOld={}; S.aclRedo={}; S.aclOldErr={};   /* v0.49.4.2 (R24H2) */
+  /* v0.49.6.40 (R95): 読めない = S.aclLocalErr {e, n, ivs} (画面に 赤 1 行 · 値は 前と同じ = 全体照合) · 404 = ない (赤 0) · 一部だけ = 読めた分 + 件数 */
+  const bad=[]; let why='';
+  try{ const k=await spChildren(DOC.OUT_ROOT+'acl'); if(!k){ S.aclLocalErr=null; return; } const L=DOC.latestAcl(k.filter(x=>x.file).map(x=>x.name)), runSt=DOC.runStamp(S.acl&&S.acl.runId);
     k.filter(x=>x.file).forEach(x=>{ const m=String(x.name).match(/^(.+)_(\d{8}-\d{6})\.json$/); if(m&&m[2]>runSt) (S.aclNames[DOC.up(m[1])]=S.aclNames[DOC.up(m[1])]||[]).push({name:x.name, stamp:m[2]}); });
     Object.keys(S.aclNames).forEach(iv=>S.aclNames[iv].sort((a,b)=>a.stamp<b.stamp?1:a.stamp>b.stamp?-1:0));
     const want=Object.keys(L).filter(iv=>L[iv].stamp>runSt&&S.bk.some(b=>DOC.up(b.cr49f_invoice_no)===iv));
-    await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.OUT_ROOT+'acl/'+L[iv].name); if(t) S.aclLocal[iv]={result:JSON.parse(t), runId:'書類ツール '+L[iv].stamp}; }catch(e){} });
-  }catch(e){ S.aclLocalErr=e.message; }
+    await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.OUT_ROOT+'acl/'+L[iv].name); if(t) S.aclLocal[iv]={result:JSON.parse(t), runId:'書類ツール '+L[iv].stamp}; }catch(e){ bad.push(iv); why=why||DOC.er40(e); } });
+    S.aclLocalErr=bad.length?{e:why, n:bad.length, ivs:bad, at:Date.now()}:null;
+  }catch(e){ S.aclLocalErr={e:DOC.er40(e), n:0, ivs:[], at:Date.now()}; }
 }
 /* v0.49.4.2 (R24H2 Part ②): 一覧 · 鎖 · 詳細 が使う ACL の照合結果 — 結果の file が フォルダに もう無い (OLD へ移した など) = 使わない → 残っている新しい版の結果 (この TOOL の前の結果 · 全体照合) · どれも無い = もう一度照合 (画面だけ · 保存しない) */
 function aclOf(iv){ const I=DOC.up(iv), L=S.aclLocal&&S.aclLocal[I], B=S.acl&&S.acl.by&&S.acl.by[I]?{result:S.acl.by[I], runId:S.acl.runId}:null, O=(S.aclOld&&S.aclOld[I])||[], X=S.aclRedo&&S.aclRedo[I]&&S.aclRedo[I].result?[S.aclRedo[I]]:[];
   const C=[].concat(L?[L]:[], O, B?[B]:[], X); if(!C.length) return null; const P=DOC.aclResPick(C.map(a=>a.result), S.folders[I]);
   if(P.gone.length){ aclOlderLoad(I); if(P.i<0&&S.aclOld&&Array.isArray(S.aclOld[I])) aclRedoRun(I); }
   return P.i<0?null:C[P.i]; }
-function aclOlderLoad(iv){ S.aclOld=S.aclOld||{}; if(S.aclOld[iv]!==undefined) return; S.aclOld[iv]=null; const cur=S.aclLocal&&S.aclLocal[iv]&&DOC.runStamp(S.aclLocal[iv].runId), N=((S.aclNames&&S.aclNames[iv])||[]).filter(n=>n.stamp!==cur).slice(0,5);
-  (async()=>{ const out=[]; for(const n of N){ try{ const t=await spText(DOC.OUT_ROOT+'acl/'+n.name); if(t) out.push({result:JSON.parse(t), runId:'書類ツール '+n.stamp}); }catch(e){} } S.aclOld[iv]=out; renderSoon(); })(); }
+function aclOlderLoad(iv){ S.aclOld=S.aclOld||{}; S.aclOldErr=S.aclOldErr||{}; const ng=S.aclOldErr[iv];
+  /* v0.49.6.40 (R95): 読めなかった結果がある = 覚えたままにしない (1 分あけて 次に読み直す · その間の値は 前と同じ) · ACL タブに 赤 1 行 */
+  if(S.aclOld[iv]!==undefined&&!DOC.due40(ng)) return; if(ng) ng.at=Date.now(); else S.aclOld[iv]=null; const cur=S.aclLocal&&S.aclLocal[iv]&&DOC.runStamp(S.aclLocal[iv].runId), N=((S.aclNames&&S.aclNames[iv])||[]).filter(n=>n.stamp!==cur).slice(0,5);
+  (async()=>{ const out=[]; let bad=0, why=''; for(const n of N){ try{ const t=await spText(DOC.OUT_ROOT+'acl/'+n.name); if(t) out.push({result:JSON.parse(t), runId:'書類ツール '+n.stamp}); }catch(e){ bad++; why=why||DOC.er40(e); } } S.aclOld[iv]=out; if(bad) S.aclOldErr[iv]={e:why, n:bad, at:Date.now()}; else delete S.aclOldErr[iv]; renderSoon(); })(); }
+/* v0.49.6.40 (R95): ACL タブの 赤 1 行 — 一覧を読めない (全部) · この Invoice の結果を読めない · 前の結果を読めない */
+function aclNg40(iv){ const I=DOC.up(iv), g=S.aclLocalErr, o=S.aclOldErr&&S.aclOldErr[I], L=[];
+  if(g&&(!g.n||(g.ivs||[]).indexOf(I)>=0)) L.push(DOC.ng40('ACL', g.n?{e:g.e}:g)); if(o) L.push(DOC.ng40('ACLOLD', o));
+  return L.length?'<div class="av-concl av-ng" id="dtAcl40">'+L.map(esc).join('<br>')+'</div>':''; }
 let _aclRedoQ=Promise.resolve();
 function aclRedoRun(iv){ S.aclRedo=S.aclRedo||{}; if(S.aclRedo[iv]) return; S.aclRedo[iv]={busy:true};
   _aclRedoQ=_aclRedoQ.then(async()=>{ try{ const r=await aclCompareOne(iv); Object.assign(r,{by:'書類ツール v'+CFG.version+'（もう一度照合 · 保存なし）', at:new Date().toISOString()}); S.aclRedo[iv]={result:r, runId:'書類ツール（もう一度照合 · 保存なし）'}; renderSoon(); }catch(e){ S.aclRedo[iv]={err:e.message}; } }); }
@@ -6701,7 +6728,8 @@ function b64buf(buf){ const u=new Uint8Array(buf); let s=''; for(let i=0;i<u.len
 async function mailDraftLog(d, m){ const dt=new Date(); MAILD.done[d.iv+'|'+d.kind]=dt.toISOString();
   try{ await spPut(DOC.mailDraftPath(d.iv, d.kind==='acl'?d.type:d.kind, dt), JSON.stringify({kind:'メールの下書き', type:d.type, invoice:d.iv, subject:d.subject, to:d.to, cc:d.cc, att:d.att.map(a=>a.as), outlook:!!m, at:dt.toISOString(), user:(LEENAI.user&&LEENAI.user.email)||'', by:'書類ツール v'+CFG.version})); }catch(e){} }
 /* 作った下書きの記録 (doc_tool/mail_draft/ · 読むだけ) → 「下書き作成済 HH:MM」 */
-async function mailDoneLoad(){ if(MAILD.loaded) return; MAILD.loaded=true; try{ const k=await spChildren(DOC.OUT_ROOT+DOC.MAIL19.DIR.replace(/\/$/,'')); (k||[]).filter(x=>x.file&&DOC.MAIL19.RE.test(x.name)).forEach(x=>{ const m=x.name.match(/^(.+)_(hon|fix|vessel|depo|ship|lg|swb)_(\d{8})-(\d{6})\.json$/); const kd=/hon|fix|vessel/.test(m[2])?'acl':m[2], at=m[3].replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+'T'+m[4].replace(/(\d\d)(\d\d)(\d\d)/,'$1:$2:$3')+'Z'; const k2=m[1]+'|'+kd; if(!MAILD.done[k2]||MAILD.done[k2]<at) MAILD.done[k2]=at; }); }catch(e){} }
+/* v0.49.6.40 (R95): 読めない = MAILD.err (覚えたままにしない · 1 分あけて 次の読み込みで読み直す · 「下書き作成済」 の値は 前と同じ) · 404 = ない */
+async function mailDoneLoad(){ if(MAILD.loaded) return; if(MAILD.err&&!DOC.due40(MAILD.err)) return; MAILD.loaded=true; try{ const k=await spChildren(DOC.OUT_ROOT+DOC.MAIL19.DIR.replace(/\/$/,'')); (k||[]).filter(x=>x.file&&DOC.MAIL19.RE.test(x.name)).forEach(x=>{ const m=x.name.match(/^(.+)_(hon|fix|vessel|depo|ship|lg|swb)_(\d{8})-(\d{6})\.json$/); const kd=/hon|fix|vessel/.test(m[2])?'acl':m[2], at=m[3].replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+'T'+m[4].replace(/(\d\d)(\d\d)(\d\d)/,'$1:$2:$3')+'Z'; const k2=m[1]+'|'+kd; if(!MAILD.done[k2]||MAILD.done[k2]<at) MAILD.done[k2]=at; }); MAILD.err=null; }catch(e){ MAILD.loaded=false; MAILD.err={e:DOC.er40(e), at:Date.now()}; } }
 const mailDoneLabel = (iv, kind) => { const t=MAILD.done[DOC.up(iv)+'|'+kind]; return t?'下書き作成済 '+jstHM(t).slice(-5):''; };
 async function mailDraftModal(iv, kind){
   let d; try{ d=await mailDraftBuild(iv, kind); }catch(e){ toast('下書きを作れません: '+e.message,'warn'); return; }
@@ -6813,17 +6841,20 @@ function blRecord(iv, res, at){
 async function blSave(iv, res){ const d=new Date(), rec=blRecord(iv, res, d.toISOString()); await spPut(DOC.blResultPath(iv,d), JSON.stringify(rec)); S.blPrev=S.blPrev||{}; S.blPrev[iv]={rec, name:DOC.blResultPath(iv,d).split('/').pop()}; return rec; }
 /* v0.18 (T-4): 保存した B/L 照合の最新 (今の船積の分 · 読むだけ · 1 回) → S.blPrev (今日やること の 別の契約番号) */
 /* v0.47 (V4): 進行中の Invoice の 鎖 (chain/{IV}.json · 読むだけ · 1 回) → S.chain */
-async function chainActiveLoad(seq){ const k=await spChildren(DOC.OUT_ROOT+DOC.V40.DIR.replace(/\/$/,'')).catch(()=>null); if(!k||seq!==S.loadSeq) return; const have=new Set(k.filter(x=>x.file).map(x=>x.name));
-  const want=S.bk.map(b=>DOC.up(b.cr49f_invoice_no)).filter((iv,i,A)=>A.indexOf(iv)===i&&S.chain[iv]===undefined&&have.has(DOC.safeKey(iv)+'.json')&&v29NeedIv(iv));
-  await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.chainPath(iv)); if(seq!==S.loadSeq) return; if(S.chain[iv]===undefined) S.chain[iv]=t?JSON.parse(t):null; }catch(e){} }); if(want.length) renderSoon(); }
-async function blLatestLoad(seq){ const k=await spChildren(DOC.BL_RESULT_DIR.replace(/\/$/,'')); if(!k||seq!==S.loadSeq) return; const L=DOC.latestAcl(k.filter(x=>x.file).map(x=>x.name));
-  S.blPrev=S.blPrev||{}; const want=S.bk.map(b=>DOC.up(b.cr49f_invoice_no)).filter(iv=>L[iv]&&S.blPrev[iv]===undefined&&v29NeedIv(iv));
-  await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.BL_RESULT_DIR+L[iv].name); S.blPrev[iv]=t?{rec:JSON.parse(t), name:L[iv].name}:null; }catch(e){} }); if(want.length) renderSoon(); }
+/* v0.49.6.40 (R95): 一覧を読めない = S.chainErr (前は 黙って 0 件) · 一部だけ = 件数 · 読めなかった鎖は 覚えない (次の読み込みで読み直す · 前と同じ) · 404 = ない */
+async function chainActiveLoad(seq){ let k; try{ k=await spChildren(DOC.OUT_ROOT+DOC.V40.DIR.replace(/\/$/,'')); }catch(e){ if(seq===S.loadSeq){ S.chainErr={e:DOC.er40(e), n:0, at:Date.now()}; renderSoon(); } return; } if(!k||seq!==S.loadSeq){ if(!k&&seq===S.loadSeq) S.chainErr=null; return; } const have=new Set(k.filter(x=>x.file).map(x=>x.name));
+  const want=S.bk.map(b=>DOC.up(b.cr49f_invoice_no)).filter((iv,i,A)=>A.indexOf(iv)===i&&S.chain[iv]===undefined&&have.has(DOC.safeKey(iv)+'.json')&&v29NeedIv(iv)); let bad=0, why='';
+  await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.chainPath(iv)); if(seq!==S.loadSeq) return; if(S.chain[iv]===undefined) S.chain[iv]=t?JSON.parse(t):null; }catch(e){ bad++; why=why||DOC.er40(e); } }); if(seq===S.loadSeq) S.chainErr=bad?{e:why, n:bad, at:Date.now()}:null; if(want.length||bad) renderSoon(); }
+/* v0.49.6.40 (R95): 一覧を読めない = S.blLatestErr (前は 黙って 0 件 · 投げるのは 前と同じ) · 一部だけ = 件数 · 読めなかった結果は 覚えない (前と同じ) · 404 = ない */
+async function blLatestLoad(seq){ let k; try{ k=await spChildren(DOC.BL_RESULT_DIR.replace(/\/$/,'')); }catch(e){ if(seq===S.loadSeq){ S.blLatestErr={e:DOC.er40(e), n:0, at:Date.now()}; renderSoon(); } throw e; } if(!k||seq!==S.loadSeq){ if(!k&&seq===S.loadSeq) S.blLatestErr=null; return; } const L=DOC.latestAcl(k.filter(x=>x.file).map(x=>x.name));
+  S.blPrev=S.blPrev||{}; const want=S.bk.map(b=>DOC.up(b.cr49f_invoice_no)).filter(iv=>L[iv]&&S.blPrev[iv]===undefined&&v29NeedIv(iv)); let bad=0, why='';
+  await mapLimit(want,4,async iv=>{ try{ const t=await spText(DOC.BL_RESULT_DIR+L[iv].name); S.blPrev[iv]=t?{rec:JSON.parse(t), name:L[iv].name}:null; }catch(e){ bad++; why=why||DOC.er40(e); } }); if(seq===S.loadSeq) S.blLatestErr=bad?{e:why, n:bad, at:Date.now()}:null; if(want.length) renderSoon(); }
 /* 前回の照合 (いちばん新しい保存 1 つ · 読むだけ) */
+/* v0.49.6.40 (R95): 読めない = 「なし」 と同じ値 (null · 前と同じ) + S.blPrevErr[iv] (赤 1 行 · 1 分あけて 開くと読み直す · 前は ずっと 「なし」) · 404 = なし */
 async function blPrevLoad(iv){
-  S.blPrev=S.blPrev||{}; if(S.blPrev[iv]!==undefined) return S.blPrev[iv];
+  S.blPrev=S.blPrev||{}; S.blPrevErr=S.blPrevErr||{}; const ng=S.blPrevErr[iv]; if(S.blPrev[iv]!==undefined&&!DOC.due40(ng)) return S.blPrev[iv]; if(ng) ng.at=Date.now();
   try{ const k=await spChildren(DOC.BL_RESULT_DIR.replace(/\/$/,'')); const L=DOC.latestAcl((k||[]).filter(x=>x.file).map(x=>x.name))[DOC.up(iv)];
-    if(!L){ S.blPrev[iv]=null; return null; } const t=await spText(DOC.BL_RESULT_DIR+L.name); S.blPrev[iv]=t?{rec:JSON.parse(t), name:L.name}:null; }catch(e){ S.blPrev[iv]=null; }
+    if(!L){ S.blPrev[iv]=null; delete S.blPrevErr[iv]; return null; } const t=await spText(DOC.BL_RESULT_DIR+L.name); S.blPrev[iv]=t?{rec:JSON.parse(t), name:L.name}:null; delete S.blPrevErr[iv]; }catch(e){ if(S.blPrev[iv]===undefined) S.blPrev[iv]=null; S.blPrevErr[iv]={e:DOC.er40(e), at:Date.now()}; }
   return S.blPrev[iv];
 }
 async function blRun(iv, upto){
@@ -6857,6 +6888,7 @@ function blTabHtml(r){
     if(res.compass) body+='<div class="dt-note dt-c-diff">COMPASS: '+esc(res.compass)+'</div>'; }
   else body+='<div class="av-concl av-'+(c.s==='wait'||c.s==='not'?'na':'read')+'">'+esc(c.s==='wait'||c.s==='not'?'B/L Draft はまだ届いていません':'まだ照合していません — 「照合する」を押してください')+'</div>'+statusLine(c);
   const P=S.blPrev&&S.blPrev[r.iv], pr=P&&P.rec;
+  if(S.blPrevErr&&S.blPrevErr[r.iv]) body+='<div class="av-concl av-ng" id="dtBlPrev40">'+esc(DOC.ng40('BLPREV', S.blPrevErr[r.iv]))+'</div>';   /* v0.49.6.40 (R95): 読めない ≠ 「なし」 */
   body+='<div class="dt-note" id="dtBlPrev">'+(S.blPrev&&S.blPrev[r.iv]===undefined?'前回の照合: 読み込み中…':pr?'前回の照合: '+esc(jstHM(pr.at))+' · '+esc(blVerdictJa(pr.verdict))+' · '+esc(blConcl(pr))+' · '+esc(pr.file||'')+' '+esc(pr.edition||'')+(X&&X.saved?'':' <button class="dt-a" id="dtBlPrevShow">前回の結果を表示</button>'):'前回の照合: なし')+'</div>';
   const fix=res&&res.verdict==='相違'&&!DOC.blMaersk44Only(res), okd=res&&(res.verdict==='一致'||res.verdict==='読めず');
   return '<section class="dt-card dt-panel" style="gap:12px">'+blFormLine(r.iv)+'<details class="v40-old"><summary>'+esc(DOC.V39.OLD)+'</summary>'+head+body+'</details><div>'+folderLine(r.iv)+'</div><div id="dtBlSt" class="dt-note" style="font-size:13px"></div><div id="dtBlDraft"></div><div class="dt-actions">'+
@@ -6930,7 +6962,7 @@ async function blBuyer(iv){
 }
 function blTabAfter(r){
   const run=$('dtBlRun'); if(run) run.onclick=()=>blRun(r.iv);
-  if(!S.blPrev||S.blPrev[r.iv]===undefined) blPrevLoad(r.iv).then(()=>{ if(S.cur&&S.cur.iv===r.iv&&S.curTab==='bl') renderIv(); });   // v0.13 前回の照合
+  if(!S.blPrev||S.blPrev[r.iv]===undefined||DOC.due40(S.blPrevErr&&S.blPrevErr[r.iv])) blPrevLoad(r.iv).then(()=>{ if(S.cur&&S.cur.iv===r.iv&&S.curTab==='bl') renderIv(); });   // v0.13 前回の照合 · v0.49.6.40 (R95): 読めなかった = 1 分あけて 開くと読み直す
   const ps=$('dtBlPrevShow'); if(ps) ps.onclick=async()=>{ const P=await blPrevLoad(r.iv); if(!P) return; await loadBlEngine().catch(()=>{}); S.blRes=S.blRes||{}; S.blRes[r.iv]={res:P.rec.result, files:{}, at:P.rec.at, saved:true}; renderIv(); const s2=$('dtBlSt'); if(s2) s2.textContent='前回の結果を表示しています (保存された '+P.name+') — 「再照合」で最新に'; };
   const ed=$('dtBlEd'); if(ed) ed.onchange=()=>blRun(r.iv, ed.value);
   const fx=$('dtBlFix'); if(fx) fx.onclick=()=>blMail(r.iv,'fix');
@@ -7503,9 +7535,10 @@ const FD_TRIAL_JA = {MATCH:'一致', NOTATION:'注意', DIFF:'相違', READ_CHEC
 function lcTextNg38(lc){ const p=lc&&lc.source&&lc.source.lc_text; return !!p&&S.lcText[p]===undefined; }
 async function lcTextOf(lc){ const p=lc&&lc.source&&lc.source.lc_text; if(!p) return ''; if(S.lcText[p]!==undefined) return S.lcText[p]; try{ S.lcText[p]=(await spText(p))||''; }catch(e){ return ''; } return S.lcText[p]; }   /* v0.49.6.37 (R92): 読めない = 今回だけ空 (覚えない) */
 /* 結果ファイル (doc_tool/fd/) — 名前に 試験の相違の数 (今日やることは 名前だけ読む) */
-async function fdLatestLoad(){ if(S.fdLatest!==undefined&&S.fdLatest!==null) return S.fdLatest; S.fdLatest=null;
-  try{ const k=await spChildren(DOC.V21.FD_DIR.replace(/\/$/,'')); const out={}; (k||[]).forEach(x=>{ const m=String(x.name).match(DOC.V22.FD_NAME_RE); if(!m) return; const iv=DOC.up(m[1]); if(!out[iv]||out[iv].stamp<m[2]) out[iv]={stamp:m[2], diff:+m[3], name:x.name, hash:m[4]||""}; }); S.fdLatest=out; }
-  catch(e){ S.fdLatest={}; } return S.fdLatest; }
+/* v0.49.6.40 (R95): 読めない = 値は 前と同じ ({} · 印なし) + S.fdLatestErr (今日やること の上に 赤 1 行) · 覚えたままにしない (1 分あけて 次に描く時 読み直す) · 404 = ない */
+async function fdLatestLoad(){ const ng=S.fdLatestErr, re=DOC.due40(ng); if(S.fdLatest!==undefined&&S.fdLatest!==null&&!re) return S.fdLatest; if(re) ng.at=Date.now(); else S.fdLatest=null;
+  try{ const k=await spChildren(DOC.V21.FD_DIR.replace(/\/$/,'')); const out={}; (k||[]).forEach(x=>{ const m=String(x.name).match(DOC.V22.FD_NAME_RE); if(!m) return; const iv=DOC.up(m[1]); if(!out[iv]||out[iv].stamp<m[2]) out[iv]={stamp:m[2], diff:+m[3], name:x.name, hash:m[4]||""}; }); S.fdLatest=out; S.fdLatestErr=null; }
+  catch(e){ if(!S.fdLatest) S.fdLatest={}; S.fdLatestErr={e:DOC.er40(e), at:Date.now()}; } return S.fdLatest; }
 /* TO BANK の頁を 灰色 150 dpi の PNG に (pdf.js) */
 async function fdPagePng(pdf, n){ const pg=await pdf.getPage(n), vp=pg.getViewport({scale:150/72}), cv=document.createElement('canvas'); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
   const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); await pg.render({canvasContext:ctx, viewport:vp}).promise;
@@ -8676,7 +8709,7 @@ function renderTodo(){
   const all=todoRows(), rows=all.filter(vis), G=DOC.todoSort(rows), O=TODO.open||TODO_OPEN_DEF, done=(TODO.done||[]).filter(vis);
   const isOpen=k=>O[k]!==undefined?!!O[k]:TODO_OPEN_DEF[k]!==undefined?!!TODO_OPEN_DEF[k]:true;
   const n=k=>(G[k]||[]).length, zn=z=>R.TGROUPS.filter(g=>g[1]===z).reduce((a,g)=>a+n(g[0]),0);
-  if(S.fdLatest===undefined) fdLatestLoad().then(()=>renderTodo()).catch(()=>{});   // v0.21: FD 確認の結果 (名前だけ)
+  if(S.fdLatest===undefined||DOC.due40(S.fdLatestErr)) fdLatestLoad().then(()=>renderTodo()).catch(()=>{});   // v0.21: FD 確認の結果 (名前だけ) · v0.49.6.40 (R95): 読めなかった = 1 分あけて 読み直す
   const rowH=r=>'<div class="tl-row'+(r.zone==='wait'?' tl-wait':'')+'"><div class="tl-due tl-d-'+esc(r.group)+'">'+esc(r.when)+(r.whenSub?'<span class="tl-sub">'+esc(r.whenSub)+'</span>':'')+'</div>'+
     '<div class="tl-iv">'+(r.ctRow?'<button class="dt-link" data-tdct="'+esc(r.ctId||'')+'">'+esc(r.ctRow.no)+'</button> <span class="dt-note tl-ivs" title="'+esc(r.ctRow.ivs.join(' · '))+'">'+esc(DOC.ctIvsLabel(r.ctRow.ivs))+'</span>'   // v0.27 (N27): 契約の行
       :'<button class="dt-link" data-tdiv="'+esc(r.iv)+'" data-tdtab="">'+esc(r.iv)+'</button> <span class="dt-note">'+esc([r.carrier,r.country].filter(Boolean).join(' · ')||'—')+'</span>')+'</div>'+
@@ -8702,7 +8735,7 @@ function renderTodo(){
     (S.me.admin?'<span class="dt-row" style="gap:6px;margin-left:auto"><button class="dt-btn ghost sm" id="dtManMiss">メールが見つからない（'+(TODO.manLog||[]).filter(j=>!j.undo&&j.reason==='mail').length+'）</button><button class="dt-btn ghost sm" id="dtLong">長く残っている</button><button class="dt-btn ghost sm" id="dtLrn44">'+esc(DOC.V44.LEARN_TITLE)+'（'+lrnUnseen()+'）</button></span>':'')+'</div>'+
     (man.length&&isOpen('man')?'<div class="tl-rows">'+man.map(o=>'<div class="tl-row"><div class="tl-due">'+esc(jstStr(o.rec.at_saved).slice(5))+'</div><div class="tl-iv"><button class="dt-link" data-tdiv="'+esc(o.iv)+'" data-tdtab="">'+esc(o.iv)+'</button> <span class="dt-note">'+esc([o.carrier,o.country].filter(Boolean).join(' · '))+'</span></div><div class="tl-what">'+esc(o.what)+'</div><div class="tl-why dt-note">'+esc((o.rec.reason_ja||'')+(o.rec.mail_subject?' · 「'+o.rec.mail_subject+'」':'')+(o.rec.memo?' · '+o.rec.memo:'')+' · '+(o.rec.name||o.rec.user||''))+'</div><div class="tl-act"><button class="dt-btn ghost sm" data-tdundo="'+esc(o.iv)+'">元に戻す</button></div></div>').join('')+'</div>':'')+'</section>';
   const fo=Object.keys(S.folders).length, fw=S.bk.length&&fo<S.bk.length?' · Invoice フォルダ確認中 '+fo+' / '+S.bk.length+'（表示は変わることがあります）':'';
-  box.innerHTML=cpBannerHtml()+(TODO.asof!=null?'<div class="dt-card td-asof">asof '+esc(DOC.dayOf(now)+' '+DOC.hmOf(now))+' の時点で計算しています（管理者 · 試験 · その時刻より前の信号だけ）</div>':'')+
+  box.innerHTML=cpBannerHtml()+ng40Html()+(TODO.asof!=null?'<div class="dt-card td-asof">asof '+esc(DOC.dayOf(now)+' '+DOC.hmOf(now))+' の時点で計算しています（管理者 · 試験 · その時刻より前の信号だけ）</div>':'')+
     '<div id="dtTodoBar">'+todoBannerHtml()+'</div>'+
     '<div class="dt-note tl-now">いま '+esc(DOC.hmOf(now))+' · '+DOC.V30.NOTE+' · 18:00 宅配'+esc(fw)+'</div>'+
     zone('do',R.ZONES[0][1])+zone('wait',R.ZONES[1][1])+doneH+manH+
@@ -9554,7 +9587,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.39', date:'2026-12-16',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.40', date:'2026-12-16',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',
