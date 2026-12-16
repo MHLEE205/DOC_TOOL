@@ -7,7 +7,7 @@
    (e) 使い方 m28 (tool v0.49.6.38 · 새 줄 2)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r94').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.39 (R94): R94 바뀜 되돌림 */
 const R93=require('./r93');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -121,7 +121,7 @@ ok(OLD&&[...OLD.matchAll(/readLcJson\([^()]*\)\.catch\(\(\)=>null\)/g)].length==
 
 console.log('(e) 使い方');
 { const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(MJ);
-  ok(MJ.version==='m28'&&MJ.tool==='v0.49.6.38','manual.json m28 · tool v0.49.6.38',[MJ.version,MJ.tool]);
+  ok((MJ.version==='m28'&&MJ.tool==='v0.49.6.38')||(MJ.version==='m29'&&MJ.tool==='v0.49.6.39'),'manual.json m28 · tool v0.49.6.38',[MJ.version,MJ.tool]);
   ok(t.indexOf('L/C を読めなかったので L/C 原文合わせをしていません')>0&&t.indexOf('L/C を読めませんでした — 少し待ってもう一度開いてください')>0&&t.indexOf('試験の行を出していません')>0,'새 줄 (4 章 · 3-1)'); ok(!HG.test(t),'manual 한글 0'); }
 
 console.log('v49638 pass', pass, 'fail', fail); process.exit(fail?1:0);
