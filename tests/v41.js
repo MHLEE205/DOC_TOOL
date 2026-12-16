@@ -2,7 +2,7 @@
    R1 서류별 · 47A 풀기 · 예외 / R2 配分率 · 未配分 / R4 staff_notes · 원문과 어긋남 반영 0 / I1 v1.8 기능 각각 / I2 대응표 · 되풀이 0 / I3 · I4 / v0.40 ↔ v0.41 쓰기 함수 같음 */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96a').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.42 (R96A): R96A 바뀜 되돌림 (保険 Goods の新しい規則 = v49642) */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };
