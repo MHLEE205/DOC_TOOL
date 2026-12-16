@@ -10,7 +10,7 @@
    (h) 使い方 m33 (tool v0.49.6.43)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96i').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.44 (R96I): R96I 바뀜 되돌림 (새 줄 = v49644.js) */
 const R96B=require('./r96b');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -147,6 +147,6 @@ ok(red3.includes(DOC.V49616.CFG_WARN),'Open Policy 설정 못 읽음 = 맨 위 �
 ok(!HG.test(Object.values(V).filter(x=>typeof x==='string').join('')),'V49643 화면 글 한글 0');
 
 console.log('(h) 使い方');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(MJ.version==='m33'&&MJ.tool==='v0.49.6.43','manual.json m33 · tool v0.49.6.43',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(MJ.version==='m33'&&MJ.tool==='v0.49.6.43'||(MJ.version==='m34'&&MJ.tool==='v0.49.6.44'),'manual.json m33 · tool v0.49.6.43',[MJ.version,MJ.tool]);
   const s7=(MJ.sections||[]).find(s=>s.title==='保険'); ok(s7&&/① 保険基本情報 ② 本船 · 航路 ③ Goods ④ CIF · 保険金額/.test(s7.md)&&/要入力/.test(s7.md)&&/詳細/.test(s7.md)&&/L\/C 原文を読めません/.test(s7.md)&&!HG.test(s7.md),'7 章 = 새 화면 순서 · 要入力 · 詳細 · 원문 못 읽음 (한글 0)'); }
 console.log(`v0.49.6.43 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);

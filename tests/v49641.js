@@ -148,7 +148,7 @@ if(OLD){ const c0=catches(OLD), t0=tries(OLD), gone=t0.slice(); T_NEW.forEach(x=
 ok(['loadPo','loadRoots','scanAiFor'].every(f=>C_NEW.concat(T_NEW).every(x=>x.split(':')[0]!==f)),'고친 3 함수 = 말 없는 catch 0');
 
 console.log('(g) 使い方 m31');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m31'&&MJ.tool==='v0.49.6.41')||(MJ.version==='m32'&&MJ.tool==='v0.49.6.42')||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43'),'manual.json m31 · tool v0.49.6.41',{v:MJ.version,t:MJ.tool});
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.version==='m31'&&MJ.tool==='v0.49.6.41')||(MJ.version==='m32'&&MJ.tool==='v0.49.6.42')||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43')||(MJ.version==='m34'&&MJ.tool==='v0.49.6.44'),'manual.json m31 · tool v0.49.6.41',{v:MJ.version,t:MJ.tool});
   const s=JSON.stringify(MJ); ok(s.indexOf('Invoice フォルダの置き場（書類作成中 · _OLD_DOC）を読めませんでした')>0&&s.indexOf('バイヤーのフォルダ（PO）を読めませんでした')>0&&s.indexOf('スキャン ACL の AI 判読（保存したもの）を読めませんでした')>0,'새 줄 (화면 문구 그대로)'); ok(!HG.test(s),'매뉴얼 한글 0'); }
 
 console.log(`v0.49.6.41 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);

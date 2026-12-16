@@ -121,7 +121,7 @@ ok(OLD&&[...OLD.matchAll(/readLcJson\([^()]*\)\.catch\(\(\)=>null\)/g)].length==
 
 console.log('(e) 使い方');
 { const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(MJ);
-  ok((MJ.version==='m28'&&MJ.tool==='v0.49.6.38')||(MJ.version==='m29'&&MJ.tool==='v0.49.6.39')||(MJ.version==='m30'&&MJ.tool==='v0.49.6.40')||(MJ.version==='m31'&&MJ.tool==='v0.49.6.41')||(MJ.version==='m32'&&MJ.tool==='v0.49.6.42')||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43'),'manual.json m28 · tool v0.49.6.38',[MJ.version,MJ.tool]);
+  ok((MJ.version==='m28'&&MJ.tool==='v0.49.6.38')||(MJ.version==='m29'&&MJ.tool==='v0.49.6.39')||(MJ.version==='m30'&&MJ.tool==='v0.49.6.40')||(MJ.version==='m31'&&MJ.tool==='v0.49.6.41')||(MJ.version==='m32'&&MJ.tool==='v0.49.6.42')||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43')||(MJ.version==='m34'&&MJ.tool==='v0.49.6.44'),'manual.json m28 · tool v0.49.6.38',[MJ.version,MJ.tool]);
   ok(t.indexOf('L/C を読めなかったので L/C 原文合わせをしていません')>0&&t.indexOf('L/C を読めませんでした — 少し待ってもう一度開いてください')>0&&t.indexOf('試験の行を出していません')>0,'새 줄 (4 章 · 3-1)'); ok(!HG.test(t),'manual 한글 0'); }
 
 console.log('v49638 pass', pass, 'fail', fail); process.exit(fail?1:0);

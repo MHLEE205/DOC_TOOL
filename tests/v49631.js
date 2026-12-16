@@ -108,7 +108,7 @@ ok(/its=o\.res\.items\.filter\(r=>!r\.bldate&&!r\.lcChk\)/.test(HTML),'blChkAi =
 { const a=DOC.blkAiCheck(null,{pos:'ntf',want:'',lcChk:true},'ANY QUOTE CO LTD'); ok(a.ok===true,'(참고) blkAiCheck 는 빈 값을 ✓ 로 봄 → blChkAi 에서 不明 행을 빼는 이유',a); }
 
 console.log('(f) 매뉴얼');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.tool==='v0.49.6.31'||MJ.tool==='v0.49.6.33'||MJ.tool==='v0.49.6.35'||MJ.tool==='v0.49.6.36'||MJ.tool==='v0.49.6.37'||MJ.tool==='v0.49.6.38'||MJ.tool==='v0.49.6.39'||MJ.tool==='v0.49.6.40'||MJ.tool==='v0.49.6.41'||MJ.tool==='v0.49.6.42'||MJ.tool==='v0.49.6.43')&&+String(MJ.version).slice(1)>=23,'使い方 m23 · tool v0.49.6.31',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok((MJ.tool==='v0.49.6.31'||MJ.tool==='v0.49.6.33'||MJ.tool==='v0.49.6.35'||MJ.tool==='v0.49.6.36'||MJ.tool==='v0.49.6.37'||MJ.tool==='v0.49.6.38'||MJ.tool==='v0.49.6.39'||MJ.tool==='v0.49.6.40'||MJ.tool==='v0.49.6.41'||MJ.tool==='v0.49.6.42'||MJ.tool==='v0.49.6.43'||MJ.tool==='v0.49.6.44')&&+String(MJ.version).slice(1)>=23,'使い方 m23 · tool v0.49.6.31',[MJ.version,MJ.tool]);
   ok(MJ.sections.some(s=>/47A を参照/.test(s.md)&&/APPLICANT'S ADDRESS/.test(s.md)),'使い方 = 「47A を参照」 1 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('pass',pass,'fail',fail); process.exit(fail?1:0);
