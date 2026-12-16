@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.40']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.41']],
+  ['v49641.js','v0.49.6.41 — R96 (決定 #52 · #20 · R95 表 #25): 表示の読み (loadRoots · loadPo · scanAiFor) 読めない = 覚えない (1 分あけて 読み直す) · 値は 前と同じ · 赤 1 行 (表の上 · ACL タブ) · 404 · 読めた時 = 前と同じ · r96 で戻すと v0.49.6.40 と同じ',[html]],
   ['v49640.js','v0.49.6.40 — R95 (決定 #52 · #20): 判定の材料の読み (fdLatestLoad · chainActiveLoad · blLatestLoad · blPrevLoad · loadAclLocal · aclOlderLoad · mailDoneLoad) 読めない = 覚えない (1 分あけて 読み直す) · 値は 前と同じ · 赤 1 行 (表の上 · ACL タブ · 前回の照合) · 一部 = 件数 · 404 · 読めた時 = 前と同じ · r95 で戻すと v0.49.6.39 と同じ',[html]],
   ['v49639.js','v0.49.6.39 — R94 (決定 #52 · #20): 学習 (lrnLoad) · 保険の保留 (insHoldLoad) · 「外す」の規則 (dropLoadView39) 読めない = 空にしない — 赤 1 行 · 覚えない · 一部 = 件数 · 404 · 読めた時 = 前と同じ · dropSave (dropLoad) そのまま · r94 で戻すと v0.49.6.38 と同じ',[html]],
   ['v49638.js','v0.49.6.38 — R93 (REQ-28 이어서 · 決定 #52): readLcJson 読めない = 黙らない — S/I 推薦 (支払期限 · L/C 原文合わせ · 行の照合) 赤 1 行 + 「もう一度読む」 · S/I タブ 試験の行 赤 1 行 · 根拠の窓 赤 1 行 (「分かりません」 と別) · 404 · 読めた時 = 前と同じ · r93 で戻すと v0.49.6.37 と同じ',[html]],
