@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.35']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.36']],
+  ['v49636.js','v0.49.6.36 — R91 (決定 #52 · #20): OBL 原本の通数 = 欄の名前 (NUMBER & SEQUENCE OF ORIGINAL B(S)/L · NO. OF ORIGINAL) の後ろ · 下 2 行 (同じ列 · 24pt) の 「1/THREE」 「THREE/3」 「THREE (3)」 → 総通数 (違う = ✗ 「原本 n 通 — B/L の欄は m 通」) · 欄なし = 前の読み方 · r91 で戻すと v0.49.6.35 と同じ',[html]],
   ['v49635.js','v0.49.6.35 — R87C REQ-34 · REQ-35: FD タブ 左の書類の選択に FD 本体 ({IV}_FD.pdf · fdFiles · 仮は出さない) = 部品の後 · TO BANK の前 · 新しい順 · FD チェックの前も · 他のタブ = 前と同じ · r87c で戻すと v0.49.6.34 と同じ',[html]],
   ['v49634.js','v0.49.6.34 — R87B REQ-33: 保険 Goods の 「L/C NO. 番号」 の後に 「… DATED ON 日」 = 同じ行を長い方に (L/C NO. 1 行 · 場所そのまま · map 2 行) · 番号の違う L/C · PO · 品目の行 = 前と同じ · r87b で戻すと v0.49.6.33 と同じ',[html]],
   ['v49633.js','v0.49.6.33 — R87 決定 #66 D-52 ① ②: 支払区分 L/C + 判読なし = B/L チェック 赤 「L/C がまだ読み取られていません」 (対象外 0 · T/T = 対象外のまま) · L/C を読めない · 判読なし = ACL 照合 · B/L 照合 · FD タブ · FD チェック の一番上に 1 行 + L/C の行 0 · lcNoOf = MT710 の :21 · r87 で戻すと v0.49.6.32 と同じ',[html]],
