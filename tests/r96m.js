@@ -9,6 +9,6 @@ const PAIRS = [
   ["async function siDeadlineApply(id, res){ const ng={e:''}; await siDeadlineApply0(id, res, ng); try{ await siLineApply71(id, res, ng); }catch(e){} try{ await siBl96Run(id, res); }catch(e){}   /* v0.49.6.46 (R96M): L/C の B/L 要件 (原帳) を sino 1 に */", "async function siDeadlineApply(id, res){ const ng={e:''}; await siDeadlineApply0(id, res, ng); try{ await siLineApply71(id, res, ng); }catch(e){}"],
   ["+fixHead+drop71+siBl96Html(id)+t+meta+", "+fixHead+drop71+t+meta+"],
   ["(E.sinos[k]=E.sinos[k]||{})[cn]=el.value; }); siPills(id); siBl96Ref(id); }); });", "(E.sinos[k]=E.sinos[k]||{})[cn]=el.value; }); siPills(id); }); });"]];
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96k').html(String(h));   /* v0.49.6.47 (R96K): R96K 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 const fn = src => typeof src!=='string'?src:html(src);
 module.exports = {PAIRS, html, fn};

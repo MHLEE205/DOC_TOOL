@@ -8,7 +8,7 @@
    (f) 화면 — 표 위 1 칸 (siBl96Html) · 입력마다 다시 (siBl96Ref) · 推薦 뒤 (siDeadlineApply) 1 줄 · 使い方 m36
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96k').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.47 (R96K): R96K 바뀜 먼저 되돌림 */
 const R=require('./r96m');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
