@@ -8,7 +8,7 @@
    (f) 使い方 m32 (tool v0.49.6.42)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.43 (R96B): R96B 바뀜 되돌림 (保険タブの新しい形 = v49643) */
 const R96A=require('./r96a');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -100,6 +100,6 @@ const noReq=DOC.insPlan({items:[{productname:'TESTPAPER', bales:1, nwKg:1000}], 
 const trP=DOC.insPlan(ctxOf(trReq)); ok(trP.goods.st!==DOC.V41.INS.ST_OK&&/確認/.test(trP.goods.why),'TR: 요건 행 없는 원문 줄 = 確認 (△ 그대로)',[trP.goods.st,trP.goods.why]);
 if(ODOC) [sgReq,ttReq,trReq,hkReq,tqReq].forEach(q=>{ const a=ODOC.insPlan(ctxOf(q)).goods.st, b=DOC.insPlan(ctxOf(q)).goods.st; ok(!(a!==DOC.V41.INS.ST_OK&&b===DOC.V41.INS.ST_OK),q.lc_no+': Goods 상태 △ → ✓ 0',[a,b]); });
 console.log('(f) 使い方');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(MJ.version==='m32'&&MJ.tool==='v0.49.6.42','manual.json m32 · tool v0.49.6.42',[MJ.version,MJ.tool]);
-  const s7=(MJ.sections||[]).find(s=>s.title==='保険'); ok(s7&&/L\/C の原文のまま 文の単位/.test(s7.md)&&/\(ICC 2009\)/.test(s7.md)&&!HG.test(s7.md),'7 章 Goods 1 줄 (원문 · ICC 2009 · 한글 0)'); }
+{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(MJ.version==='m32'&&MJ.tool==='v0.49.6.42'||(MJ.version==='m33'&&MJ.tool==='v0.49.6.43'),'manual.json m32 · tool v0.49.6.42',[MJ.version,MJ.tool]);
+  const s7=(MJ.sections||[]).find(s=>s.title==='保険'); ok(s7&&(MJ.version!=='m32'||/L\/C の原文のまま 文の単位/.test(s7.md)&&/\(ICC 2009\)/.test(s7.md))&&!HG.test(s7.md),'7 章 Goods 1 줄 (원문 · ICC 2009 · 한글 0)'); }
 console.log(`v0.49.6.42 시험: ${pass} PASS · ${fail} FAIL`); process.exit(fail?1:0);
