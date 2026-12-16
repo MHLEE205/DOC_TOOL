@@ -5,7 +5,7 @@
    (c) 부르는 곳 6 곳 — blFormFor · reqAfter (reqHtml) · insTabAfter · flowReqAdd · fdcRun · gcRun (生成直後) 각 1 항목 + lcTextOf
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r93').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.38 (R93): R93 바뀜 되돌림 */
 const R92=require('./r92');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

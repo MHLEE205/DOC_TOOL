@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.37']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.38']],
+  ['v49638.js','v0.49.6.38 — R93 (REQ-28 이어서 · 決定 #52): readLcJson 読めない = 黙らない — S/I 推薦 (支払期限 · L/C 原文合わせ · 行の照合) 赤 1 行 + 「もう一度読む」 · S/I タブ 試験の行 赤 1 行 · 根拠の窓 赤 1 行 (「分かりません」 と別) · 404 · 読めた時 = 前と同じ · r93 で戻すと v0.49.6.37 と同じ',[html]],
   ['v49637.js','v0.49.6.37 — R92 (REQ-28 · 決定 #52): reqLoad 読めない = 覚えない (S.reqErr · 2 回目に読む · 404 = null のまま) · FD チェック 上に赤 1 行 「…「FD チェック」を押してください」 + 文言の行 = 不明 1 行 · 呼ぶ所 6 か所 · lcTextOf · BL_ENGINE v0.12 · r92 で戻すと v0.49.6.36 と同じ',[html]],
   ['v49636.js','v0.49.6.36 — R91 (決定 #52 · #20): OBL 原本の通数 = 欄の名前 (NUMBER & SEQUENCE OF ORIGINAL B(S)/L · NO. OF ORIGINAL) の後ろ · 下 2 行 (同じ列 · 24pt) の 「1/THREE」 「THREE/3」 「THREE (3)」 → 総通数 (違う = ✗ 「原本 n 通 — B/L の欄は m 通」) · 欄なし = 前の読み方 · r91 で戻すと v0.49.6.35 と同じ',[html]],
   ['v49635.js','v0.49.6.35 — R87C REQ-34 · REQ-35: FD タブ 左の書類の選択に FD 本体 ({IV}_FD.pdf · fdFiles · 仮は出さない) = 部品の後 · TO BANK の前 · 新しい順 · FD チェックの前も · 他のタブ = 前と同じ · r87c で戻すと v0.49.6.34 と同じ',[html]],
