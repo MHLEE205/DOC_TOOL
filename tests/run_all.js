@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.58']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.59']],
+  ['v49659.js','v0.49.6.59 — R96U (ミツナリ M-56 · #111): MITSUNARI S/I 確認 — S/I タブの一番上 「ミツナリ S/I 確認」（待ち · OK · NG n · 要目視 n · 確認し直し待ち · 動いていません）· 推薦を開くと自動で依頼（AI相談 と同じ _actions/ask · kind si_check · 門番 guardAsk そのまま）· 結果 = _actions/si_check/ を読むだけ · 「COMPASS に書き込む」 の確認の窓に同じ結果（siWrite0 1 か所 · 止めない）· 使い方 m48 · r96u で戻すと v0.49.6.58 と同じ',[html]],
   ['v49658.js','v0.49.6.58 — R96X (형님 #115 · ミツナリ M-50 · M-62): L/C の Amend（46B · 47B）を 46A · 47A に反映（削除 = 行なし · 変更 = 新しい文 · 読めない文 = 不明の行）· 47A の船会社 禁止 · PACKING · 船積前検査 = 鍵なしの行 · 書き込み関数の変わり 0 · 使い方 m47 · r96x で戻すと v0.49.6.57 と同じ',[html]],
   ['v49657.js','v0.49.6.57 — R96Y (ミツナリ M-57 · 直すこと 6): ACL ✓ の根拠 (① 本登録メール · ② 乙仲の「本登録済」 · ③ 後の段階 · ④ B/L Draft 訂正 · メールの日時 · 送り手 · 件名 · フォルダ · 下書き · rcp@ CC · この画面だけ) — 印の説明の後ろ · ACL タブの一番上 · 判定は前と同じ · 書き込み関数の変わり 0 · 使い方 m46 · r96y で戻すと v0.49.6.56 と同じ',[html]],
   ['v49656.js','v0.49.6.56 — R96T (決定 #110 · #111): MITSUNARI 送付前確認 — FD タブの上に 「ミツナリ確認」 (待ち · OK · NG n · 要目視 n · 動いていません) · FD を開くと自動で依頼 (AI相談 と同じ _actions/ask · kind pre_send · 門番 guardAsk そのまま) · 船積書類送付 の下書き前に OK でなければ理由を聞く (pre_send_over 記録 · 止めきらない) · 書き込み関数の変わり = mailDraftBuild 1 行 (許可行) · 使い方 m45 · r96t で戻すと v0.49.6.55 と同じ',[html]],

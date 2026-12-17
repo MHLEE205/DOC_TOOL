@@ -8,7 +8,7 @@
    (e) 使い方 m47 (8 · 8-3 장 · 한글 0)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96u').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.59 (R96U): R96U 바뀜 되돌림 (새 시험 = v49659.js) */
 const R=require('./r96x');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -105,7 +105,7 @@ console.log('(d) Amend · M-50 없는 L/C = 옛 판과 같음');
   eq(JSON.stringify(DOC.blLedger96(LC,{}).units),JSON.stringify(D0.blLedger96(LC,{}).units),'B/L 원장 (blLedger96) = 이 가짜 L/C 의 B/L 항목은 Amend 밖 → 같음'); }
 
 console.log('(e) 使い方 m47');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m47'&&M.tool==='v0.49.6.58','manual.json m47 · tool v0.49.6.58',[M.version,M.tool]);
+{ const M=require('./r96u').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m47'&&M.tool==='v0.49.6.58','manual.json m47 · tool v0.49.6.58',[M.version,M.tool]);
   const s8=M.sections.find(x=>x.id==='8'), s83=M.sections.find(x=>x.id==='8-3');
   ok(s8&&/Amend（訂正電文の 46B · 47B）/.test(s8.md)&&/船積前の検査/.test(s8.md)&&!/まだ TOOL の行がありません/.test(s8.md),'8 장 = Amend 반영 · 47A 새 행 (옛 「まだ TOOL の行がありません」 없음)');
   ok(s83&&/NG = L\/C の字が書類に無い · 数字 · 綴りが違う時だけ/.test(s83.md)&&/OK にはしません/.test(s83.md),'8-3 장 = NG · 要目視 기준');
