@@ -9,7 +9,7 @@
    (f) 근거 없는 줄 (#81 D-64 ②): KC1 꼴 「AS PER SALES CONTRACT NO. {이번 PO}」 · DT2 꼴 「SPECIFICATION DETAILS AS PER THE CONTRACT NO. …」 = 계속 빠짐
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96t').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.56 (R96T): R96T 바뀜 되돌림 (새 시험 = v49656.js) */
 const R=require('./r96e');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -25,7 +25,7 @@ ok(/<title>LEENAI D-00 書類ツール v0\.49\.6\.55<\/title>/.test(HTML)&&(HTML
 ok(/✦ Powered by LEENAI Automation System/.test(HTML),'푸터 ✦');
 ok(!!OLD&&R.html(HTML)===OLD,'r96e 로 되돌리면 v0.49.6.54 (858f7a7) 와 바이트 같음');
 ok(!HG.test(R.PAIRS.map(p=>p[0]).join('')),'바뀐 줄 한글 0 (주석 · 화면 글 = 일본어)');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m44'&&M.tool==='v0.49.6.55','manual.json m44 · tool v0.49.6.55');
+{ const M=require('./r96t').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m44'&&M.tool==='v0.49.6.55','manual.json m44 · tool v0.49.6.55');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m44 → m43 = 858f7a7 manual.json 과 같음'); const s4=M.sections.find(x=>String(x.md).indexOf(R.SENT)>=0);
   ok(!!s4&&!HG.test(R.SENT)&&R.KEYS.every(k=>s4.keys.indexOf(k)>=0),'使い方 S/I 장 1 문장 (直前 S/I · XX) · keys · 한글 0'); }
 const A=OLD?fnMap(OLD):{}, B=fnMap(HTML);

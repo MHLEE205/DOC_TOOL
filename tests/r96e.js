@@ -71,10 +71,10 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.54', date:'2026-12-17',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96t').html(String(h));   /* v0.49.6.56 (R96T): R96T 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m44 → m43 (4 장 S/I 1 문장 · keys 3) */
 const SENT='この銀行が初めての契約（前回 S/I がない）は、同じバイヤーの直前の S/I（他の銀行）と L/C で見比べます（灰色の「同じバイヤーの直前 S/I（他行）…」の行）。行の中の「XX」（重量 · 個数などの数字の置き場）は、前回 · 直前の S/I の同じ所の数字（または XX）と同じと見ます（語 · 順が違えば外します）。', KEYS=['直前','他行','XX'];
-const r96eM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m44') return j; j.version='m43'; j.tool='v0.49.6.54';
+const r96eM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96t').manual(m)));   /* v0.49.6.56 (R96T): m45 → m44 먼저 */ if(j.version!=='m44') return j; j.version='m43'; j.tool='v0.49.6.54';
   (j.sections||[]).forEach(x=>{ if(String(x.md||'').indexOf(SENT)<0) return; x.md=x.md.split(SENT).join('');
     const k=(x.keys||[]).findIndex((v,i)=>KEYS.every((w,t)=>x.keys[i+t]===w)); if(k>=0) x.keys.splice(k,KEYS.length); });
   return j; };

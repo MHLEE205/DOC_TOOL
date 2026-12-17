@@ -104,7 +104,7 @@ const openTab=async(w,iv,tab)=>{ w.eval("openIv('"+iv+"','"+tab+"')"); await X.u
   const body=w.document.getElementById('dtIvBody'), t=body?body.textContent:'', h=body?body.innerHTML:'';
   ok(/呈示期限（予定）\d{1,2}\/\d{2}（ETD \+ 10 日 · 社内 \d{1,2}\/\d{2}）/.test(t),'(g) 화면 FD 탭 맨 위 = 呈示期限（予定）(ETD + 10 日 · 社内)',t.slice(0,300));
   ok(t.indexOf('呈示期間が短い（10 日）')>=0,'(b) 화면 노랑 이유 1 줄');
-  const sec=body&&body.querySelector('section'); ok(!!sec&&!!sec.firstElementChild&&sec.firstElementChild.classList.contains('v495-pres'),'FD 탭 맨 위 1 줄 (section 첫 칸)');
+  const sec=body&&body.querySelector('section'); const f0=sec&&sec.firstElementChild, f1=f0&&f0.id==='ps96'?f0.nextElementSibling:f0;   /* v0.49.6.56 (R96T): 맨 위 = 「ミツナリ確認」 카드 (L/C) → 그 다음 */ ok(!!f1&&f1.classList.contains('v495-pres'),'FD 탭 맨 위 1 줄 (section 첫 칸 · ミツナリ確認 다음)');
   ok(!HG.test(t),'K4 한글 0 (FD 탭)'); ok(!K3.test(t.replace(/FD_DATA/g,'')),'K3 내부 글자 0',t.match(K3)); ok(!/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test((h.match(/<div class="v495-pres"[\s\S]*?<\/div><\/div>/)||[''])[0]),'K6 12 px 미만 0');
   /* (i) T/T 계약 = 표시 0 */
   await openTab(w,IVT,'fd'); const tT=(w.document.getElementById('dtIvBody')||{}).textContent||''; ok(!!tT&&!/呈示/.test(tT),'(i) 화면 T/T 계약 FD 탭 = 呈示 0');

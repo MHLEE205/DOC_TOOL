@@ -139,6 +139,9 @@ function fakeFetch(W){
       if((m=p.match(/^\/items\/([^/]+)\/content$/))&&W.versions&&W.versions[m[1]]) return res(200,{items:W.versions[m[1]][0].items});   // 今の版 = ファイルの中身
       if((m=p.match(/^\/items\/([^/]+)\/versions\/([^/]+)\/content$/))){ if(W.versions&&W.versions[m[1]]&&W.versions[m[1]][0].id===m[2]) return res(400,{error:{code:'invalidRequest'}});   // 実際と同じ: 今の版は versions で読めない
         const v=W.versions&&(W.versions[m[1]]||[]).find(x=>x.id===m[2]); return v?res(200,{items:v.items}):res(404,{}); }
+      /* v0.49.6.56 (R96T): ミツナリ確認の結果 (_actions/pre_send/) — 前の試験 = 今の FD で OK (下書きの前の理由の窓を出さない) · W.psAuto=false で 無し · W.sp に置けばそれ */
+      if((m=p.match(/^\/root:\/(.*_actions\/pre_send):\/children/))&&!W.sp[m[1]]&&W.psAuto!==false&&W.__w){ let S0=null; try{ S0=W.__w.eval('S'); }catch(e){} return res(200,{value:((S0&&S0.bk)||[]).map(b=>({name:String(b.cr49f_invoice_no||'').toUpperCase()+'_20991231-235959.json', file:{}}))}); }
+      if((m=p.match(/^\/root:\/.*_actions\/pre_send\/([A-Z0-9\-]+)_20991231-235959\.json:\/content/))&&W.content[p.slice(7).replace(/:\/content.*$/,'')]==null&&W.psAuto!==false&&W.__w){ let x=null; try{ x=W.__w.eval('psCtx')(m[1]); }catch(e){} const fd=x&&x.fd; return fd?res(200,null,JSON.stringify({verdict:'ok', counts:{ok:1}, items:[{status:'ok'}], fd:{name:fd.name, size:fd.size}, at:'2026-12-17T00:00:00+09:00', prompt_version:'ps_v1'})):res(404,{}); }
       if((m=p.match(/^\/root:\/(.*):\/children/))){ const k=W.sp[m[1]]; return k?res(200,{value:clone(k)}):res(404,{}); }
       if((m=p.match(/^\/root:\/(.*):\/content/))){ const t=W.content[m[1]]; return t!=null?res(200,null,t):res(404,{}); }
       if(/^\/root\/search\(q='mail_docstaff'\)/.test(p)) return res(200,{value:[{id:'mail1',name:'mail_docstaff_test.csv',size:10,lastModifiedDateTime:'2026-11-14T00:00:00Z',parentReference:{path:'/drives/DRV/root:/古紙/-. AI 活用/D-00/ACL_bench/_input'},file:{}}]});
@@ -161,7 +164,9 @@ async function page(W, opt){
   if(W.fdEngine===undefined&&/const FD_ENGINE = /.test(HTML)) W.fdEngine=ENG.fdBytes(HTML);   // v0.21
   if(W.blEngine===undefined&&/const BL_ENGINE = /.test(HTML)) W.blEngine=ENG.blBytes(HTML);   // v0.12   // v0.3: 고정한 엔진 원문 (sha256 확인됨) — null 이면 읽기 실패 시험
   const dom=new JSDOM(h,{url:'https://mhlee205.github.io/DOC_TOOL/'+(opt.url||''),runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
-    w.__W=W; w.fetch=fakeFetch(W); if(!w.crypto||!w.crypto.subtle) Object.defineProperty(w,'crypto',{value:nodeCrypto.webcrypto}); w.confirm=w.alert=w.prompt=()=>{ throw new Error('confirm/alert 호출됨'); };
+    w.__W=W; W.__w=w; w.fetch=fakeFetch(W);
+    /* v0.49.6.56 (R96T): FD 本体が無い (zip など) = ミツナリ確認の理由の窓 — 前の試験は 理由 「TEST」 で進む (W.psReason=false で 窓のまま) */
+    w.addEventListener('DOMContentLoaded',()=>{ new w.MutationObserver(()=>{ const i=w.document.getElementById('ps96Why'); if(i&&!i.__done&&W.psReason!==false){ i.__done=1; i.value=W.psReason||'TEST'; setTimeout(()=>{ const g=w.document.getElementById('ps96Go'); if(g) g.click(); },0); } }).observe(w.document.documentElement,{childList:true,subtree:true}); }); if(!w.crypto||!w.crypto.subtle) Object.defineProperty(w,'crypto',{value:nodeCrypto.webcrypto}); w.confirm=w.alert=w.prompt=()=>{ throw new Error('confirm/alert 호출됨'); };
     w.open=(u)=>{ W.opened.push(u); return null; }; Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async t=>{ W.copied=t; }}});
     /* v0.7: 最初の画面は 今日やること — v0.6 までの試験は 前の現況板 (doc_tool_board · 既定 Invoice 別) で開く (opt.first なら何も入れない = 本当の最初の画面) */
     const L=Object.assign({},opt.ls||{}); if(!opt.first&&L.doc_tool_board_v7===undefined) L.doc_tool_board_v7=L.doc_tool_board||'iv';
