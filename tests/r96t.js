@@ -31,9 +31,9 @@ const PAIRS = [
   "/* ══ v0.19 業者メールの下書き — 組み立て (マスター · メール · COMPASS) → 確認の窓 → Outlook 下書き (送らない) ══ */\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96y').html(String(h));   /* v0.49.6.57 (R96Y): R96Y 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m45 → m44 (8-3 절 · 8-1 첫 줄) */
 const NEW81="FD タブの上（「ミツナリ確認」の下）に 呈示期限の 1 行が出ます", OLD81="FD タブの一番上に 呈示期限の 1 行が出ます";
-const r96tM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m45') return j; j.version='m44'; j.tool='v0.49.6.55';
+const r96tM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96y').manual(m)));   /* v0.49.6.57 (R96Y): m46 → m45 먼저 */ if(j.version!=='m45') return j; j.version='m44'; j.tool='v0.49.6.55';
   j.sections=(j.sections||[]).filter(x=>x.id!=='8-3'); (j.sections||[]).forEach(x=>{ if(x.id==='8-1') x.md=String(x.md||'').split(NEW81).join(OLD81); }); return j; };
 module.exports = {PAIRS, NEW81, OLD81, html, manual:r96tM};
