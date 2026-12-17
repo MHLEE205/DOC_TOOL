@@ -55,9 +55,9 @@ const PAIRS = [
   "  body=aclNg40(r.iv)+body;   /* v0.49.6.40 (R95): この TOOL の ACL 照合結果を読めなかった = 赤 1 行 (一番上) */\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96x').html(String(h));   /* v0.49.6.58 (R96X): R96X 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m46 → m45 (5 장 1 줄 · keys 2) */
 const NEW5="- ACL が ✓ の時、印にマウスを乗せた説明と ACL タブの一番上に「✓ の根拠」が出ます（① 本登録メール · ② 乙仲の「本登録済」メール · ③ 後の段階 · ④ B/L Draft で訂正済み）。メールなら 日時 · 送り手 · 件名 · フォルダ（受信トレイ · 送信済み · 下書き）· 結んだ番号が出ます。「この画面だけ（自分のメールボックス · rcp@ CC なし）」と赤で出た時 = ほかの人の画面では ✓ にならないかもしれません。違うと思ったら この画面を写して 知らせてください。\n";
-const r96yM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m46') return j; j.version='m45'; j.tool='v0.49.6.56';
+const r96yM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96x').manual(m)));   /* v0.49.6.58 (R96X): m47 → m46 먼저 */ if(j.version!=='m46') return j; j.version='m45'; j.tool='v0.49.6.56';
   (j.sections||[]).forEach(x=>{ if(x.id==='5'){ x.md=String(x.md||'').split(NEW5).join(''); x.keys=(x.keys||[]).filter(k=>k!=='根拠'&&k!=='この画面だけ'); } }); return j; };
 module.exports = {PAIRS, NEW5, html, manual:r96yM};

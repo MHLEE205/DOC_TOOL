@@ -6,7 +6,7 @@
    (d) 메일 읽는 칸 = parentFolderId · isDraft (loadHon · loadTodoMail) — 거르기 · 판정에는 안 씀 (원인 확정 뒤 = 고칠 것 0 · 7)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96x').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.58 (R96X): R96X 바뀜 되돌림 (새 시험 = v49658.js) */
 const R=require('./r96y');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -22,7 +22,7 @@ ok(/<title>LEENAI D-00 書類ツール v0\.49\.6\.57<\/title>/.test(HTML)&&(HTML
 ok(/✦ Powered by LEENAI Automation System/.test(HTML),'푸터 ✦');
 ok(!!OLD&&R.html(HTML)===OLD,'r96y 로 되돌리면 v0.49.6.56 (8bf3d86) 와 바이트 같음');
 ok(!HG.test(R.PAIRS.map(p=>p[0]).join('')),'바뀐 줄 한글 0 (주석 · 화면 글 = 일본어)');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m46'&&M.tool==='v0.49.6.57','manual.json m46 · tool v0.49.6.57');
+{ const M=require('./r96x').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m46'&&M.tool==='v0.49.6.57','manual.json m46 · tool v0.49.6.57');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m46 → m45 = 8bf3d86 manual.json 과 같음');
   const s=M.sections.find(x=>x.id==='5'); ok(!!s&&/✓ の根拠/.test(s.md)&&/この画面だけ/.test(s.md)&&!HG.test(JSON.stringify(s))&&s.keys.indexOf('根拠')>=0,'使い方 5 장 ✓ の根拠 (한글 0)'); }
 const A=OLD?fnMap(OLD):{}, B=fnMap(HTML);
