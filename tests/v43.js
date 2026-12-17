@@ -11,7 +11,7 @@ console.log('버전 · 푸터');
 ok(/<title>LEENAI D-00 書類ツール v0\.4[3-9](?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.4[3-9](?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.43 · 푸터');
 
 console.log('D1 버튼 · 자동 0');
-ok((HTML.match(/fdcRun\(/g)||[]).length===2&&/data-fdc/.test(fnSrc('fdcHtml'))&&/fdcRun\(b\.dataset\.fdc\)/.test(HTML),'FD チェック = 버튼에서만 (fdcRun 부르는 곳 1 + 정의 1)');
+{ const H65=require('./r96s').html(HTML);   /* v0.49.6.65 (R96S · #108): FD タブを開くと 自動 (fdAuto65 · 鎖 0) — 새 규칙 = v49665.js · 여기는 R96S 를 되돌린 꼴 */ ok((H65.match(/fdcRun\(/g)||[]).length===2&&/data-fdc/.test(fnSrc('fdcHtml'))&&/fdcRun\(b\.dataset\.fdc\)/.test(H65),'FD チェック = 버튼에서만 (fdcRun 부르는 곳 1 + 정의 1)'); }
 ok(/_FD\(\?:\[ _\]\?/.test(fnSrc('fdcRun'))&&/TO\[ _\]\?BANK/.test(fnSrc('fdcRun')),'대상 = {IV}_FD.pdf · 없으면 TO BANK');
 ok(/fdcHtml\(r\.iv\)/.test(fnSrc('fdTabHtml')),'FD 탭에 「FD チェック」');
 const run=fnSrc('fdcRun'); ok(!/spPut|dvWrite|graphMail|siWrite/.test(run)&&/chainUpdate\(iv, 'fd'/.test(run),'쓰기 = 鎖 fd 열 (chainUpdate) 만 · Invoice 폴더 · COMPASS · 메일 0');

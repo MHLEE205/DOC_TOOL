@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.64']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.65']],
+  ['v49665.js','v0.49.6.65 — R96S (決定 #108 · #109 · #17 · #47): 送付済み Invoice — 検索で 「開く」（表に無い · 古い · 送付済み）· ブッキング番号 · 「送付済みも表示」（既定 切 · 60 日 · 要対応 0）· 「送付後の再確認（参考）」 · FD タブを開くと FD チェック 自動（鎖 0 · oblRun 0）→ 鍵のない要件 AI 自動（同じ問い = この PC の答え · ai_cost）· 쓰기 함수 변경 0 · r96s で戻すと v0.49.6.64 と同じ',[html]],
   ['v49664.js','v0.49.6.64 — R96X2 (ミツナリ M-70 · M-75 · M-76 · M-79 · M-80 · M-81 · #52): lcSec 多部分 L/C (MT700 + 701 の 45A · 46A · 47A · 49G · 49H を順に) · split47_64 · B/L チェック 代理店 (欄あり ✓ · 欄なし ? AI · AI 2 回なし ✗) · insNoLocate64 · DEPO 前回スレッドに返信 · genCheck fixed = D03_OWN · 쓰기 함수 변경 0 · r96x2 で戻すと v0.49.6.63 と同じ',[html]],
   ['v49663.js','v0.49.6.63 — R96R (ミツナリ M-51 · M-52 · M-69 · #52): FD 原帳 47A 「EXCEPT TELEX · SURRENDERED · SWB」 = B/L の形 (OBL = B/L にも · 形が分からない = 厳しい方) · SPLIT47 「NO.」 = 値の形だけ切らない · 必要書類リスト 「PLUS 3 COPIES」 · 「ALL SHIPPING DOCUMENTS EXCEPT BL」 = B/L 以外 · 쓰기 함수 변경 0 · r96r で戻すと v0.49.6.62 と同じ',[html]],
   ['v49662.js','v0.49.6.62 — R96X1 (ミツナリ M-66 · M-70 · M-71 · M-75): FD 原帳 ③ NET ≦ GROSS (PL · B/L · ACL エンジンと同じ規則 · 丸めの差も ✗) · B/L 船社代理店 AI 「無い」 = ✗ · S/I 確認 card.mail = Deposit メール · 生成直後 Deposit ↔ Invoice · 쓰기 함수 변경 0 · r96x1 で戻すと v0.49.6.61 と同じ',[html]],

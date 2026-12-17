@@ -8,7 +8,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96s').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.65 (R96S): R96S 바뀜 되돌림 (새 시험 = v49665.js) */
 const R=require('./r96x2');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -109,7 +109,7 @@ ok(B['doc-app:gcRun'].indexOf("ownForm:(typeof cw.d03GenericForm==='function'&&t
 { const f3=path.join(__dirname,'../../Shipping_Document/index.html'); if(fs.existsSync(f3)){ const t=fs.readFileSync(f3,'utf8'), m=t.match(/const D03_OWN_FORM=\[[^\]]*\];\s*function d03GenericForm\(c\)\{[^}]*\}/); ok(!!m,'D-03 에 D03_OWN_FORM · d03GenericForm (옆 레포)'); if(m){ const L=new Function(m[0]+';return [d03GenericForm, D03_OWN_FORM];')(); ok(L[1].length>0&&L[1].every(x=>L[0](x)===false)&&L[0]('TEST_NEW')===true,'D-03 d03GenericForm: 一覧の業者 = 専用の判 · 一覧に無い = 未登録の判'); } } else console.log('  (D-03 레포 없음 — 대조 생략)'); }
 
 console.log('(f) 使い方 m52');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(M);
+{ const M=require('./r96s').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.65: m53 → m52 */
   ok(M.version==='m52'&&M.tool==='v0.49.6.64','manual.json m52 · tool v0.49.6.64',[M.version,M.tool]);
   ok(!HG.test(t),'매뉴얼 한글 0'); ok(/船社の代理店（L\/C 原文）/.test(t)&&/MT701/.test(t)&&/全員に返信/.test(t)&&/保険のファイル（\{IV\}_1POL\.pdf/.test(t)&&/L\/C の文言で作る判/.test(t),'매뉴얼 6 · 8 · 8-2 · 9-2 줄');
   const m0=R.manual(M); ok(m0&&m0.version==='m51','r96x2.manual → m51 (22f0bea)'); }
