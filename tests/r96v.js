@@ -59,7 +59,7 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.59', date:'2026-12-17',\n  desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96w').html(String(h));   /* v0.49.6.61 (R96W): R96W 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m49 → m48 (9-2 절 뺌 · 0 장 탭 목록의 「DEPO · 」 뺌) */
 const r96vM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m49') return j; j.version='m48'; j.tool='v0.49.6.59'; j.date='2026-12-17'; j.sections=(j.sections||[]).filter(x=>x.id!=='9-2');
   (j.sections||[]).forEach(x=>{ if(typeof x.md==='string') x.md=x.md.split('（通関 · ACL · DEPO · B/L Draft').join('（通関 · ACL · B/L Draft'); }); return j; };

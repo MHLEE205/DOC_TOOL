@@ -2,7 +2,7 @@
    J1 APPLICANT = :50 회사 이름 · J2 보험 날짜 · J3 번호 줄 · FREE TIME △ · L/C 가 안 구한 줄 △ · J4 · J5 ✗ 그대로 · J6 B/L 형태 · T2 엔진 고정 · T4 별지 AI · L1 · L2 학습 (누구나 · 기록 · 알림 · 되돌리기) · v0.43 ↔ v0.44 바뀐 함수 */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96w').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.61 (R96W · #114): blChkAi の 頁 · 形 = 別の問い (prompts/bl_pages.md) → この古い試験は R96W を戻した形で (新しい試験 = v49661.js) */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const fnSrc=n=>{ const i=HTML.indexOf('function '+n+'('); if(i<0) return ''; const r=HTML.slice(i+10).search(/\n(?:async )?function |\n\/\*|\nconst |\nS\./); return HTML.slice(i, r<0?undefined:i+10+r); };

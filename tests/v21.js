@@ -3,7 +3,7 @@
    키 있음 = 2 회 · 저장본 _fd_ai/{sha256}.json · 비용 기록 · 저장본 있으면 다시 안 부름) · ③-4 今日やること 배지 (회색) · ③-5 誤検知 기록 · 관리자 실적표 · ③-6 ACL · B/L · S/I 試験 줄 (같은 모양) · 쓰기 문지기 */
 const fs=require('fs'),path=require('path'),nodeCrypto=require('crypto');
 const X=require('./fake'), ENG=require('./engine'), R=require('./acl_fx/pdfread'), {mkPdf}=require('./bl_fx/draft');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE0=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96w').html(fs.readFileSync(HFILE0,'utf8')), HFILE=path.join(require('os').tmpdir(),'dt_v21_r96w_'+process.pid+'.html'); fs.writeFileSync(HFILE, HTML); process.on('exit',()=>{ try{ fs.unlinkSync(HFILE); }catch(e){} });   /* v0.49.6.61 (R96W · #111): TO BANK の AI 判別 = 呼ばない (fdTbAi) → この古い試験は R96W を戻した形で (新しい試験 = v49661.js) */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

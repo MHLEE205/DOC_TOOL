@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.60']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.61']],
+  ['v49661.js','v0.49.6.61 — R96W (형님 #114): TOOL 内 AI の問い = 1 回 1 仕事 · その書類の字だけ · 答え = 引用 (字で確かめる) · 基準 + 実際の見逃し例 (M-001 · M-003 · M-004) · 原文 = prompts/*.md (判 · sha256) · FD チェック 鍵のない要件 = 書類ごとに 1 回 · B/L スキャン = 文言 と 頁 · 形 を別の問い · TO BANK の AI 判別 = 呼ばない (#111) · 쓰기 함수 = fdInsAi 변경 0 · blChkAi · blChkAtt 問いだけ · r96w で戻すと v0.49.6.60 と同じ',[html]],
   ['v49660.js','v0.49.6.60 — R96V (형님 #113): DEPO タブ = 「この Invoice の Deposit 依頼」 1 行（未依頼 · 依頼中 · 番号受領 · 番号が変わっています · S/I と違う = 赤）+ 「下書きを作る」 1 つ · 詳細 = 段階 · LG · フォルダ · 下書き = 前回 実際に送った Deposit 依頼の形（宛先 · 件名 · 本文）· 添付 = {IV}_DOC DRAFT（名前のまま）· DPS No. · 書き込み関数の変わり 0 · 使い方 m49 · r96v で戻すと v0.49.6.59 と同じ',[html]],
   ['v49659.js','v0.49.6.59 — R96U (ミツナリ M-56 · #111): MITSUNARI S/I 確認 — S/I タブの一番上 「ミツナリ S/I 確認」（待ち · OK · NG n · 要目視 n · 確認し直し待ち · 動いていません）· 推薦を開くと自動で依頼（AI相談 と同じ _actions/ask · kind si_check · 門番 guardAsk そのまま）· 結果 = _actions/si_check/ を読むだけ · 「COMPASS に書き込む」 の確認の窓に同じ結果（siWrite0 1 か所 · 止めない）· 使い方 m48 · r96u で戻すと v0.49.6.58 と同じ',[html]],
   ['v49658.js','v0.49.6.58 — R96X (형님 #115 · ミツナリ M-50 · M-62): L/C の Amend（46B · 47B）を 46A · 47A に反映（削除 = 行なし · 変更 = 新しい文 · 読めない文 = 不明の行）· 47A の船会社 禁止 · PACKING · 船積前検査 = 鍵なしの行 · 書き込み関数の変わり 0 · 使い方 m47 · r96x で戻すと v0.49.6.57 と同じ',[html]],
