@@ -7,7 +7,7 @@
    (e) 使い方 m43 (2-1 · 5-1 · 6 장 · 한글 0)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96e').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.55 (R96E): R96E 바뀜 되돌림 (새 시험 = v49655.js) */
 const R=require('./r96d');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -28,7 +28,7 @@ eq(R.PAIRS.length,15,'바뀐 곳 15 (엔진 고정 3 · LC_MSG_FILE · lcOrigOf 
   eq(ch,['doc-app:aclFetchCompass','doc-app:folderFromChildren','doc-app:siRecommend','doc-core:judgeIv','doc-core:lcOrigOf','doc-core:todoSignals'],'바뀐 함수 = judgeIv · todoSignals · lcOrigOf · aclFetchCompass · folderFromChildren · siRecommend 만'); eq(add,['doc-core:fdBody'],'새 함수 = fdBody 하나'); eq(gone,[],'없어진 함수 0');
   const W=['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','mailDraftBuild','mailDraftLog','blAiPut49'];
   const keys=Object.keys(A).filter(k=>{ const n=k.split(':')[1]; return W.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+{ const M=require('./r96e').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.55: m44 → m43 */
   ok(M.version==='m43'&&M.tool==='v0.49.6.54','manual.json m43 · tool v0.49.6.54');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m43 → m42 = 85f0ef7 manual.json 과 같음'); }
 
@@ -80,7 +80,7 @@ console.log('(d) ACL Master B/L · B/L Consignee (엔진)');
   const bl=git(C,'bl_bench.html',CS); if(bl){ ok(!/R1 はみ出しの続き/.test(bl)&&/CONS_OVF_MIN=2/.test(bl),'엔진 bl v0.13 — R1 없음 · Consignee 「*」 2 개부터'); } }
 
 console.log('(e) 使い方 m43');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+{ const M=require('./r96e').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.55: m44 → m43 */
   R.ADDS.forEach(a=>{ const x=M.sections.find(s=>s.title===a.title); ok(!!x&&a.lines.every(l=>x.md.split('\n').indexOf(l)>=0)&&JSON.stringify(x.keys.slice(-a.keys.length))===JSON.stringify(a.keys),'manual 「'+a.title+'」 줄 · keys'); ok(a.lines.every(l=>!HG.test(l)),'manual 「'+a.title+'」 한글 0'); }); }
 
 console.log(`v49654 pass ${pass} fail ${fail}`); process.exitCode=fail?1:0;

@@ -63,7 +63,7 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.53', date:'2026-12-17',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96e').html(String(h));   /* v0.49.6.55 (R96E): R96E 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m43 → m42 (2-1 · 5-1 · 6 장에 더한 줄 · keys) */
 const ADDS = [
  {
@@ -100,7 +100,7 @@ const ADDS = [
   ]
  }
 ];
-const r96dM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m43') return j; j.version='m42'; j.tool='v0.49.6.53';
+const r96dM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96e').manual(m)));   /* v0.49.6.55 (R96E): m44 → m43 먼저 */ if(j.version!=='m43') return j; j.version='m42'; j.tool='v0.49.6.53';
   ADDS.forEach(a=>{ const x=j.sections.find(s=>s.title===a.title); if(!x) return; x.md=x.md.split('\n').filter(l=>a.lines.indexOf(l)<0).join('\n');
     const t=x.keys.slice(-a.keys.length); if(a.keys.length&&JSON.stringify(t)===JSON.stringify(a.keys)) x.keys=x.keys.slice(0,-a.keys.length); });
   return j; };

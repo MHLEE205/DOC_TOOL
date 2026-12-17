@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.54']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.55']],
+  ['v49655.js','v0.49.6.55 — R96E (決定 #67 D-46 ① · #81 D-64 ① ② · #20 · #52 · R88 の仕上げ): S/I 推薦 前回 (同じ銀行) がない L/C 契約 = 同じバイヤーの直前 S/I (他行) と L/C で文の欄の行を照合 (lcPrevSiAlt · siAlt88 · siAltLoad88 · 表の前回欄 · 上限の形 には使わない) · 「XX」 = 数字 (または XX) の置き場 (xxRe55 · 前回の道も同じ規則 · 語 · 順はそのまま) · 根拠のない行 (KC1 · DT2 の形) は外れたまま · 書き込み関数の変わり 0 · 使い方 m44 · r96e で戻すと v0.49.6.54 と同じ',[html]],
   ['v49654.js','v0.49.6.54 — R96D (決定 #78 D-57 ③ · #79 D-58 · #80 D-63 · #84 D-67 · #52 · #20): 電文の保管 _MT{nnn}_n = 本 L/C · Amend でない (a1_bench v0.15 と同じ規則 1 つ) · FD あり = FD 本体だけ (FD タブ一覧そのまま) · ACL Master B/L = SCAC の形だけ 表記差 (acl_bench v0.30) · B/L 照合 Consignee R1 なし (bl_bench v0.13) · 書き込み関数の変わり 0 · 使い方 m43',[html]],
   ['v49653.js','v0.49.6.53 — R96P (決定 #105 · M-21 · #20 · #52): FD チェック 要件原帳 47A 「1/ 2/ 3/」 番号 · 「NO.04.PI-…」 で切らない · OR の値 = どれか 1 つ ✓ · 手数料文に書類要求 (MUST INDICATE · IN ENGLISH) = 行に残す · 括弧なしの書類の並び = 全部 · B/L 原帳 (led49) 同じ切り方 · 書き込み関数の変わり 0 · 使い方 m42',[html]],
   ['v49652.js','v0.49.6.52 — R96O1 (ミツナリ M-39 · M-38 · #52): L/C 要点 の古い表示 3 つ — 通数 DUPLICATE · TRIPLICATE · NON-NEGOTIABLE · 原本 2/3 (L/C 原文の語) · 32B 2 回 0 · 39A 許容 [object Object] 0 (±n% · +a% / −b% · 形が違う = 原文) · 47A 日本語の要約なし = 原文 + 「（原文）」 · 表示だけ · 書き込み関数の変わり 0 · 使い方 m41',[html]],
