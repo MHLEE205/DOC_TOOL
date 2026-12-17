@@ -35,5 +35,5 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.60', date:'2026-12-18',\n  desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
-module.exports = {PAIRS, html, manual:m=>m};
+const html = h => { let s=require('./r96x1').html(String(h));   /* v0.49.6.62 (R96X1): R96X1 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+module.exports = {PAIRS, html, manual:m=>require('./r96x1').manual(m)};
