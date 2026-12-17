@@ -47,9 +47,9 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.49', date:'2026-12-17',\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96o').html(String(h));   /* v0.49.6.51 (R96O): R96O 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m39 → m38 (4-1 1 行 · keys 3) */
-const r96n1M=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m39') return j; j.version='m38'; j.tool='v0.49.6.49';
+const r96n1M=m=>{ const j=JSON.parse(JSON.stringify(require('./r96o').manual(m)));   /* v0.49.6.51 (R96O): m40 → m39 먼저 */ if(j.version!=='m39') return j; j.version='m38'; j.tool='v0.49.6.49';
   const K=['必要書類リスト','通数','銀行控え'];
   j.sections.forEach(x=>{ if(!/^- 「必要書類リスト（L\/C 46A · 47A 原文 · 通数の確認用）」/m.test(x.md||'')) return; x.md=x.md.split('\n').filter(l=>!/^- 「必要書類リスト（L\/C 46A · 47A 原文 · 通数の確認用）」/.test(l)).join('\n'); if(JSON.stringify(x.keys.slice(-K.length))===JSON.stringify(K)) x.keys=x.keys.slice(0,-K.length); });
   return j; };

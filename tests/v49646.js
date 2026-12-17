@@ -128,6 +128,6 @@ ok(/try\{ await siLineApply71\(id, res, ng\); \}catch\(e\)\{\} try\{ await siBl9
 ok(/id="dtSiBl96"/.test(fnSrc(HTML,'siBl96Html'))&&/si-bl96-ng/.test(fnSrc(HTML,'siBl96Html'))&&/V\.NG/.test(fnSrc(HTML,'siBl96Html')),'✗ 있음 = 빨강 테두리 · 「✗ … 件」');
 ok(!/siWrite|dvWrite|spPut/.test(fnSrc(HTML,'siBl96Html')+fnSrc(HTML,'siBl96Ref')+fnSrc(HTML,'siBl96Run')),'照合 · 推薦 함수 = 쓰기 0 (書き込み는 그대로 · 막지 않음)');
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s4=(M.sections||[]).find(s=>/^4\b/.test(String(s.id))||/^4\. S\/I/.test(s.title||''));
-  ok((M.version==='m36'&&M.tool==='v0.49.6.46')||((M.version==='m37'&&M.tool==='v0.49.6.48'||M.version==='m38'&&M.tool==='v0.49.6.49'||M.version==='m39'&&M.tool==='v0.49.6.50')),'使い方 m36 (tool v0.49.6.46)',[M.version,M.tool]); ok(!!s4&&/B\/L 要件/.test(JSON.stringify(s4))&&/FREIGHT AND DTHC PREPAID/.test(JSON.stringify(s4)),'4 章 S/I = B/L 要件 照合 · L/C 의 글자 (예)'); ok(!HG.test(JSON.stringify(M)),'使い方 한글 0'); }
+  ok((M.version==='m36'&&M.tool==='v0.49.6.46')||((M.version==='m37'&&M.tool==='v0.49.6.48'||M.version==='m38'&&M.tool==='v0.49.6.49'||(M.version==='m39'&&M.tool==='v0.49.6.50'||M.version==='m40'&&M.tool==='v0.49.6.51'))),'使い方 m36 (tool v0.49.6.46)',[M.version,M.tool]); ok(!!s4&&/B\/L 要件/.test(JSON.stringify(s4))&&/FREIGHT AND DTHC PREPAID/.test(JSON.stringify(s4)),'4 章 S/I = B/L 要件 照合 · L/C 의 글자 (예)'); ok(!HG.test(JSON.stringify(M)),'使い方 한글 0'); }
 
 console.log(fail?`❌ ${fail} FAIL / ${pass} PASS`:`✅ v0.49.6.46 (R96M) ALL PASS (${pass})`); process.exit(fail?1:0);

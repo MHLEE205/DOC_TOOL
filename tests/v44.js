@@ -24,7 +24,7 @@ ok(DOC.lcNameSub('TO THE ORDER OF APPLICANT','',L).text==='TO THE ORDER OF SAMPL
   const bad=DOC.blkRun(its, D('BILL OF LADING\nCONSIGNEE\nTO THE ORDER OF APPLICANT\nNOTIFY PARTY\nSAMPLE AGENT CO., 9 PORT ROAD\nFREIGHT PREPAID'));
   ok(find(bad,'consignee').ok===false&&!find(bad,'consignee').minor&&/「APPLICANT」 の字のまま/.test(find(bad,'consignee').why),'B/L 에 낱말 「APPLICANT」 그대로 = ✗ (이유 = :50 회사 이름을 써야)',find(bad,'consignee')); }
 ok(/lcNameSub\(C\.text, raw/.test(fnSrc('siConsignee39'))&&!/\\bAPPLICANT\\b\/i\.test\(C\.text\)\) return fixes;   \/\/ 形の指定/.test(fnSrc('siConsignee39')),'S/I 추천 Consignee 도 회사 이름 (L/C 원문 「TO THE ORDER OF APPLICANT」 → :50)');
-ok(/lcNameSub\(w, raw, L\)/.test(fnSrc('fdcDocReq'))&&/DOC\.fdcDocReq\(req, T, lc\?await lcTextOf\(lc\)/.test(fnSrc('fdcRun')),'FD チェック (당사 서류 문구) 도 회사 이름');
+ok(/lcNameSub\(w, raw, L\)/.test(fnSrc('fdcDocReq'))&&(/DOC\.fdcDocReq\(req, T, lc\?await lcTextOf\(lc\)/.test(fnSrc('fdcRun'))||/const lcRaw=lc\?await lcTextOf\(lc\):''/.test(fnSrc('fdcRun'))&&/DOC\.fdcDocReq\(req, T, lcRaw, lc\)/.test(fnSrc('fdcRun'))),'FD チェック (당사 서류 문구) 도 회사 이름');
 
 console.log('J2 (N110) 보험 날짜');
 { const a=DOC.fdc42A('NOV. 16, 2026','2026-11-16','2026-11-15'), b=DOC.fdc42A('17 NOV 2026','2026-11-16','2026-11-15'), c=DOC.fdc42A('NOV 16 2026','2026-11-16','2026-11-17'), d=DOC.fdc42A('NOV 14 2026','2026-11-16',''), e=DOC.fdc42A('','2026-11-16','');

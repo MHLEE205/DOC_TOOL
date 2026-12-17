@@ -5,7 +5,7 @@
    (c) 앱 — reqHtml = docsPts50 · docsHtml50 (「必要書類と通数」 다음 · 이스케이프 · 한글 0) · 使い方 m39 4-1 1 줄
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96o').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.51 (R96O): R96O 바뀜 되돌림 (새 시험 = v49651.js) */
 const R=require('./r96n1');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -102,7 +102,7 @@ console.log('(c) 앱');
   ok(!HG.test(h),'화면 글자 한글 0');
   ok(/presPts\(docsPts50\(DOC\.lcPoints\(q, R\.rec\), R\), R\)/.test(HTML)&&/p\.docs\?docsHtml50\(p\.docs\):esc\(p\.v\)/.test(HTML),'reqHtml 연결 (要点 표)'); }
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=M.sections.find(x=>/^4-1/.test(String(x.title))||String(x.id)==='4-1');
-  ok(M.version==='m39'&&M.tool==='v0.49.6.50','使い方 m39 · tool v0.49.6.50',[M.version,M.tool]);
+  ok(M.version==='m39'&&M.tool==='v0.49.6.50'||M.version==='m40'&&M.tool==='v0.49.6.51','使い方 m39 · tool v0.49.6.50',[M.version,M.tool]);
   ok(!!s&&/必要書類リスト（L\/C 46A · 47A 原文 · 通数の確認用）/.test(s.md)&&s.keys.indexOf('必要書類リスト')>=0,'使い方 4-1 必要書類リスト 1 줄 · keys');
   ok(!HG.test(JSON.stringify(M)),'使い方 한글 0'); }
 
