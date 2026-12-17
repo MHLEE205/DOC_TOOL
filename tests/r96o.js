@@ -63,9 +63,9 @@ const PAIRS = [
   "<title>LEENAI D-00 書類ツール v0.49.6.50</title>"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96o1').html(String(h));   /* v0.49.6.52 (R96O1): R96O1 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m40 → m39 (8 章 5 行 · ④ ⑤ の 1 行 · keys 8) */
-const r96oM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m40') return j; j.version='m39'; j.tool='v0.49.6.50';
+const r96oM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96o1').manual(m)));   /* v0.49.6.52 (R96O1): m41 → m40 먼저 */ if(j.version!=='m40') return j; j.version='m39'; j.tool='v0.49.6.50';
   const K=['要件原帳','全書類','AI','で確認','表現','欠落'], ADD=/^- (?:「L\/C 要件原帳（46A · 47A 原文 · 全書類）」の行|保険証の文: 語は全部ある|証明書の文: L\/C「SHOULD BE|形 · 日付 · 説明の文など|通数の表: L\/C 原文の通数と)/;
   j.sections.forEach(x=>{ if(!(x.md||'').split('\n').some(l=>ADD.test(l))) return; x.md=x.md.split('\n').filter(l=>!ADD.test(l)).join('\n').replace('④ L/C の要件原帳（46A · 47A 原文 · 全書類）⑤ 通数（L/C 原文 · TO BANK の判別）。','④ L/C の書類別の要件の文言 ⑤ 通数（表示だけ）。');
     const t=x.keys.slice(-K.length); if(JSON.stringify(t)===JSON.stringify(K)) x.keys=x.keys.slice(0,-K.length); });

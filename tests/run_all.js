@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.51']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.52']],
+  ['v49652.js','v0.49.6.52 — R96O1 (ミツナリ M-39 · M-38 · #52): L/C 要点 の古い表示 3 つ — 通数 DUPLICATE · TRIPLICATE · NON-NEGOTIABLE · 原本 2/3 (L/C 原文の語) · 32B 2 回 0 · 39A 許容 [object Object] 0 (±n% · +a% / −b% · 形が違う = 原文) · 47A 日本語の要約なし = 原文 + 「（原文）」 · 表示だけ · 書き込み関数の変わり 0 · 使い方 m41',[html]],
   ['v49651.js','v0.49.6.51 — R96O (決定 #105 · M-14 · M-17 · M-19 · M-20 · M-21): FD チェック = L/C 要件原帳 (46A · 47A 原文 · 全書類 · 文言 · 通数 = TO BANK の判別 · 鍵のない要件 = AI の引用を字で確かめた時だけ ✓) · 保険 _IP · TO BANK 両方 · 書き込み関数 = fdInsAi の読む側だけ · 使い方 m40',[html]],
   ['v49650.js','v0.49.6.50 — R96N1 (M-19 · #104 · REQ-41 · M-38): S/I 生成直後の (AT) ↔ @ = ✓ (inAt96 1 か所) · L/C 要点 「必要書類リスト」 (46A · 47A 原文 · 通数 · 銀行控え用コピー · 表示だけ) · 書き込み関数の変わり 0 · 使い方 m39',[html]],
   ['v49649.js','v0.49.6.49 — R96N (決定 #105 · M-003 · M-17 〜 M-24): ACL 照合 · B/L チェック (Draft · OBL) = L/C 要件原帳 (MARKED · Notify 全体 · B/L MUST SHOW · L/C 番号 · 47A) · 「Notify 欄の外」 · 続き 「***」 「###」 · スキャン OBL AI 判読の保存 · 書き込み関数の変わり 0 · 使い方 m38',[html]],

@@ -8,7 +8,7 @@
    (f) 앱 — fdcRun (원장 · 保険 _IP 둘 다 · 通数 표) · fdcAi51 (aiPost 1 번 · 저장 0) · 단추 묶음 · 使い方 m40
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96o1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.52 (R96O1): R96O1 바뀜 되돌림 (새 시험 = v49652.js) */
 const R=require('./r96o');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -35,7 +35,7 @@ eq(R.PAIRS.length,15,'바뀐 곳 15 (title · CFG · doc-core 덩어리 · 내�
   eq(b.replace(' say, opt){',' say){').replace(/   \/\* v0\.49\.6\.51 \(R96O · M-14\)[^*]*\*\//,'').replace("(opt&&opt.pick?[false]:[false,true])","[false,true]").replace("opt&&opt.pick?opt.pick:F.insPick(","F.insPick("),a,'fdInsAi = 읽는 쪽 (opt.pick) 만 · 저장 경로 (spPut cp · COST_DIR) 그대로');
   ok((b.match(/spPut\(/g)||[]).length===(a.match(/spPut\(/g)||[]).length,'fdInsAi spPut 수 그대로'); }
 ok(!HG.test(JSON.stringify(V,(k,v)=>v instanceof RegExp?String(v):v)),'화면 글자 (V49651) 한글 0');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq(M.version,'m40','使い方 m40'); eq(M.tool,'v0.49.6.51','使い方 tool 판');
+{ const M=require('./r96o1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.52: m41 → m40 */ eq(M.version,'m40','使い方 m40'); eq(M.tool,'v0.49.6.51','使い方 tool 판');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m40 → m39 되돌림 = d42b4db 의 manual.json');
   const s8=M.sections.find(x=>/L\/C 要件原帳（46A · 47A 原文 · 全書類）/.test(x.md||'')); ok(!!s8&&!HG.test(s8.md)&&/要件を AI で確認/.test(s8.md),'使い方 8 章 원장 · AI 단추 · 한글 0'); }
 
