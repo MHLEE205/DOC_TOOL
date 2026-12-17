@@ -47,7 +47,7 @@ const PAIRS = [
   "    ALL47:/ALL\\s+(?:REQUIRED\\s+|THE\\s+)?DOC|ALL\\s+DOCUMENTS|DOCUMENTS\\s+MUST|ALL\\s+DRAFT|ANY\\s+DOCUMENT/,"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96x2').html(String(h));   /* v0.49.6.64 (R96X2): R96X2 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m51 (tool v0.49.6.63 · 8 · 8-1 に 1 行ずつ) → m50 (v0.49.6.62 dc1a9e3 の manual.json そのまま) */
-const r96rM = m => { if(!m||m.version!=='m51') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','dc1a9e3:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
+const r96rM = m0 => { const m=require('./r96x2').manual(m0); if(!m||m.version!=='m51') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','dc1a9e3:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
 module.exports = {PAIRS, html, manual:r96rM};

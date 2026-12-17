@@ -114,16 +114,17 @@ console.log('(d) 화면 (가짜 세계)');
   eq(bd.split('\n').slice(0,3),['Dear Ms. Testa','Please kindly find attached file and let us know the deposit number for this shipment.','Invoice No. '+IVW+' (ETD '+w.eval("(()=>{ const e=DOC.etdOf(S.bk.find(x=>x.cr49f_invoice_no==='"+IVW+"')); return (+e.slice(5,7))+'/'+(+e.slice(8,10)); })()")+').'],'下書き 본문 = 前回 꼴 (이번 ETD)');
   eq([(w.document.getElementById('dtMdToIn')||{}).value,(w.document.getElementById('dtMdCcIn')||{}).value],['pa@buyer-a.example.test','pb@buyer-a.example.test; rcp@example.test'],'宛先 = 前回 To / CC (마스터 아님)');
   ok((w.document.getElementById('dtMdSubj')||{}).value==='[Deposit Request for '+IVW+']Re: New SC TEST','件名 = 前回 그대로 (같은 계약)');
-  ok(/前回の Deposit 依頼（12\/01）の宛先/.test(page)&&/前回の Deposit 依頼（12\/01）の形/.test(page)&&/写真の zip のリンク/.test(page),'확인 창 = 「前回の Deposit 依頼（12/01）の宛先 · 形」 + PHOTO 노랑');
+  ok(/元のメールに全員に返信/.test(page)&&/前回の Deposit 依頼（12\/01）の形/.test(page)&&/写真の zip のリンク/.test(page),'확인 창 = 「元のメールに全員に返信」 (v0.49.6.64 R96X2 M-75 · 같은 계약 = 前回 依頼 스레드) · 「前回の Deposit 依頼（12/01）の形」 + PHOTO 노랑');
   ok(/DOC DRAFT\.pdf/.test(txt(w,'dtMdAtt'))&&!w.document.getElementById('dtMdBlock'),'添付 = '+IVW+'_DOC DRAFT.pdf (막지 않음)',txt(w,'dtMdAtt'));
   w.document.getElementById('dtMdMake').click(); await X.until(()=>/作りました|作れません|権限|崩れ/.test(txt(w,'dtMdSt')),6000).catch(()=>0);
-  const P=(W.mailWrites||[]).filter(x=>/\/me\/messages$/.test(x.url)).map(x=>JSON.parse(x.body)); ok(P.length===1&&/Dear Ms. Testa/.test(P[0].body.content)&&P[0].toRecipients[0].emailAddress.address==='pa@buyer-a.example.test','下書き 1 통 (확인 창 그대로)',P.length);
+  const RA=(W.mailWrites||[]).filter(x=>/\/me\/messages\/dp1\/createReplyAll$/.test(x.url)), PT=(W.mailWrites||[]).filter(x=>x.method==='PATCH'&&/\/me\/messages\/[^/]+$/.test(x.url)).map(x=>JSON.parse(x.body)), NEWM=(W.mailWrites||[]).filter(x=>/\/me\/messages$/.test(x.url));
+  ok(RA.length===1&&NEWM.length===0&&PT.length>=1&&/Dear Ms. Testa/.test(PT[PT.length-1].body.content)&&PT[PT.length-1].toRecipients[0].emailAddress.address==='pa@buyer-a.example.test','下書き 1 통 = 前回 依頼 (dp1) 에 全員に返信 (v0.49.6.64 R96X2 M-75) · 확인 창 그대로',(W.mailWrites||[]).map(x=>x.method+' '+x.url));
   ok((W.mailWrites||[]).every(x=>!/\/send|sendMail|forward|\/move|\/reply$/.test(x.url)),'보내기 · 전달 호출 0');
   w.close(); }
 
 console.log('(e) 使い方 m49');
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=(M.sections||[]).find(z=>z.id==='9-2')||{};
-  ok(M.version==='m49'&&M.tool==='v0.49.6.60'||(M.version==='m50'&&M.tool==='v0.49.6.62')||(M.version==='m51'&&M.tool==='v0.49.6.63'),'manual.json m49 · tool v0.49.6.60',[M.version,M.tool]);
+  ok(M.version==='m49'&&M.tool==='v0.49.6.60'||(M.version==='m50'&&M.tool==='v0.49.6.62')||(M.version==='m51'&&M.tool==='v0.49.6.63'||M.version==='m52'&&M.tool==='v0.49.6.64'),'manual.json m49 · tool v0.49.6.60',[M.version,M.tool]);
   ok(/Deposit 依頼/.test(s.title||'')&&/下書きを作る/.test(s.md||'')&&/DOC DRAFT/.test(s.md||'')&&/番号が変わっています/.test(s.md||''),'9-2 절 (상태 1 줄 · 下書きを作る · DOC DRAFT · 번호 바뀜)');
   ok(!HG.test(JSON.stringify(M)),'manual.json 한글 0'); ok(!/#\d{2,3}\b|\bN\d{2,3}\b|M-\d{2}\b/.test(s.md||''),'결정 · N · M 번호 0');
   ok(D.V491M.TABS.depo==='9-2','탭 「？」 DEPO = 9-2');
