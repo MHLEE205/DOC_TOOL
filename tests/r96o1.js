@@ -39,9 +39,9 @@ const PAIRS = [
   "<title>LEENAI D-00 書類ツール v0.49.6.51</title>"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96p').html(String(h));   /* v0.49.6.53 (R96P): R96P 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m41 → m40 (4-1 장 1 행 · keys 4) */
-const r96o1M=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m41') return j; j.version='m40'; j.tool='v0.49.6.51';
+const r96o1M=m=>{ const j=JSON.parse(JSON.stringify(require('./r96p').manual(m)));   /* v0.49.6.53 (R96P): m42 → m41 먼저 */ if(j.version!=='m41') return j; j.version='m40'; j.tool='v0.49.6.51';
   const K=['許容','DUPLICATE','NON-NEGOTIABLE','（原文）'], ADD=/^- 要点の「金額」の（許容 …）= L\/C 39A の過不足/;
   j.sections.forEach(x=>{ if(!(x.md||'').split('\n').some(l=>ADD.test(l))) return; x.md=x.md.split('\n').filter(l=>!ADD.test(l)).join('\n');
     const t=x.keys.slice(-K.length); if(JSON.stringify(t)===JSON.stringify(K)) x.keys=x.keys.slice(0,-K.length); });

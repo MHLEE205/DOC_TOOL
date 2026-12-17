@@ -6,7 +6,7 @@
    (d) 가짜 L/C 3 꼴 (DUPLICATE · 39A 객체 · 47A 영어만) 의 要点 전체
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96p').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.53 (R96P): R96P 바뀜 되돌림 (새 시험 = v49653.js) */
 const R=require('./r96o1');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -28,7 +28,7 @@ eq(R.PAIRS.length,9,'바뀐 곳 9 (reqExpJa 2 · V474 말 · tolJa + lcPoints �
   const W=['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','mailDraftBuild','mailDraftLog','blAiPut49'];
   const keys=Object.keys(A).filter(k=>{ const n=k.split(':')[1]; return W.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
 ok(!HG.test(JSON.stringify(DOC.V474||{}))&&!HG.test(HTML.match(/CNT_RAW:[^\n]*/)[0]),'화면 글자 (V474 새 말) 한글 0');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([M.version,M.tool],['m41','v0.49.6.52'],'使い方 m41 · tool 판');
+{ const M=require('./r96p').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.53: m42 → m41 */ eq([M.version,M.tool],['m41','v0.49.6.52'],'使い方 m41 · tool 판');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m41 → m40 되돌림 = cac840b 의 manual.json');
   const s=M.sections.find(x=>/要点の「金額」の（許容 …）/.test(x.md||'')); ok(!!s&&!HG.test(s.md)&&/（原文）/.test(s.md)&&/DUPLICATE/.test(s.md),'使い方 4-1 장 1 행 (許容 · DUPLICATE · （原文）) · 한글 0'); }
 
