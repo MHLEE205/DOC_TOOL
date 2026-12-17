@@ -96,6 +96,6 @@ eq(String(V.TEXT),String(/AMOUNT INSURED|INSURED AMOUNT|SUM INSURED|CLAIMS? (ARE
 ok(/insText=docs\.INS&&\/AMOUNT INSURED\|INSURED AMOUNT\|SUM INSURED\|CLAIMS\? \(ARE \)\?PAYABLE AT\//.test(ENG.fdBytes(HTML).toString('utf8')),'엔진 쪽 문 (확인)');
 ok(!HG.test(JSON.stringify(V)),'V49644 한글 0');
 const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-ok((M.version==='m34'&&M.tool==='v0.49.6.44'||M.version==='m35'&&M.tool==='v0.49.6.45'||M.version==='m36'&&M.tool==='v0.49.6.46')&&/保険証の文言/.test(JSON.stringify(M)),'使い方 m34 (tool v0.49.6.44 · 8 章 保険証の文言)',[M.version,M.tool]);
+ok((M.version==='m34'&&M.tool==='v0.49.6.44'||M.version==='m35'&&M.tool==='v0.49.6.45'||M.version==='m36'&&M.tool==='v0.49.6.46'||M.version==='m37'&&M.tool==='v0.49.6.48')&&/保険証の文言/.test(JSON.stringify(M)),'使い方 m34 (tool v0.49.6.44 · 8 章 保険証の文言)',[M.version,M.tool]);
 ok(!/@(?!example\.test)[a-z0-9.-]+\.(com|jp|vn|kr)/i.test(fs.readFileSync(__filename,'utf8')),'실제 메일 주소 0');
 console.log(fail?'FAIL '+fail+' / pass '+pass:'ALL PASS '+pass); process.exit(fail?1:0);

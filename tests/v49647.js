@@ -5,7 +5,7 @@
    (c) 부르는 곳 — FD ③ 만 pickIvSi · B/L 照合 · B/L チェック · 保険 · ACL = pickBlSi 그대로
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96f').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.48 (R96F): R96F 바뀜 먼저 되돌림 */
 const R=require('./r96k');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

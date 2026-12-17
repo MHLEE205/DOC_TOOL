@@ -38,6 +38,7 @@ else ok(false,'985a3a8 를 읽지 못함');
 
 console.log('(a) doc-core V87');
 const V=DOC.V87;
+const VN={NONE:core(fs.readFileSync(HFILE,'utf8')).V87.NONE};   /* v0.49.6.48 (R96F · #85): 화면 (지금 파일) 의 문구 = 「L/C を読み取る」 안내 (뜻 · 자리 그대로) */
 ok(V.NONE==='L/C がまだ読み取られていません — 保存の入口から L/C を入れてください'&&/^L\/C を読めませんでした（\{e\}）— 少し待ってもう一度$/.test(V.LCERR)&&!/対象外|参考|未登録/.test(V.NONE+V.LCERR)&&!HG.test(V.NONE+V.LCERR),'문구 (형님 결정 그대로 · 対象外 · 参考 · 未登録 0 · 한글 0)');
 eq([DOC.lcState87(null),DOC.lcState87({}),DOC.lcState87({lcNone87:true}),DOC.lcState87({lcError:'Graph 429'}),DOC.lcState87({lcError:'Graph 429',lcNone87:true}),DOC.lcState87({lcError:new SyntaxError('Unexpected token < in JSON')})],
   [null,null,{none:true},{err:'Graph 429'},{err:'Graph 429'},{err:'保管所の形が違う'}],'lcState87 — 読めない が先 · 判読なし · 정상 = null');
@@ -82,17 +83,17 @@ const chk=iv=>"(async()=>{ const rec=await blCheckIv('"+iv+"'); S.blChk['"+iv+"'
 console.log('(c) B/L チェック (Part 1)');
 { const W=mk(true), w=await open(W,HFILE); const r=(await run(w,chk(IV))).ok||{};
   ok(r.rec&&r.rec.lcNone===true&&!r.rec.noLc&&!r.rec.lcErr&&/^L\/?C$/i.test(r.rec.pay)&&(r.rec.files||[]).length===0&&!r.rec.si,'L/C 계약 + 판독 0 = lcNone (검사 0 · noLc 0 · lcErr 0)',r.rec);
-  ok(r.red&&r.red.indexOf(V.NONE)>=0&&!/対象外/.test(r.t)&&!/フォルダにありません/.test(r.t),'화면 = 빨강 「L/C がまだ読み取られていません — 保存の入口から L/C を入れてください」 · 「対象外」 0',r.t);
-  ok(r.obl&&r.obl.indexOf(V.NONE)>=0,'OBL 쪽 (oblHtml) 도 같은 한 줄',r.obl);
+  ok(r.red&&r.red.indexOf(VN.NONE)>=0&&!/対象外/.test(r.t)&&!/フォルダにありません/.test(r.t),'화면 = 빨강 「L/C がまだ読み取られていません — 保存の入口から L/C を入れてください」 · 「対象外」 0',r.t);
+  ok(r.obl&&r.obl.indexOf(VN.NONE)>=0,'OBL 쪽 (oblHtml) 도 같은 한 줄',r.obl);
   const a=(await run(w,"aclFetchCompass('"+IV+"').then(c=>({none:!!c.meta.lcNone87, err:c.meta.lcError||'', lc:!!c.lc, st:lcAt87('"+IV+"')}))")).ok;
   ok(a&&a.none&&!a.err&&!a.lc&&a.st&&a.st.none,'(d) aclFetchCompass — meta.lcNone87 · lcAt87 = {none}',a);
   const t=(await run(w,chk(IVT))).ok||{};
-  ok(t.rec&&t.rec.noLc===true&&!t.rec.lcNone&&!t.rec.lcErr&&/対象外/.test(t.t)&&t.red.indexOf(V.NONE)<0,'T/T 계약 = 「対象外」 그대로 (빨강 0)',[t.rec&&t.rec.pay,t.t]);
+  ok(t.rec&&t.rec.noLc===true&&!t.rec.lcNone&&!t.rec.lcErr&&/対象外/.test(t.t)&&t.red.indexOf(VN.NONE)<0,'T/T 계약 = 「対象外」 그대로 (빨강 0)',[t.rec&&t.rec.pay,t.t]);
   const tt=(await run(w,"aclFetchCompass('"+IVT+"').then(c=>({none:!!c.meta.lcNone87, err:c.meta.lcError||'', st:lcAt87('"+IVT+"')}))")).ok; ok(tt&&!tt.none&&!tt.err&&tt.st===null,'(d) T/T = lcNone87 0 · lcAt87 null',tt); }
 if(OLD){ const W=mk(true), w=await open(W,OLDF); const r=(await run(w,"(async()=>{ const rec=await blCheckIv('"+IV+"'); S.blChk['"+IV+"']={rec}; const d=document.createElement('div'); d.innerHTML=blChkPanel('"+IV+"'); return {rec, t:d.textContent}; })()")).ok||{};
   ok(r.rec&&r.rec.noLc&&/L\/C の契約ではない（または L\/C 保管所なし）— 対象外/.test(r.t),'되돌린 판 (v0.49.6.32) = 「対象外」 (고친 증상 재현)',r.t); }
 { const W=mk(false), w=await open(W,HFILE); const r=(await run(w,chk(IV))).ok||{};
-  ok(r.rec&&!r.rec.lcNone&&!r.rec.noLc&&!r.rec.lcErr&&r.rec.lc==='TESTLC001'&&(r.rec.files||[]).length>0&&r.red.indexOf(V.NONE)<0,'판독 있음 = 정상 검사 (바뀜 0)',r.rec&&[r.rec.lc,r.rec.files.length]);
+  ok(r.rec&&!r.rec.lcNone&&!r.rec.noLc&&!r.rec.lcErr&&r.rec.lc==='TESTLC001'&&(r.rec.files||[]).length>0&&r.red.indexOf(VN.NONE)<0,'판독 있음 = 정상 검사 (바뀜 0)',r.rec&&[r.rec.lc,r.rec.files.length]);
   const a=(await run(w,"aclFetchCompass('"+IV+"').then(c=>({none:!!c.meta.lcNone87, err:c.meta.lcError||'', lc:!!c.lc, st:lcAt87('"+IV+"')}))")).ok; ok(a&&!a.none&&!a.err&&a.lc&&a.st===null,'(d) 판독 있음 = lcNone87 0 · lcAt87 null',a); }
 { const W=mk(false); W.lcFail=Infinity; const w=await open(W,HFILE); const r=(await run(w,chk(IV))).ok||{};
   ok(r.rec&&r.rec.lcErr==='Graph 429'&&!r.rec.lcNone&&!r.rec.noLc,'一覧 429 = lcErr 그대로 (R80 · lcNone 0)',r.rec);
@@ -108,7 +109,7 @@ console.log('(e) 화면 4 곳');
     const out={}; for(const [k,l] of [['err',{err:'Graph 429'}],['none',{none:true}],['ok',null]]){ S.fdc['TSTZ2699-0'+k.length]={res:{iv:'TSTZ2699-0'+k.length, lc87:l, items:its, sum:DOC.fdcSummary(its), counts:[{label:'Invoice',text:'3 通',src:'46A'}], pages:['IV'], file:'TSTZ_FD.pdf', at:new Date().toISOString()}};
       const d=document.createElement('div'); d.innerHTML=fdcHtml('TSTZ2699-0'+k.length); out[k]={t:d.textContent, first:(d.querySelector('.av-concl')||{}).textContent||'', cls:[...d.querySelectorAll('.av-concl')].map(e=>e.className).join('|'), rows:[...d.querySelectorAll('td')].map(e=>e.textContent).join('|')}; } return out; })()`)).ok;
   ok(fdc&&fdc.err.first==='L/C を読めませんでした（Graph 429）— 少し待ってもう一度'&&!/保険金額|保険条件|受益者証明|L\/C 番号|46A|3 通/.test(fdc.err.t)&&/船名|B\/L/.test(fdc.err.t)&&!/av-ok/.test(fdc.err.cls),'FD チェック lcError = 맨 위 한 줄 · 保険 · 文言 · L/C 番号 · L/C 通数 0 · 緑 0',fdc&&fdc.err);
-  ok(fdc&&fdc.none.first===V.NONE&&!/受益者証明|保険条件/.test(fdc.none.t),'FD チェック 판독 0 = 「まだ読み取られていません」 + L/C 행 0',fdc&&fdc.none.first);
+  ok(fdc&&fdc.none.first===VN.NONE&&!/受益者証明|保険条件/.test(fdc.none.t),'FD チェック 판독 0 = 「まだ読み取られていません」 + L/C 행 0',fdc&&fdc.none.first);
   ok(fdc&&!/L\/C を読めませんでした|まだ読み取られていません/.test(fdc.ok.t)&&/保険条件/.test(fdc.ok.t)&&/受益者証明/.test(fdc.ok.t)&&/3 通/.test(fdc.ok.t),'FD チェック 정상 = 바뀜 0',fdc&&fdc.ok.t.slice(0,300));
   /* FD タブ — fdTabHtml0 (S.fdRes = 가짜 · lc87Note = その時の状態) */
   const fdt=(await run(w,`(async()=>{ await loadFdEngine(); const its=[{key:'fd:iv:42c',group:'Invoice',label:'決済条件 = L/C 42C',trial:true,would:'DIFF',status:'INFO',detail:''},{key:'fd:iv:bene',group:'Invoice',label:'BENEFICIARY',trial:true,would:'INFO',status:'INFO',detail:'L/C 59 を読めない'},{key:'fd:iv:origin',group:'Invoice',label:'COUNTRY OF ORIGIN',trial:true,would:'MATCH',status:'INFO',detail:''},{key:'fd:pl:qty',group:'P/L',label:'P/L 数量',trial:true,would:'NOTATION',status:'INFO',detail:''}];
@@ -116,7 +117,7 @@ console.log('(e) 화면 4 곳');
       const d=document.createElement('div'); d.innerHTML=fdTabHtml0({iv, cells:{fd:{s:'todo', why:''}}, x:{}}); out[k]={t:d.textContent, first:(d.querySelector('.av-concl')||{}).textContent||'', cls:[...d.querySelectorAll('.av-concl')].map(e=>e.className).join('|')}; } return out; })()`));
   const F=fdt&&fdt.ok;
   ok(F&&F.err.first==='L/C を読めませんでした（Graph 429）— 少し待ってもう一度'&&!/決済条件|BENEFICIARY|L\/C 59/.test(F.err.t)&&/COUNTRY OF ORIGIN/.test(F.err.t)&&/相違 0（試験）/.test(F.err.t)&&!/av-ok/.test(F.err.cls),'FD タブ lcError = 맨 위 한 줄 · L/C 쪽 행 0 · 수 = 보인 행만 · 緑 0',F?F.err:fdt);
-  ok(F&&F.none.first===V.NONE&&!/決済条件/.test(F.none.t),'FD タブ 판독 0 = 「まだ読み取られていません」',F&&F.none.first);
+  ok(F&&F.none.first===VN.NONE&&!/決済条件/.test(F.none.t),'FD タブ 판독 0 = 「まだ読み取られていません」',F&&F.none.first);
   ok(F&&!/L\/C を読めませんでした|まだ読み取られていません/.test(F.ok.t)&&/決済条件/.test(F.ok.t)&&/相違 1（試験）/.test(F.ok.t),'FD タブ 정상 = 바뀜 0',F&&F.ok.t.slice(0,300));
   /* B/L 照合 — blTabHtml (엔진 viewHtml · B = L/C 保管所 의 REF_NOLC 행) */
   const bl=(await run(w,`(async()=>{ await loadBlEngine(); S.blRes=S.blRes||{}; const B=[{item:'L/C 判読', result:'REF_NOLC', lc_quote:'', draft:'', note:''}]; const out={};
@@ -125,7 +126,7 @@ console.log('(e) 화면 4 곳');
   const L=bl&&bl.ok;
   ok(L&&/L\/C を読めませんでした（Graph 429）— 少し待ってもう一度/.test(L.err.t)&&!/保管所に未登録|B\. L\/C 保管所/.test(L.err.t)&&/積地/.test(L.err.t),'B/L 照合 lcError = 한 줄 · 「参考 (保管所に未登録)」 행 0 · S/I 쪽 그대로',L?L.err.t.slice(0,400):bl);
   ok(L&&L.err.t.indexOf('L/C を読めませんでした')<L.err.t.indexOf('一致 (表記差'),'B/L 照合 — 한 줄이 결론보다 위',L&&L.err.t.slice(0,300));
-  ok(L&&L.none.t.indexOf(V.NONE)>=0&&!/保管所に未登録/.test(L.none.t),'B/L 照合 판독 0 = 「まだ読み取られていません」 · 未登録 0',L&&L.none.t.slice(0,300));
+  ok(L&&L.none.t.indexOf(VN.NONE)>=0&&!/保管所に未登録/.test(L.none.t),'B/L 照合 판독 0 = 「まだ読み取られていません」 · 未登録 0',L&&L.none.t.slice(0,300));
   ok(L&&/保管所に未登録/.test(L.ok.t)&&!/L\/C を読めませんでした|まだ読み取られていません/.test(L.ok.t),'B/L 照合 정상 (L/C 아님 · lc87 없음) = 바뀜 0',L&&L.ok.t.slice(0,300));
   /* B/L 照合 — blCompareOne 이 lc87 을 결과에 (판독 0 세계) */
   const W2=mk(true), w2=await open(W2,HFILE); const bc=(await run(w2,"blCompareOne('"+IV+"').then(r=>({lc87:r.lc87||null, pay:r.pay}))")).ok;
@@ -138,7 +139,7 @@ console.log('(e) 화면 4 곳');
   const AC=ac&&ac.ok;
   if(AC&&AC.skip) ok(false,'ACL 엔진 없음 — 시험 못 함',AC);
   else { ok(AC&&AC.err.first==='L/C を読めませんでした（Graph 429）— 少し待ってもう一度'&&!/L\/C 判読/.test(AC.err.t),'ACL 照合 lcError = 맨 위 한 줄 · L/C 행 (未登録 · 参考) 0',AC?AC.err:ac);
-    ok(AC&&AC.none.first===V.NONE&&!/L\/C 判読/.test(AC.none.t),'ACL 照合 판독 0 = 「まだ読み取られていません」 · 未登録 0',AC&&AC.none);
+    ok(AC&&AC.none.first===VN.NONE&&!/L\/C 判読/.test(AC.none.t),'ACL 照合 판독 0 = 「まだ読み取られていません」 · 未登録 0',AC&&AC.none);
     ok(AC&&!/L\/C を読めませんでした|まだ読み取られていません/.test(AC.ok.t)&&/L\/C 判読/.test(AC.ok.t),'ACL 照合 정상 (meta 에 lcError · lcNone87 없음) = 바뀜 0',AC&&AC.ok&&AC.ok.t.slice(0,300)); } }
 
 console.log((fail?'❌':'✅')+' v49633 '+pass+'/'+(pass+fail));

@@ -31,6 +31,6 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.46', date:'2026-12-16',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96f').html(String(h));   /* v0.49.6.48 (R96F): R96F 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 const fn = src => typeof src!=='string'?src:html(src);
 module.exports = {PAIRS, html, fn};
