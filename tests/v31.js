@@ -110,7 +110,7 @@ ok(/S\.aclE\.mailKind\(m\.body\)!=='本登録'/.test(HTML)&&HTML.replace(", subj
 
 console.log('쓰기 · 문구');
 ok(!/\$search=[^']*'\s*,\s*\{\s*method\s*:\s*'(?:POST|PUT|PATCH|DELETE)/.test(HTML),'本登録 읽기 = GET 만');
-['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.35: 괄호 단위로 그 객체만 (전 = 다음 「  };」 까지 — 뒤의 SAVE_RULES 까지 잘렸음) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(HTML), y=obj(old); ok(x&&x===y,'문구 '+k+' 문자 단위 같음'); });
+['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.35: 괄호 단위로 그 객체만 (전 = 다음 「  };」 까지 — 뒤의 SAVE_RULES 까지 잘렸음) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(require('./r96v').html(HTML)), y=obj(old);   /* v0.49.6.60 (R96V): MAIL19.DEPO 添付 (DOC DRAFT 이름) 만 되돌려 비교 */ ok(x&&x===y,'문구 '+k+' 문자 단위 같음'); });
 
 console.log(`\nv31 pass ${pass} fail ${fail}`); process.exitCode=fail?1:0;
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -70,7 +70,7 @@ if(old){ const O=core(old); const inp={no:'LRS-2699ZZ4', prev:[P(1),P(2),P(3,()=
   const H48=require('./r48').html(HTML);   /* v0.49.6.8 (R48): siRecommend (Shipper) · siWrite0 (쓰기 전 막음) 바뀜을 되돌려 비교 */
   const cur=n=>n==='siWrite'&&fn(H48,'siWrite0')?fn(H48,'siWrite0').replace('async function siWrite0(','async function siWrite('):fn(H48,n);
   ['siRecommend','siWrite','dvWrite'].forEach(n=>ok(cur(n)&&v36(n,cur(n))===fn(old,n),'L/C 추천 · 쓰기 경로 '+n+' = v0.31 과 같음 (v0.36 의 pre · lcRead · 登録中 의 印 · v0.37 의 L/C 규칙 3 줄 · v0.38 의 Notify · HS · 학습 줄 만 다름)'));
-  ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.35: 괄호 단위로 그 객체만 (전 = 다음 「  };」 까지 — 뒤의 SAVE_RULES 까지 잘렸음) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(HTML), y=obj(old); ok(x&&x===y,'문구 '+k+' 문자 단위 같음'); }); }
+  ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.35: 괄호 단위로 그 객체만 (전 = 다음 「  };」 까지 — 뒤의 SAVE_RULES 까지 잘렸음) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(require('./r96v').html(HTML)), y=obj(old);   /* v0.49.6.60 (R96V): MAIL19.DEPO 添付 (DOC DRAFT 이름) 만 되돌려 비교 */ ok(x&&x===y,'문구 '+k+' 문자 단위 같음'); }); }
 else console.log('  (b5d286b 없음 — 비교 생략)');
 
 console.log('쓰기 0');

@@ -31,7 +31,7 @@ const PAIRS = [
   "</div>'+\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96v').html(String(h));   /* v0.49.6.60 (R96V): R96V 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m48 → m47 (4-2 절 뺌) */
-const r96uM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m48') return j; j.version='m47'; j.tool='v0.49.6.58'; j.sections=(j.sections||[]).filter(x=>x.id!=='4-2'); return j; };
+const r96uM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96v').manual(m)));   /* v0.49.6.60 (R96V): m49 → m48 먼저 */ if(j.version!=='m48') return j; j.version='m47'; j.tool='v0.49.6.58'; j.sections=(j.sections||[]).filter(x=>x.id!=='4-2'); return j; };
 module.exports = {PAIRS, html, manual:r96uM};

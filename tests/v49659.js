@@ -5,7 +5,7 @@
    (c) 使い方 m48 (4-2 · 한글 0 · 결정 번호 0)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96v').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.60 (R96V): R96V 바뀜 되돌림 (새 시험 = v49660.js) */
 const R=require('./r96u');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -98,7 +98,7 @@ console.log('(b) 앱 (가짜 상자 · 네트워크 0)');
     await m3.scLoad('c1', true); m3.scAfter('c1'); await new Promise(r=>setTimeout(r,5)); ok(m3.puts.length===1&&m3.puts[0].j.card.rec===m3.scCard(m3.scCtx('c1')).rec,'推薦が新しくなった (rec 違う) = 自動で 1 回 依頼',m3.puts.length);
     const m4=mk({}); m4.scAfter('c1'); await new Promise(r=>setTimeout(r,5)); ok(m4.puts.length===1,'結果なし = 自動で 1 回 依頼');
     console.log('(c) 使い方 m48');
-    { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=(M.sections||[]).find(z=>z.id==='4-2')||{};
+    { const M=require('./r96v').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=(M.sections||[]).find(z=>z.id==='4-2')||{};
       ok(M.version==='m48'&&M.tool==='v0.49.6.59','manual.json m48 · tool v0.49.6.59',[M.version,M.tool]);
       ok(/ミツナリ S\/I 確認/.test(s.title||'')&&/COMPASS に書き込む/.test(s.md||'')&&/関係ない/.test(s.md||'')&&/確認し直し待ち/.test(s.md||''),'4-2 절 (자동 · 結果 · 関係ない · 고치면 다시 · 확인 창)');
       ok(!HG.test(JSON.stringify(M)),'manual.json 한글 0'); ok(!/#\d{2,3}\b|\bN\d{2,3}\b|M-\d{2}\b/.test(s.md||''),'결정 · N · M 번호 0');
