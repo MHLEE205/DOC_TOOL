@@ -8,7 +8,7 @@
    (f) 使い方 m42 (4 · 7 · 8 · 8-2 장 · 한글 0)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96d').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.54 (R96D): R96D 바뀜 되돌림 (새 시험 = v49654.js) */
 const R=require('./r96p');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -94,7 +94,7 @@ console.log('(e) B/L 원장 · FD 행');
   const r5=DOC.fdcLed51(L,{T, bl:{text:'', rows:true}, ins:[], ai:null, countsOf:null, tally:null}).find(i=>i.id.slice(1)==='47A-5'); ok(!!r5&&r5.led51.docs.join()==='BL,IV,PL','FD 행 47A-5 = B/L · IV · PL'); }
 
 console.log('(f) 使い方');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([M.version,M.tool],['m42','v0.49.6.53'],'使い方 m42 · tool 판');
+{ const M=require('./r96d').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.54: m43 → m42 */ eq([M.version,M.tool],['m42','v0.49.6.53'],'使い方 m42 · tool 판');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m42 → m41 되돌림 = c4a028d 의 manual.json');
   const s8=M.sections.find(x=>x.title==='FD チェック'), s4=M.sections.find(x=>x.title==='S/I'), s7=M.sections.find(x=>x.title==='保険'), s82=M.sections.find(x=>/^D-03 をここで開く/.test(x.title));
   ok(!!s8&&/「1\/ 2\/ 3\/」/.test(s8.md)&&/どちらか 1 つあれば ✓/.test(s8.md)&&/まだ TOOL の行がありません/.test(s8.md),'8 장 (47A 번호 · OR · 아직 행 없음)');

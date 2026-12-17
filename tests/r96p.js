@@ -47,7 +47,7 @@ const PAIRS = [
   "    OR_MISS:'「{p}」 のどれもない（L/C 原文の字 · どれか 1 つ）' };"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96d').html(String(h));   /* v0.49.6.54 (R96D): R96D 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m42 → m41 (4 · 7 · 8 · 8-2 장에 더한 줄 · keys) */
 const ADDS = [
  {
@@ -100,7 +100,7 @@ const ADDS = [
   ]
  }
 ];
-const r96pM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m42') return j; j.version='m41'; j.tool='v0.49.6.52';
+const r96pM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96d').manual(m)));   /* v0.49.6.54 (R96D): m43 → m42 먼저 */ if(j.version!=='m42') return j; j.version='m41'; j.tool='v0.49.6.52';
   ADDS.forEach(a=>{ const x=j.sections.find(s=>s.title===a.title); if(!x) return; x.md=x.md.split('\n').filter(l=>a.lines.indexOf(l)<0).join('\n');
     const t=x.keys.slice(-a.keys.length); if(a.keys.length&&JSON.stringify(t)===JSON.stringify(a.keys)) x.keys=x.keys.slice(0,-a.keys.length); });
   return j; };

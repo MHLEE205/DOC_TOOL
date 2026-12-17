@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.53</title>
+<title>LEENAI D-00 書類ツール v0.49.6.54</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -614,6 +614,9 @@ const DOC = (()=>{
     return (files||[]).filter(f=>!f.sub&&/\.pdf$/i.test(f.name||'')).filter(f=>{ const n=up(String(f.name).replace(/\.pdf$/i,'')), ivs=(n.match(NAME.IV)||[]).map(up);
       if(ivs.length&&ivs.indexOf(IV)<0) return false; if(n.indexOf(IV)!==0) return false; const rest=n.slice(IV.length);
       return /^[\s_\-]*\(?FD(?![A-Z])/.test(rest)&&!FD_TENT.test(rest); }); }
+  /* v0.49.6.54 (R96D · 決定 #80 D-63 (나)): FD 本体だけ — {IV}_FD_DATA(_n).pdf (FD チェック 用の部品 · D-03) は FD でない · 現況の FD 欄 · B/L 欄 「FD 作成済」 · 今日やること FD · 台湾のまとめフォルダ を読むか に使う · FD タブの書類一覧 (fdFiles) は そのまま (R87C) */
+  const FD_PART = /^[\s_\-]*\(?FD[\s_\-]*DATA(?![A-Z])/;
+  function fdBody(files, iv){ const IV=up(iv); return fdFiles(files, iv).filter(f=>!FD_PART.test(up(String(f.name).replace(/\.pdf$/i,'')).slice(IV.length))); }
   /* 台湾向けの FD (형님 D4) — Invoice フォルダの中の Invoice 番号のフォルダに IV ({IV}_IV*) · PL ({IV}_PL*) · B/L (名前に BL · B/L · WAYBILL · SWB · またはブッキング番号 · B/L 番号) が全部ある = まとめ済
      国は問わない (実データ: NCL 57 · NCV 15 · NSG 1 — 2026-11-20) */
   function fdBundle(files, iv, ctx){
@@ -704,7 +707,7 @@ const DOC = (()=>{
     /* B/L Draft · DEPO */
     const bl=F?pickBl(F, x.iv):null;
     if(!F) out.bl=noF(); else {
-      const fin=top.filter(f=>NAME.BL_FINAL.test(f.name)), fd=fdFiles(F, x.iv);
+      const fin=top.filter(f=>NAME.BL_FINAL.test(f.name)), fd=fdBody(F, x.iv);   /* v0.49.6.54 (R96D · #80): FD 本体だけ */
       out.bl=fin.length?cell('done','B/L 発行済',fin.map(f=>f.name)):fd.length&&bl.file?cell('done','FD 作成済 (B/L 確定後) — 最後の B/L: '+bl.edition,[bl.name].concat(fd.map(f=>f.name))):bl.file?cell('todo',bl.edition+(bl.kind==='M'?' (FRT MEMO の中の B/L ページは未確認)':'')+(bl.also?' + FRT MEMO':''),[bl.name].concat(bl.also?[bl.also]:[])):cell('wait','B/L Draft 未着',bl.excluded);
       out.bl.pick=bl;
       if(x.blLcErr&&out.bl.s==='todo'&&bl.file) out.bl.why=V80.ROW+' · '+out.bl.why;   /* v0.49.6.24 (R80): 対象外 に見せない */
@@ -728,7 +731,7 @@ const DOC = (()=>{
       return cell('wait','RR 未作成');
     })());
     /* FD */
-    if(!F) out.fd=noF(); else { const fd=fdFiles(F, x.iv), bd=fd.length?null:fdBundle(F, x.iv, {booking:x.bookingNo, blNo:x.blNo});
+    if(!F) out.fd=noF(); else { const fd=fdBody(F, x.iv), bd=fd.length?null:fdBundle(F, x.iv, {booking:x.bookingNo, blNo:x.blNo});
       const fs0=x.fdState;   // v0.15 (B7): メール検索で見つけた FD 送付 (doc_tool/state/fd)
       out.fd=fd.length?cell('done','FINAL DOCUMENT あり',fd.map(f=>f.orig||f.name)):fs0&&fs0.at?cell('done','FD 送付メールあり ('+fmtMD(jstDay(fs0.at))+')',[fs0.subject||'']):bd.ok?cell('done','IV · PL · B/L まとめ済 (フォルダ '+up(x.iv)+'/)',bd.files):bd.n?cell('wait','FD 未作成 · フォルダ '+up(x.iv)+'/ に '+bd.miss.join(' · ')+' がない',bd.files):cell('wait','FD 未作成');
       out.fd.bundle=!!(bd&&bd.ok); }
@@ -2503,7 +2506,7 @@ const DOC = (()=>{
     /* ⑧ FD = PORTAL FD送付日 (B/L date より 3 日以上前は一括入力とみて捨てる · 토르_2) · フォルダ FD · FD メール */
     const fdp=x.portal&&x.portal.fd_date?isoDay(x.portal.fd_date):'';
     const fdpT=fdp&&!(x.blDate&&fdp<addDays(x.blDate,-3))?at(fdp,TR.FIX.day):null;
-    const fdF=fdFiles(F,x.iv).map(fT).filter(ok), fdB=fdBundle(F,x.iv,{booking:x.bookingNo, blNo:x.blNo}), fdBTs=fdB.ok?F.filter(f=>f.sub&&up(f.sub)===up(x.iv)).map(fT).filter(v=>v!=null):[], fdBT=fdBTs.length?Math.max(...fdBTs):null;
+    const fdF=fdBody(F,x.iv).map(fT).filter(ok), fdB=fdBundle(F,x.iv,{booking:x.bookingNo, blNo:x.blNo}), fdBTs=fdB.ok?F.filter(f=>f.sub&&up(f.sub)===up(x.iv)).map(fT).filter(v=>v!=null):[], fdBT=fdBTs.length?Math.max(...fdBTs):null;
     const fdM=first(M,m=>m.skind==='staff'&&m.uses.indexOf('FD')>=0&&!TR.FD_NOT.test(m.subj)&&(!x.blDate||m.t>=at(addDays(x.blDate,-2))));
     /* v0.15 (B7): メール検索で見つけた FD 送付 (doc_tool/state/fd に記憶) */
     const fdS=x.fdState&&x.fdState.at?jst(x.fdState.at):null;
@@ -2916,7 +2919,8 @@ const DOC = (()=>{
   const siLcTent = sis => (sis||[]).some(s=>s&&(V15.LC_TENT_RE.test(lcNoKey(s.cr49f_lc_no))||V17.LC_TENT_XX.test(up(s.cr49f_lc_no))));
   const siTentAny = sis => siTent(sis)||siLcTent(sis);
   /* 古紙/LC/{年}/ の名前 → この契約の L/C (Amend でない) */
-  function lcOrigOf(names, ct){ const C=up(ct); return (names||[]).filter(n=>{ const m=String(n).match(/^([^_]+)_(.+)\.pdf$/i); return m&&up(m[1].trim())===C&&!/_AMEND\s*\d/i.test(n)&&!/_MT799_\d+\.pdf$/i.test(n); }); }   /* v0.49.6.29 (R84B): 訂正電文 (MT799) は 本 L/C でない */
+  const LC_MSG_FILE = /_MT\d{3}_\d+\.pdf$/i;   /* v0.49.6.54 (R96D · 決定 #78 D-57 ③ (가) · ④): 電文の保管 (_MT799_n · これからの _MT{nnn}_n) = 本 L/C でない · a1_bench v0.15 LC_MSG_FILE と同じ 1 つ */
+  function lcOrigOf(names, ct){ const C=up(ct); return (names||[]).filter(n=>{ const m=String(n).match(/^([^_]+)_(.+)\.pdf$/i); return m&&up(m[1].trim())===C&&!/_AMEND\s*\d/i.test(n)&&!LC_MSG_FILE.test(n); }); }   /* v0.49.6.29 (R84B): 訂正電文 (MT799) は 本 L/C でない */
   /* L/C が来ているか — lcRead = 保管所 (_READ) の名前 · lcOrig = 古紙/LC/{年} の名前 (undefined = 読めていない) → 'na' | 'yes' | 'no' | '?' */
   function lcArrival(x){
     if(x.pay!=='LC') return 'na';
@@ -5526,13 +5530,13 @@ LC_TEXT_END`,
     /* v0.18 */ V18, staffDoc,
     /* v0.17 */ V17, turnFix, otherCts, siTexts, lcSummary, cpExample,
     /* v0.16 */ PT, ptEtd, ptRows, ptStaff, ptTsukan, ptPol, ptDate, ptDateS, ptDep, ptPropose, ptValid, ptMerge, guardPortal,
-    /* v0.15 */ V15, siLcTent, siTentAny, lcOrigOf, lcArrival, lcYear, lcGuide, poFile, lcOnlyText, siLcOrder, fnameCheck, fnameFix, subjIvs, fdMailBad, fdMailFound, fdDraftCheck, statePath, stateKey, todoExtra,
+    /* v0.15 */ V15, siLcTent, siTentAny, LC_MSG_FILE, lcOrigOf, lcArrival, lcYear, lcGuide, poFile, lcOnlyText, siLcOrder, fnameCheck, fnameFix, subjIvs, fdMailBad, fdMailFound, fdDraftCheck, statePath, stateKey, todoExtra,
     /* v0.11 */ CP_REPORT_DIR, CP_REPORT_RE, CP_ACK_RE, CP_NEW_DAYS, CP_STAGE_JA, CP_SCOPE_JA, CP_REPORT_STAGES, cpReportName, cpReportPath, cpAckPath, cpReportBody, cpReportsState, cpVisible, cpFilter, cpNewFor,
     /* v0.9 */ SAVE_RULES, saveKind, docKind, textKeyOf, saveCands, saveJudge, saveBump, guardSave, /* v0.12 */ BL_MAIL, blMailDraft, blLabelA, /* v0.13 */ BL_RESULT_DIR, BL_RESULT_RE, blResultPath,
     /* v0.8 */ ACL_MAIL, aclMailDraft, reSubj, lcOriginals, /* v0.10 */ mdHtml,
     /* v0.7 */ TODO_RULES, jst, at, dayOf, hmOf, bday, badd, nextBday, bhours, postpaid, mailHead, senderKind, mailUses, mailKind, kindTarget, linkIndex, linkMail, linkMails, linkMax, siFieldIssues, cxBadWords, nudgeH, todoSignals, todoRow, todoGroup, whenLabel, whenSub, todoSort, parseAsof, /* v0.14 */ gzone, todoDone,
     /* v0.6 */ SI_TENT, SI_TENT_WHY, ACL_TENT_NOTE, siTent, CT_DAYS_DEFAULT,
-    /* v0.3 */ useAclEngine, aclReady, aclPick, FD_TENT, fdFiles, fdBundle, honIndex, jstDay, CT_REAL, CT_PERIODS, monthsAgo, sortCtDate,
+    /* v0.3 */ useAclEngine, aclReady, aclPick, FD_TENT, fdFiles, FD_PART, fdBody, fdBundle, honIndex, jstDay, CT_REAL, CT_PERIODS, monthsAgo, sortCtDate,
     blKind, pickBl, aclScan, fdDone, nowTab, shipLabel, TT_PO, ttEarlier, ttRecommend, /* v0.32 */ V32, ttPoKind, licLines, ttTodo, /* v0.33 */ V33, licFactories, licFacName, licPick, /* v0.34 */ V34, sortCt34, autoPay, autoDep, autoAhead, ivMismatch, cellPlus, aclMailIn, autoOk, autoLogPath, guardUndo, /* v0.35 */ V35, nmKey, blMemoOf, undoneHit, /* v0.36 */ V36, lcKind, lcNoOf, lcAmendNoOf, lcFileName, guardLc, lcCands, lcBasisOf, lcWords, lcFieldsOf, /* v0.36.1 */ blMaersk44Only, lcNoFromName, lcScanAsk, judgeIv, vesselChange, judgeCt, needs, sortIv, sortCt, inRange, defaultRange, queryKind, parseCsv, mailRulesByIv, guardOut, stamp, safeKey, logPath, baseName,
     utcStamp, aclResultPath, /* v0.24 */ SI_LC_FIXED, SI_LC_TEXT, lcSpan, lcExpect, siLcFix, /* v0.22.1 */ lc42, siDeadlineFix, /* v0.22 */ V22, isDomestic, ctDone, fdHash, dvFind, aclTarget, aclSplit, blSplit, /* v0.21 */ V21, latestAcl, runStamp, aclGroups, mailDraft, mailtoUrl,
     SI_HEAD_COLS, SI_DET_COLS, SI_LABEL, nv, siFieldState, siPlan, isGuid, guardDv, siVerify, siEdits};
@@ -5752,7 +5756,7 @@ function folderFromChildren(iv, loc, k, bk){
   const subs=k.filter(x=>x.folder);
   /* 下のフォルダは必要なものだけ — 通関 (輸出許可がないとき) · RR (韓国向けで報告書がないとき) */
   const country=b?((S.regions[b._cr49f_region_id_value]||{}).country||''):'';
-  const fdTop=DOC.fdFiles(files, iv).length;   // v0.3: 台湾向け — Invoice 番号のフォルダ (IV · PL · B/L まとめ) は FD がないときだけ見る
+  const fdTop=DOC.fdBody(files, iv).length;   // v0.49.6.54 (R96D · #80): FD 本体だけ · v0.3: 台湾向け — Invoice 番号のフォルダ (IV · PL · B/L まとめ) は FD がないときだけ見る
   const want=subs.filter(s=>(DOC.NAME.CUSTOMS_DIR.test(s.name)&&!files.some(f=>DOC.NAME.ED.test(f.name)))||(country==='KOREA'&&DOC.NAME.RR_DIR.test(s.name)&&!files.some(f=>DOC.NAME.RR.test(f.name)))||(!fdTop&&DOC.up(s.name)===iv)).map(s=>s.name);
   return {st:{path:loc.path, webUrl:loc.webUrl, live:!!S.wip[iv], files, subs:subs.map(s=>s.name)}, want};
 }
@@ -6964,7 +6968,7 @@ async function runSearch(){
    エンジン = CONTRACT_SEND/acl_bench.html の <script id="acl-core"> をコミット固定で読み込み、sha256 で確かめてから使う (コピーしない · acl_bench は変えない)。
    v0.3: ACL の名前の規則 (aclScan · aclPick) · 本登録の語 (mailKind) · 結果の見せ方 (viewHtml) もエンジンから — 現況板が始まるときに読む (loadAll)
    下の通信部分 (COMPASS 読み · 乙仲 · 規則 · PDF) は acl_bench の acl-app から写したもの — source: CONTRACT_SEND/acl_bench.html @903d923 (v0.4 から変わっていない) */
-const ACL_ENGINE = {commit:'d96a4edf6adad711af9c9505bf616f93774b6b05', sha256:'20f2de96ce104560de31a7876896ea62e0d452881085e3ac8a1857713fc49b3b', ver:'0.29'};   /* v0.49.6.20 (R69 · 決定 #58 D-39 ① · 規則 6): エンジン v0.29 (コメントの中の実際の Invoice 番号を形の文字に · 判定 · 読み 変更 0) */   /* v0.49.6.14 (R57 · 規則 6): エンジン v0.28 (コメントの中の実際のシール番号を形の文字に · 判定 · 読み 変更 0) */   /* v0.49.6.12 (R55 · 決定 #55 D-32): エンジン v0.27 (合計に 「NET 重量 (KG)」 = 品名の欄の NET ↔ COMPASS N/W 合計 · 「NET と GROSS」 = ACL の中で NET > GROSS = 相違 · NET の語がない ACL = 行なし) */   /* v0.49.6.11 (R54 · 決定 D-35 ①): エンジン v0.26 (コンテナ表の行の始まり = コンテナの列の番号だけ · シールの列のハイフンなしシールを行にしない · COMPASS のシール番号と同じ値は コンテナとして数えない) */   /* v0.49.6.10 (R52 · 決定 D-34 ②): エンジン v0.25 (D/R の 「*」 の続きの段落 = その ACL の行の間隔で · 13.6pt の行を空き行と見ない · NACCS は同じ) */   /* v0.49.3 (R24F · REQ-12 · REQ-13): エンジン v0.24 (HS Code(Main) ↔ S/I の HS · NAHA の ACL = D/R 様式を文字の位置で読む) */   /* v0.44 (T2): エンジン v0.23 (試験画面が lc_read/2 も読む · acl-core は v0.22 と同じ) */   // v0.27: エンジン v0.22 (N28 S/I 「**」 の続き = その欄の中 · 主要な欄 = 読取確認 · N29 D-03 の既定値 = 一致)   // v0.22: エンジン v0.19 (電話 · 郵便番号 = 表記差 · 読めず欄の 3 回目 · 結果の並び v22)   // v0.21: エンジン v0.18 (新しい試験の行のコード判定 CP_CODE · S/I 段階 siCheck)   // v0.19: エンジン v0.17 (40HCR = 45R)   // v0.18 (T-1): エンジン v0.16 (形態 HC 表記 · 複合輸送の空欄 = 参考 · RECIEVED BY CARRIER = 対象外 · 乙仲の過去の誤記 · NACCS の判定は v0.15 と同じ)   // v0.17 (G10): エンジン v0.14 (スキャン ACL の AI 判読 2 回 · NACCS の判定は v0.13 と同じ) — 토르_10 が終わったら その版へ   // v0.13: エンジン v0.13 (画面の韓国語なし · 判定は v0.12 と同じ)   // v0.12: エンジン v0.12 (CP-A01 の 末尾の , ; : · B/L Draft と共通の部品)   // v0.11: エンジン v0.11 (チェックポイント · 港の別名)   // v0.10: エンジン v0.10 (L/C 保管所 lc_read/1 · Consignee 銀行 · 船積期限 ↔ ETD) · v0.8: エンジン v0.9 (表記 · 読み · 担当者メール判断 · Shipper's Mail 空欄 参考 · L/C JSON 照合 · ACL が多く書いた = 参考 · * の続き)   // v0.6: エンジン v0.8 (コンテナ別記載の指示 ✓ → コンテナの行 ある · （仮） = siTentative) · v0.5: エンジン v0.7 (ハイフン = 表記差 · 乙仲への指示 · コンテナ別記載の指示) · v0.4: v0.6 (最終確認)
+const ACL_ENGINE = {commit:'b4ae718c74a6669dfe0af9378f0d699f44fc9d9b', sha256:'824cfbe9cdb172b0340a47e104178e79bf2717213851e5fd717d3dc2b861d544', ver:'0.30'};   /* v0.49.6.54 (R96D · 決定 #84 D-67 (나)): エンジン v0.30 (Master B/L No. = COMPASS が その船会社の SCAC 4 字 + ACL の値 の時だけ 表記差 · 船会社 = meta.carrierName) */   /* v0.49.6.20 (R69 · 決定 #58 D-39 ① · 規則 6): エンジン v0.29 (コメントの中の実際の Invoice 番号を形の文字に · 判定 · 読み 変更 0) */   /* v0.49.6.14 (R57 · 規則 6): エンジン v0.28 (コメントの中の実際のシール番号を形の文字に · 判定 · 読み 変更 0) */   /* v0.49.6.12 (R55 · 決定 #55 D-32): エンジン v0.27 (合計に 「NET 重量 (KG)」 = 品名の欄の NET ↔ COMPASS N/W 合計 · 「NET と GROSS」 = ACL の中で NET > GROSS = 相違 · NET の語がない ACL = 行なし) */   /* v0.49.6.11 (R54 · 決定 D-35 ①): エンジン v0.26 (コンテナ表の行の始まり = コンテナの列の番号だけ · シールの列のハイフンなしシールを行にしない · COMPASS のシール番号と同じ値は コンテナとして数えない) */   /* v0.49.6.10 (R52 · 決定 D-34 ②): エンジン v0.25 (D/R の 「*」 の続きの段落 = その ACL の行の間隔で · 13.6pt の行を空き行と見ない · NACCS は同じ) */   /* v0.49.3 (R24F · REQ-12 · REQ-13): エンジン v0.24 (HS Code(Main) ↔ S/I の HS · NAHA の ACL = D/R 様式を文字の位置で読む) */   /* v0.44 (T2): エンジン v0.23 (試験画面が lc_read/2 も読む · acl-core は v0.22 と同じ) */   // v0.27: エンジン v0.22 (N28 S/I 「**」 の続き = その欄の中 · 主要な欄 = 読取確認 · N29 D-03 の既定値 = 一致)   // v0.22: エンジン v0.19 (電話 · 郵便番号 = 表記差 · 読めず欄の 3 回目 · 結果の並び v22)   // v0.21: エンジン v0.18 (新しい試験の行のコード判定 CP_CODE · S/I 段階 siCheck)   // v0.19: エンジン v0.17 (40HCR = 45R)   // v0.18 (T-1): エンジン v0.16 (形態 HC 表記 · 複合輸送の空欄 = 参考 · RECIEVED BY CARRIER = 対象外 · 乙仲の過去の誤記 · NACCS の判定は v0.15 と同じ)   // v0.17 (G10): エンジン v0.14 (スキャン ACL の AI 判読 2 回 · NACCS の判定は v0.13 と同じ) — 토르_10 が終わったら その版へ   // v0.13: エンジン v0.13 (画面の韓国語なし · 判定は v0.12 と同じ)   // v0.12: エンジン v0.12 (CP-A01 の 末尾の , ; : · B/L Draft と共通の部品)   // v0.11: エンジン v0.11 (チェックポイント · 港の別名)   // v0.10: エンジン v0.10 (L/C 保管所 lc_read/1 · Consignee 銀行 · 船積期限 ↔ ETD) · v0.8: エンジン v0.9 (表記 · 読み · 担当者メール判断 · Shipper's Mail 空欄 参考 · L/C JSON 照合 · ACL が多く書いた = 参考 · * の続き)   // v0.6: エンジン v0.8 (コンテナ別記載の指示 ✓ → コンテナの行 ある · （仮） = siTentative) · v0.5: エンジン v0.7 (ハイフン = 表記差 · 乙仲への指示 · コンテナ別記載の指示) · v0.4: v0.6 (最終確認)
 ACL_ENGINE.url='https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+ACL_ENGINE.commit+'/acl_bench.html';
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';   // acl_bench · D-01 と同じ版
 const CMAPS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';   // v0.12: cdnjs は cmaps を出さない (403) — 同じ版の cmaps (sha256 同じ · acl_bench v0.12 · bl_bench v0.2 と同じ)
@@ -6999,6 +7003,7 @@ async function aclFetchCompass(inv){
     for(const s of sis) details[s.cr49f_s_iid]=await dvAll(`crcf9_s_i_details?$filter=_crcf9_s_i_id_value eq ${s.cr49f_s_iid}&$select=crcf9_productname,_crcf9_sale_detail_id_value,crcf9_hs_code,modifiedon`);
   }
   const meta={carrier:FV(b,'_cr49f_carrier_id_value'), forwarder:FV(b,'_cr49f_fowarder_id_value'), contract:'', buyer:'', buyerCode:'', country:'', pay:''};
+  if(b._cr49f_carrier_id_value) meta.carrierName=await blCarrierName(b._cr49f_carrier_id_value);   /* v0.49.6.54 (R96D · 決定 #84): ACL エンジン v0.30 の Master B/L SCAC 用 (船社表の名前 · 読めない = 空 → 相違 のまま) */
   if(cid){ try{ const sc=await dvGet(`cr49f_sale_contracts(${cid})?$select=cr49f_sale_contract_no,cr49f_pay_cls,_cr49f_buyer_id_value`); meta.contract=sc.cr49f_sale_contract_no||''; meta.pay=FV(sc,'cr49f_pay_cls')||sc.cr49f_pay_cls||'';
       if(sc._cr49f_buyer_id_value){ const by=await dvGet(`cr49f_buyers(${sc._cr49f_buyer_id_value})?$select=cr49f_buyer,cr49f_buyer_code,crcf9_country`); meta.buyer=by.cr49f_buyer||FV(sc,'_cr49f_buyer_id_value'); meta.buyerCode=by.cr49f_buyer_code||''; meta.country=FV(by,'crcf9_country')||by.crcf9_country||''; } }catch(e){ meta.error=String(e.message||e); } }
   const s1=ACLX.pickBlSi(sis); if(!meta.pay&&s1) meta.pay=FV(s1,'crcf9_payment_classification')||s1.crcf9_payment_classification||'';
@@ -7293,8 +7298,8 @@ function aclTabAfter(r){
 /* ══════════ v0.12 P2b — B/L Draft タブ (指示書 D00 B/L Draft 2 段階 Step 3 · 原指示書 Step 3 · 5 · 형님 D1 ~ D8 · D2 ~ D4 (2 段階)) ══════════
    エンジン = CONTRACT_SEND/bl_bench.html の <script id="bl-core"> を コミット固定 + sha256 で読み込み、ACL エンジン (同じく固定) を BL.useEngine で渡す (コピーしない)
    基準 = COMPASS (S/I · ブッキング · コンテナ) + L/C 保管所 · ACL は参考 (D1) · 運賃の金額は比べない · チェックポイント (stage BL_DRAFT) は cpLoad のマスター (承認の安全装置つき)
-   バイヤー用 Draft (運賃を隠した画像 PDF) は この PC に保存だけ — 下の buildBuyerPdf は bl_bench v0.4 bl-app の写し (source: CONTRACT_SEND/bl_bench.html @fba7442 · v0.49.6.37: buildBuyerPdf は 7d1a259 と同じ (bl-app の変更 = 版だけ) · v0.49.6.30: buildBuyerPdf は fa726b1 と同じ (bl-app の変更 = 版だけ) · v0.44: buildBuyerPdf は 2324aea と同じ (bl-app の変更 = 保管所の読み込み lc_read/2 だけ) · v0.36: buildBuyerPdf は d733fb5 と同じ (bl-app の変更 = lcTextFor · 版だけ) · v0.2 から変わっていない) */
-const BL_ENGINE = {commit:'fba7442e1dbd95c5c9030f7d7ecb84710a4df4e7', sha256:'66c0ba1068e74b93644abcfa4e6d36a0f62d5dac05ddce140c88f0e65d330f15', ver:'0.12'};   /* v0.49.6.37 (R92 · 決定 #52): bl_bench v0.12 (原本の通数 origRead = 欄の下の 「1/THREE」 「THREE/3」 = 総通数 3 · 形が合わない = v0.11 と同じ) */   /* v0.49.6.30 (R85 · 決定 #64 D-47 · 案 1): bl_bench v0.11 (欄の外に続く文 「***」 = 同じ印の続きの行が 1 つ · 足りない語が L/C の順で直後 → 一致 「はみ出しの続き」 · Notify · 揚地 44F · 積地 44E · Consignee 銀行 · 合わない = v0.10 と同じ) */   /* v0.44 (T2): bl_bench v0.10 (lcView が lc_read/2 も · 判定変化 0) */   // v0.36 (N69): bl_bench v0.9 (L/C 44B 最終仕向地 ↔ Draft の Place of Delivery · 空欄 = 相違 · 44B が無い L/C は v0.8 と同じ) · 旧 = v0.35: bl_bench v0.8   // v0.35: bl_bench v0.8 (Draft の名前 「_」 も · 判定は v0.7 と同じ) · 旧 = v0.27: bl_bench v0.7   // v0.27: bl_bench v0.7 (ACL エンジン固定だけ — 判定は v0.6 と同じ)   // v0.22: bl_bench v0.6   // v0.21: bl_bench v0.5 (Draft の全部の文字を試験の行に)   // v0.18 (T-1 · T-4): bl_bench v0.4 (Draft の 別の契約番号 · ほかは v0.3 と同じ)
+   バイヤー用 Draft (運賃を隠した画像 PDF) は この PC に保存だけ — 下の buildBuyerPdf は bl_bench v0.4 bl-app の写し (source: CONTRACT_SEND/bl_bench.html @b4ae718 · v0.49.6.54: buildBuyerPdf は fba7442 と同じ (bl-app の変更 = 版だけ) · v0.49.6.37: buildBuyerPdf は 7d1a259 と同じ (bl-app の変更 = 版だけ) · v0.49.6.30: buildBuyerPdf は fa726b1 と同じ (bl-app の変更 = 版だけ) · v0.44: buildBuyerPdf は 2324aea と同じ (bl-app の変更 = 保管所の読み込み lc_read/2 だけ) · v0.36: buildBuyerPdf は d733fb5 と同じ (bl-app の変更 = lcTextFor · 版だけ) · v0.2 から変わっていない) */
+const BL_ENGINE = {commit:'b4ae718c74a6669dfe0af9378f0d699f44fc9d9b', sha256:'dae1b830a9339ecce3015bab1cfe94a3969b5475ace58985b287fb9ad7ec2d3f', ver:'0.13'};   /* v0.49.6.54 (R96D · 決定 #79 D-58 (가)): bl_bench v0.13 (Consignee 銀行の前の R1 なし · 欄の外の続き = ovfCont 1 つ · 「*」 2 つから) */   /* v0.49.6.37 (R92 · 決定 #52): bl_bench v0.12 (原本の通数 origRead = 欄の下の 「1/THREE」 「THREE/3」 = 総通数 3 · 形が合わない = v0.11 と同じ) */   /* v0.49.6.30 (R85 · 決定 #64 D-47 · 案 1): bl_bench v0.11 (欄の外に続く文 「***」 = 同じ印の続きの行が 1 つ · 足りない語が L/C の順で直後 → 一致 「はみ出しの続き」 · Notify · 揚地 44F · 積地 44E · Consignee 銀行 · 合わない = v0.10 と同じ) */   /* v0.44 (T2): bl_bench v0.10 (lcView が lc_read/2 も · 判定変化 0) */   // v0.36 (N69): bl_bench v0.9 (L/C 44B 最終仕向地 ↔ Draft の Place of Delivery · 空欄 = 相違 · 44B が無い L/C は v0.8 と同じ) · 旧 = v0.35: bl_bench v0.8   // v0.35: bl_bench v0.8 (Draft の名前 「_」 も · 判定は v0.7 と同じ) · 旧 = v0.27: bl_bench v0.7   // v0.27: bl_bench v0.7 (ACL エンジン固定だけ — 判定は v0.6 と同じ)   // v0.22: bl_bench v0.6   // v0.21: bl_bench v0.5 (Draft の全部の文字を試験の行に)   // v0.18 (T-1 · T-4): bl_bench v0.4 (Draft の 別の契約番号 · ほかは v0.3 と同じ)
 BL_ENGINE.url='https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+BL_ENGINE.commit+'/bl_bench.html';
 const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';   // バイヤー用 Draft (画像 PDF) — bl_bench と同じ固定版
 const BL_DPI = 200;
@@ -8554,7 +8559,7 @@ async function cpTrialStatsModal(){
    エンジン = CONTRACT_SEND/a1_bench.html @6e7e0f9 (v0.13 · v0.37 で更新) の 4 つの script (a1-core · a1-d01 · a1-master · a1-app) をコミット固定 + sha256 で読み込み、
    別の関数の中で動かす (a1_bench は変えない · コピーしない)。a1_bench の画面部分は呼ばない — 呼ぶのは 1 件分の準備 · R2 ① ② ③ だけ。
    COMPASS 書き込み = compass_write_test v0.3 の手順 (書く前に控え → 変わる欄を見せて確認 → 書く → 読み直して確かめる → 履歴) · 門番 DOC.guardDv */
-const A1_ENGINE = {commit:'a1d01c352cbadd384c030020558fbefcd8a4bbd5', sha256:'4b8a0c6ff52e140cb1578f074f80fcd4f10c66a19ef9953800b648217161c5de', ver:'0.14'};   // v0.38: a1 v0.14 (Notify = 46A N76 · 受益者証明 N78 · 45A の置き場所 37-Q1 · 番号 37-Q3 · 過去の修正 L4 · 画像 L/C の書き写し 37-Q6)
+const A1_ENGINE = {commit:'b4ae718c74a6669dfe0af9378f0d699f44fc9d9b', sha256:'eb5f41f709ce40b0db5e13091fcc48aa3879dbeab0d5891f322982896701fa14', ver:'0.15'};   // v0.49.6.54 (R96D · 決定 #78 D-57 ③ (가)): a1 v0.15 (電文の保管 _MT799_n = 本 L/C · Amend に数えない · lcOrigOf と同じ規則)   // v0.38: a1 v0.14 (Notify = 46A N76 · 受益者証明 N78 · 45A の置き場所 37-Q1 · 番号 37-Q3 · 過去の修正 L4 · 画像 L/C の書き写し 37-Q6)
 A1_ENGINE.url='https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+A1_ENGINE.commit+'/a1_bench.html';
 let A1X = null;
 async function loadA1Engine(){
@@ -8592,7 +8597,7 @@ async function siRecommend(id, say, opt){
   say('販売契約 · バイヤー…'); await A.loadCompass();
   const c=X.byNo[no]; if(!c) throw new Error('LRS-25 · LRS-26 の契約にない: '+no);
   say('LC 原本の一覧 ('+A.LC_DIR+')…');
-  (await A.spList(A.LC_DIR)).filter(f=>f.file).forEach(f=>{ const p=A.A1C.parseLcFileName(f.name); if(!p||DOC.V4928.FILE_RE.test(f.name)) return;   /* v0.49.6.28 (R84A): 訂正電文は 本 L/C でない */ const g=X.lcFiles[p.contract]=X.lcFiles[p.contract]||{base:[],amends:[]}; (p.amend?g.amends:g.base).push({name:f.name, amend:p.amend, size:f.size}); });
+  (await A.spList(A.LC_DIR)).filter(f=>f.file).forEach(f=>{ const p=A.A1C.parseLcFileName(f.name); if(!p||DOC.LC_MSG_FILE.test(f.name)) return;   /* v0.49.6.28 (R84A): 訂正電文は 本 L/C でない */ const g=X.lcFiles[p.contract]=X.lcFiles[p.contract]||{base:[],amends:[]}; (p.amend?g.amends:g.base).push({name:f.name, amend:p.amend, size:f.size}); });
   if(!X.lcFiles[no]||!X.lcFiles[no].base.length) throw new Error('L/C 未着 — '+guideOf(no));   // v0.15 (B1): D-01 · a1_bench の案内はしない
   const prev=X.contracts.filter(x=>x.buyerId===c.buyerId&&x.no!==no&&/^LRS-26/.test(x.no)&&X.lcFiles[x.no]&&X.lcFiles[x.no].base.length&&A.A1C.isEarlier({no:x.no,date:x.date},{no:c.no,date:c.date}));
   const list=prev.map(x=>x.no).concat([no]); let k=0;
@@ -10236,7 +10241,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.53', date:'2026-12-17',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.54', date:'2026-12-17',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

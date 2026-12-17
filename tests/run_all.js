@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.53']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.54']],
+  ['v49654.js','v0.49.6.54 — R96D (決定 #78 D-57 ③ · #79 D-58 · #80 D-63 · #84 D-67 · #52 · #20): 電文の保管 _MT{nnn}_n = 本 L/C · Amend でない (a1_bench v0.15 と同じ規則 1 つ) · FD あり = FD 本体だけ (FD タブ一覧そのまま) · ACL Master B/L = SCAC の形だけ 表記差 (acl_bench v0.30) · B/L 照合 Consignee R1 なし (bl_bench v0.13) · 書き込み関数の変わり 0 · 使い方 m43',[html]],
   ['v49653.js','v0.49.6.53 — R96P (決定 #105 · M-21 · #20 · #52): FD チェック 要件原帳 47A 「1/ 2/ 3/」 番号 · 「NO.04.PI-…」 で切らない · OR の値 = どれか 1 つ ✓ · 手数料文に書類要求 (MUST INDICATE · IN ENGLISH) = 行に残す · 括弧なしの書類の並び = 全部 · B/L 原帳 (led49) 同じ切り方 · 書き込み関数の変わり 0 · 使い方 m42',[html]],
   ['v49652.js','v0.49.6.52 — R96O1 (ミツナリ M-39 · M-38 · #52): L/C 要点 の古い表示 3 つ — 通数 DUPLICATE · TRIPLICATE · NON-NEGOTIABLE · 原本 2/3 (L/C 原文の語) · 32B 2 回 0 · 39A 許容 [object Object] 0 (±n% · +a% / −b% · 形が違う = 原文) · 47A 日本語の要約なし = 原文 + 「（原文）」 · 表示だけ · 書き込み関数の変わり 0 · 使い方 m41',[html]],
   ['v49651.js','v0.49.6.51 — R96O (決定 #105 · M-14 · M-17 · M-19 · M-20 · M-21): FD チェック = L/C 要件原帳 (46A · 47A 原文 · 全書類 · 文言 · 通数 = TO BANK の判別 · 鍵のない要件 = AI の引用を字で確かめた時だけ ✓) · 保険 _IP · TO BANK 両方 · 書き込み関数 = fdInsAi の読む側だけ · 使い方 m40',[html]],
