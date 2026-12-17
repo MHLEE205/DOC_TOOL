@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.62']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.63']],
+  ['v49663.js','v0.49.6.63 — R96R (ミツナリ M-51 · M-52 · M-69 · #52): FD 原帳 47A 「EXCEPT TELEX · SURRENDERED · SWB」 = B/L の形 (OBL = B/L にも · 形が分からない = 厳しい方) · SPLIT47 「NO.」 = 値の形だけ切らない · 必要書類リスト 「PLUS 3 COPIES」 · 「ALL SHIPPING DOCUMENTS EXCEPT BL」 = B/L 以外 · 쓰기 함수 변경 0 · r96r で戻すと v0.49.6.62 と同じ',[html]],
   ['v49662.js','v0.49.6.62 — R96X1 (ミツナリ M-66 · M-70 · M-71 · M-75): FD 原帳 ③ NET ≦ GROSS (PL · B/L · ACL エンジンと同じ規則 · 丸めの差も ✗) · B/L 船社代理店 AI 「無い」 = ✗ · S/I 確認 card.mail = Deposit メール · 生成直後 Deposit ↔ Invoice · 쓰기 함수 변경 0 · r96x1 で戻すと v0.49.6.61 と同じ',[html]],
   ['v49661.js','v0.49.6.61 — R96W (형님 #114): TOOL 内 AI の問い = 1 回 1 仕事 · その書類の字だけ · 答え = 引用 (字で確かめる) · 基準 + 実際の見逃し例 (M-001 · M-003 · M-004) · 原文 = prompts/*.md (判 · sha256) · FD チェック 鍵のない要件 = 書類ごとに 1 回 · B/L スキャン = 文言 と 頁 · 形 を別の問い · TO BANK の AI 判別 = 呼ばない (#111) · 쓰기 함수 = fdInsAi 변경 0 · blChkAi · blChkAtt 問いだけ · r96w で戻すと v0.49.6.60 と同じ',[html]],
   ['v49660.js','v0.49.6.60 — R96V (형님 #113): DEPO タブ = 「この Invoice の Deposit 依頼」 1 行（未依頼 · 依頼中 · 番号受領 · 番号が変わっています · S/I と違う = 赤）+ 「下書きを作る」 1 つ · 詳細 = 段階 · LG · フォルダ · 下書き = 前回 実際に送った Deposit 依頼の形（宛先 · 件名 · 本文）· 添付 = {IV}_DOC DRAFT（名前のまま）· DPS No. · 書き込み関数の変わり 0 · 使い方 m49 · r96v で戻すと v0.49.6.59 と同じ',[html]],

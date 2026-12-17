@@ -7,7 +7,7 @@
    ✦ Powered by LEENAI Automation System */
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96r').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.63 (R96R): R96R 바뀜 되돌림 (새 시험 = v49663.js) */
 const R=require('./r96x1');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -38,7 +38,7 @@ ok(!!OLD&&R.html(HTML)===OLD,'r96x1 로 되돌리면 v0.49.6.61 (2509dbe) 와 �
   ok(/spPut\(DOC\.genCheckPath\(iv\)/.test(B['doc-app:gcRun'])&&(B['doc-app:gcRun'].match(/spPut\(/g)||[]).length===(A['doc-app:gcRun'].match(/spPut\(/g)||[]).length,'gcRun 기록 경로 그대로 (spPut 1 곳 · 문지기 그대로)');
   ok(/scMail62/.test(B['doc-app:scMail62'])&&/lgDepoMail\(b, DOC\.up\(b\.cr49f_invoice_no\)\)/.test(B['doc-app:scMail62']),'scMail62 = lgDepoMail 재사용'); }
 ok(!HG.test(JSON.stringify(D.V49662,(k,v)=>v instanceof RegExp?'':v)),'화면 글자 (V49662) 한글 0');
-{ const man=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(man.version==='m50'&&man.tool==='v0.49.6.62','使い方 m50 · tool v0.49.6.62');
+{ const man=require('./r96r').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(man.version==='m50'&&man.tool==='v0.49.6.62','使い方 m50 · tool v0.49.6.62');
   const t=JSON.stringify(man); ok(/NET と GROSS/.test(t)&&/B\/L Draft で船社記載を確認/.test(t)&&/Deposit 番号/.test(t)&&!HG.test(t),'使い方 4-2 · 8 · 8-2 새 줄 · 한글 0'); }
 
 console.log('(a) fdcNetGross62');
