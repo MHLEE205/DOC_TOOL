@@ -44,11 +44,11 @@ const PAIRS = [
  ]
 ];
 /* v0.49.6.48 (R96F): m37 の 4-1 (訂正電文の読み直し · 「L/C を読み取る」 2 行 · 題 · keys 4) · 6 章 (まだ読み取られていません の文) を m36 の形に戻す */
-const r96fM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m37') return j; j.version='m36'; j.tool='v0.49.6.46'; j.date='2026-12-16';
+const r96fM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96n').manual(m)));   /* v0.49.6.49 (R96N): m38 → m37 먼저 */ if(j.version!=='m37') return j; j.version='m36'; j.tool='v0.49.6.46'; j.date='2026-12-16';
   j.sections.forEach(x=>{ if(String(x.id)==='4-1'){ x.title=x.title.replace(' · L/C を読み取る',''); const t=['L','Cを読み取る','まだ読み取られていません','もう一度読む']; if(JSON.stringify(x.keys.slice(-4))===JSON.stringify(t)) x.keys=x.keys.slice(0,-4);
       x.md=x.md.split('\n').filter(l=>!/^- 黄色「訂正電文あり — 原文を確認（電文を読めない（…））」/.test(l)&&!/^- L\/C タブの 赤「L\/C がまだ読み取られていません」と「L\/C を読み取る」ボタン/.test(l)).join('\n'); }
     if(String(x.id)==='6') x.md=x.md.split('「L/C がまだ読み取られていません — 契約の L/C タブで「L/C を読み取る」を押してください（L/C の PDF がまだ無い時は 保存の入口へ）」（赤）').join('「L/C がまだ読み取られていません — 保存の入口から L/C を入れてください」（赤）').split('検査はしていません。L/C が保管されていれば 契約の L/C タブの「L/C を読み取る」を押してください（4-1）。').join('検査はしていません。').split('（少し待ってもう一度 · または L/C を読み取ってから）').join('（少し待ってもう一度 · または L/C を入れてから）'); });
   return j; };
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96n').html(String(h));   /* v0.49.6.49 (R96N): R96N 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 const fn = src => typeof src!=='string'?src:html(src);
 module.exports = {PAIRS, html, fn, manual:r96fM};

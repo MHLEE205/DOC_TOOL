@@ -9,7 +9,7 @@
 (async()=>{
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn'),os=require('os'),{pathToFileURL}=require('url');
 const X=require('./fake'), ENG=require('./engine'), PR=require('./acl_fx/pdfread'), {PDFDocument,StandardFonts}=require('pdf-lib');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96n').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.49 (R96N): R96N 바뀜 되돌림 */
 const R96F=require('./r96f');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

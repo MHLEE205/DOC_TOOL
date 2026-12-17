@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.48']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.49']],
+  ['v49649.js','v0.49.6.49 — R96N (決定 #105 · M-003 · M-17 〜 M-24): ACL 照合 · B/L チェック (Draft · OBL) = L/C 要件原帳 (MARKED · Notify 全体 · B/L MUST SHOW · L/C 番号 · 47A) · 「Notify 欄の外」 · 続き 「***」 「###」 · スキャン OBL AI 判読の保存 · 書き込み関数の変わり 0 · 使い方 m38',[html]],
   ['v49648.js','v0.49.6.48 — R96F (決定 #83 D-66 (ア) · #85 D-68 (ア) · REQ-26): 訂正電文 (MT799) を読めなかった後 = 契約を開いた時 · L/C タブで もう一度反映 (lcCorrectNow · AI 0 · 1 分に 1 回 · また読めない = 警告そのまま + 赤 「もう一度読む」) · L/C タブ 「L/C を読み取る」 (保管した L/C · _READ なし · lcReadNow · 押した時だけ · 1 回) · 「保存の入口から入れて」 の重複の案内 0 · 書き込み関数の変わり 0 · 使い方 m37',[html]],
   ['v49647.js','v0.49.6.47 — R96K (決定 #103 · C-01 #303 · #306 · REQ-29 · REQ-32): IV · PL · 証明書の S/I = D-03 v4.23 と同じ規則 (pickIvSi · 一番後ろの番号 · XX · 仲介 Notify 除く · 三国間の疑い = S/I①) · FD ③ 品名 IV · PL = IV の S/I · B/L · 保険 = S/I① のまま · 書き込み関数の変わり 0',[html]],
   ['v49646.js','v0.49.6.46 — R96M (決定 #105 · #20 · #52 · #64): S/I 推薦 = L/C 46A の B/L 要件原帳 (MARKED · Notify 全体 · MUST SHOW · L/C 番号 · Consignee) を L/C の字のまま · 生成直後の照合 (✗ 赤 · 書き込みは止めない) · 書き込み関数の変わり 0 · 使い方 m36',[html]],

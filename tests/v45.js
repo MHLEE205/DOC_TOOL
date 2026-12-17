@@ -19,11 +19,11 @@ console.log('K1 (N117) 지시 문장 = 값으로 찾기');
   ok(t('NOTIFY APPLICANT WITH FULL NAME AND ADDRESS')[0]==='ntf'&&t('NOTIFY THE APPLICANT')[0]==='ntf'&&t('SHOWING APPLICANT AS CONSIGNEE')[0]==='con'&&t('STATING THE APPLICANT AS NOTIFY PARTY')[0]==='ntf'&&/FAX: 00-0001$/.test(t('INDICATING APPLICANT AS NOTIFY PARTY WITH FULL ADDRESS, TEL: 00-0000 FAX: 00-0001')[1]),'NOTIFY (THE) APPLICANT · SHOWING … AS CONSIGNEE · STATING · INDICATING … WITH TEL/FAX');
   ok(t('APPLICANT AND SAMPLE BANK')===null&&t('SAMPLE AGENT CO., 9 PORT ROAD')===null&&t('APPLICANT AS FOLLOWING FORMAT: X')===null,'지시 문장이 아님 (다른 회사 이름 · AS FOLLOWING) = 그대로');
   ok(DOC.lcDirective('NOTIFY THE APPLICANT','',{applicant:{name:'SAMPLE PAPER MILL CO.,LTD', address:'64/3 TEST ROAD'}}).want==='SAMPLE PAPER MILL CO.,LTD, 64/3 TEST ROAD','L/C 글자 없음 = _READ applicant'); }
-{ const its=DOC.blkList({lc:L, lcText:raw, kind:'draft', si:{}, cp:{booking:{}, containers:[]}}), n=its.find(x=>x.id==='notify'), l=its.find(x=>x.id==='lcno');
+{ const its=DOC.blkList({lc:L, lcText:raw, kind:'draft', si:{}, cp:{booking:{}, containers:[]}}), n=its.find(x=>x.id==='notify'), l=its.find(x=>x.id==='lcno')||its.find(x=>x.id==='led:46A:LCNO');   /* v0.49.6.49 (R96N): L/C 원문이 있으면 L/C 번호 줄 = 原帳 줄 (같은 번호 · 낱말 경계) */
   ok(n&&n.k1&&/TEL\.02-000-0000 EXT\.304$/.test(n.want)&&!/SPECIFYING|AS NOTIFY PARTY/.test(n.want),'B/L 체크 Notify 기대 = 값 (지시 낱말 안 찾음)',n);
-  ok(l&&l.want==='TESTLC0045'&&l.strict,'「INDICATING THE CREDIT NUMBER」 = L/C 번호 그대로',l);
+  ok(l&&l.want==='TESTLC0045'&&(l.strict||l.led),'「INDICATING THE CREDIT NUMBER」 = L/C 번호 그대로',l);
   const r=DOC.blkRun(its, D('BILL OF LADING\nCONSIGNEE\nTO THE ORDER OF SAMPLE BANK, TEST CITY\nNOTIFY PARTY\nSAMPLE PAPER MILL CO.,LTD\n64/3 TEST ROAD, TEST DISTRICT\nTEST CITY 16000 THAILAND TEL.02-000-0000 EXT.304\nFREIGHT PREPAID\nL/C NO. TESTLC0045'));
-  ok(find(r,'notify').ok===true&&find(r,'lcno').ok===true,'B/L Notify = 신청인 이름 · 주소 + TEL → ✓ (실례 NCA 꼴 · 지난번 ✗ 거짓)',r.items.filter(x=>x.ok!==true));
+  ok(find(r,'notify').ok===true&&(find(r,'lcno')||find(r,'led:46A:LCNO')).ok===true,'B/L Notify = 신청인 이름 · 주소 + TEL → ✓ (실례 NCA 꼴 · 지난번 ✗ 거짓)',r.items.filter(x=>x.ok!==true));
   const r2=DOC.blkRun(its, D('BILL OF LADING\nCONSIGNEE\nTO THE ORDER OF SAMPLE BANK, TEST CITY\nNOTIFY PARTY\nSAMPLE PAPER MILL CO.,LTD\n64/3 TEST ROAD, TEST DISTRICT\nTEST CITY 16000 THAILAND\nFREIGHT PREPAID'));
   ok(find(r2,'notify').ok===false,'지시된 값 (TEL) 이 없으면 ✗',find(r2,'notify')); }
 
