@@ -9,7 +9,7 @@
    (f) 앱 — aclCompareOne 에 aclLed49 1 줄 · blChkAi = 文字の Draft 의 原帳 줄 AI 0 · 스캔 = 저장한 판독 (doc_tool/blcheck_ai/{sha16}_{sha12}.json) 있으면 AI 0 · 使い方 m38
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96n1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.50 (R96N1): R96N1 바뀜 되돌림 (새 줄 = v49650.js) */
 const R=require('./r96n');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

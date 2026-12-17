@@ -67,9 +67,9 @@ const PAIRS = [
   "async function blChkSave(rec){"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96n1').html(String(h));   /* v0.49.6.50 (R96N1): R96N1 바뀜 먼저 되돌림 */ PAIRS.forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m38 → m37 (5 章 1 行 · 6 章 3 行 · 6 章 keys 9) */
-const r96nM=m=>{ const j=JSON.parse(JSON.stringify(m)); if(j.version!=='m38') return j; j.version='m37'; j.tool='v0.49.6.48';
+const r96nM=m=>{ const j=JSON.parse(JSON.stringify(require('./r96n1').manual(m)));   /* v0.49.6.50 (R96N1): m39 → m38 먼저 */ if(j.version!=='m38') return j; j.version='m37'; j.tool='v0.49.6.48';
   const K=["要件原帳","Notify","欄の外","MARKED","DTHC","TELL","続き","AI","で読めない"];
   j.sections.forEach(x=>{ if(String(x.id)==='5') x.md=x.md.split('\n').filter(l=>!/^- ACL も「L\/C 要件原帳」の行/.test(l)).join('\n');
     if(String(x.id)==='6'){ x.md=x.md.split('\n').filter(l=>!/^- (B\/L チェック · OBL チェックの「L\/C 要件原帳」|Notify の文が Notify の欄の外|スキャンの OBL は AI で 1 回読み)/.test(l)).join('\n'); if(JSON.stringify(x.keys.slice(-K.length))===JSON.stringify(K)) x.keys=x.keys.slice(0,-K.length); } });
