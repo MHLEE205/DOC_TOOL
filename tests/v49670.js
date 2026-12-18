@@ -6,7 +6,7 @@
    (d) 直前 S/I 길 (R96E) = 옛 판과 같음 (nolc · 빠짐 0 · 본문 있으면 같은 빠짐)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96n1b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.71 (R96N1): R96N1 바뀜 되돌림 (새 시험 = v49671.js) */
 const R=require('./r96e1');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -55,7 +55,7 @@ if(OLD){ const A=hashes(OLD), B=hashes(HTML), changed=Object.keys(A).filter(k=>k
   const keys=Object.keys(A).filter(k=>{ const n=k.split(':')[1]; return W.indexOf(n)>=0||/^guard/.test(n); });
   ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로 (허용 줄 없음)',keys.filter(k=>A[k]!==B[k])); }
 { const add=R.PAIRS.map(p=>p[0]).join('\n').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,''); ok(!HG.test(add),'바뀐 줄 (주석 밖) 한글 0'); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(M);
+{ const M=require('./r96n1b').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.71 (R96N1): m59 → m58 */
   ok(M.version==='m58'&&M.tool==='v0.49.6.70','使い方 m58 · tool v0.49.6.70',{v:M.version,t:M.tool});
   ok(t.indexOf('画像の L/C の字を読み取れていません')>=0&&t.indexOf('文の欄の行を外していません')>=0,'使い方 = 새 이유 문구 (S/I 장)'); ok(!HG.test(t),'使い方 한글 0');
   ok(JSON.stringify(R.manual(M))===cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','af673e7:manual/manual.json'],{maxBuffer:1<<26}).toString().replace(/\s+$/,'')||R.manual(M).version==='m57','r96e1 manual 되돌림 = m57'); }

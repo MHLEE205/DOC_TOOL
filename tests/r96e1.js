@@ -39,7 +39,7 @@ const PAIRS = [
   "  await siMaxLoad(); return DOC.siLines71(res, {lcText}); }\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96n1b').html(String(h));   /* v0.49.6.71 (R96N1): R96N1 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m58 (tool v0.49.6.70) → m57 (v0.49.6.69 af673e7 の manual.json そのまま) */
-const r96e1M = m => { if(!m||m.version!=='m58') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','af673e7:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
+const r96e1M = m => { m=require('./r96n1b').manual(m);   /* v0.49.6.71 (R96N1): m59 → m58 먼저 */ if(!m||m.version!=='m58') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','af673e7:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
 module.exports = {PAIRS, html, manual:r96e1M};

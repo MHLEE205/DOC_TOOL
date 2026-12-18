@@ -100,6 +100,8 @@ function fakeFetch(W){
     /* v0.21: TO BANK の頁判別 (AI) — W.aiAnswer(n) の JSON を返す · 呼んだ数 W.aiCalls (データの書き込みではない) */
     if(url==='https://api.anthropic.com/v1/messages'){ W.aiCalls=(W.aiCalls||0)+1; W.aiHeaders=init.headers; const a=W.aiAnswer?W.aiAnswer(W.aiCalls):{doc_type:'OTHER',mark:'NONE',signed:false,first:true};
       return res(200,{content:[{type:'text',text:JSON.stringify(a)}], usage:{input_tokens:1600,output_tokens:120}, stop_reason:'end_turn'}); }
+    /* v0.49.6.71 (R96N1 · M-114): エラー記録 (doc_tool/err_log/) · L/C 読み取りの錠 (doc_tool/lc_lock/) = 帳簿 (データの書き込みではない) → W.diag (W.writes に入れない) · 一覧で見えるように W.diagFiles */
+    if(method==='PUT'&&/\/doc_tool\/(err_log|lc_lock)\//.test(decodeURIComponent(url))){ const pth=decodeURIComponent(url).replace(/^.*\/root:\//,'').replace(/:\/content.*$/,''); (W.diag=W.diag||[]).push({method,url,path:pth,body:init.body}); (W.diagFiles=W.diagFiles||{})[pth]=typeof init.body==='string'?init.body:''; return res(201,{name:pth.split('/').pop()}); }
     if(method!=='GET'){ W.writes.push({method,url,body:init.body});
       /* v0.16: PORTAL clearance_status.json — If-Match (eTag) の上書き · 違えば 412 · W.beforePut = 同時に誰かが保存した 흉내 */
       const IM=init.headers&&init.headers['If-Match'];
