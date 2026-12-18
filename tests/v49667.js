@@ -4,7 +4,7 @@
    (b) late117 글: 날짜 · 담당 · 없는 때 = 「銀行に出す前に」 / late117Ps: NG 행 중 L/C 쪽이 44C · 船積期限 + 書類 쪽이 On Board · 船積日 · 後 = 1 · 다른 NG (L/C NO · TEL) = 0 · 要目視 = 0
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96z').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.68 (R96Z): R96Z 바뀜 되돌림 (새 시험 = v49668.js) */
 const R=require('./r96x3');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -30,7 +30,7 @@ if(OLD){ const A=fns(OLD), B=fns(HTML), changed=Object.keys(A).filter(k=>k in B&
 else ok(false,'5f6c976 을 읽지 못함');
 ok(/const LC_REQ = \{commit:'7f78045aa7a05c74bae62d1adf83867439b19164', path:'tools\/lc_req_lib\.mjs', sha256:'37e968655cb1ac025243a4f85fa784062b1a14b19fbf7ce6a1f5580a23eb2713', ver:'1\.3'\}/.test(HTML),'LC_REQ = lc_req_lib 1.3 (7f78045 · sha256)');
 ok(!HG.test(JSON.stringify(DOC.V49667,(k,v)=>v instanceof RegExp?v.source:v)),'V49667 한글 0');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(M);
+{ const M=require('./r96z').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.68: m56 → m55 */
   ok(M.version==='m55'&&M.tool==='v0.49.6.67','使い方 m55 · tool v0.49.6.67',{v:M.version,t:M.tool});
   ok((t.match(/遅れ船積 — Amend 依頼（44C 延長） \/ できなければ 銀行へ LG/g)||[]).length>=2,'使い方 6 · 8-3 = 遅れ船積 줄'); ok(!HG.test(t),'使い方 한글 0'); }
 console.log('(a) #117 B/L obdate');

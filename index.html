@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.67</title>
+<title>LEENAI D-00 書類ツール v0.49.6.68</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1484,6 +1484,35 @@ const DOC = (()=>{
   function late117(d, l, staff){ const V=V49667; return V.LATE+(d&&l?'（'+V.D.replace('{d}',d).replace('{l}',l)+'）':'')+' · '+(staff?V.WHO.replace('{s}',staff):V.BANK); }
   /* 送付前確認の NG 行 → 遅れ船積の行か (L/C 側が 44C · 船積期限 + 書類側が On Board · 船積日 · 後) */
   function late117Ps(items){ return (items||[]).filter(i=>i&&i.status==='ng'&&V49667.PS_RE.test([i.req,i.tag,i.why,i.fix_ja].join(' '))&&V49667.PS_BL.test([i.quote,i.why,i.fix_ja,i.doc].join(' '))); }
+  /* v0.49.6.68 (R96Z · ミツナリ M-86 · 형님 #120 · M-58 · #52 · #20): ① NACCS · D/R の文字の様式でない ACL (乙仲様式 · スキャン) で 保存した AI 判読がない = ACL タブに 「AI で読み取る」 ボタン (自動の依頼はしない)
+     → 依頼 = askPut (門番 guardAsk そのまま · kind acl_scan) → RPA PC の ask エンジンが acl_bench と同じ判読 (2 回 · 違えば 3 回目 · _scan_ai/{sha256}[.other].json) → TOOL が照合し直す
+     ② 同じ sha256 の写し (名前だけ違う PDF) = ACL の候補から外す 「同じ ACL の写し（…）」 ③ 保存の入口: 名前の Invoice 番号が COMPASS の一覧にない = 対象外 (聞かない · 保存 0)
+     ④ 保存の入口: 名前 DR · D/R · DOCK RECEIPT / 中身 「DOCK RECEIPT」 (BILL OF LADING の字がない) = ACL (aclScan の DR と同じ) · フォルダに同じ sha256 = 保存済 */
+  const V49668 = { KIND:'acl_scan', TEXT:'ACL の AI 読み取り（乙仲様式）', MIN:5, POLL_MS:15000, LATE_MS:20*60e3, KEEP_MS:6*3600e3,
+    NEED:'この様式は AI で読み取ります — 下の「AI で読み取る」を押してください', BTN:'AI で読み取る（約 {n} 分）', WAIT:'AI 判読中（約 {n} 分 · 依頼 {hm}）',
+    FAIL:'AI 判読できませんでした — 目で確認してください（{e}）', STOP:'AI 判読の答えがありません（依頼から {m} 分）— 目で確認してください', DONE:'AI 判読が終わりました — 照合し直しています',
+    SENT_NG:'依頼できませんでした: ', COPY:'同じ ACL の写し（{n}）— 照合の候補から外しました', OUT:'対象外（COMPASS の一覧に無い Invoice {iv}）', SAVED:'保存済（{n}）', UNK:'理由不明',
+    IV_RE:/[A-Z]{2,4}\d{4}-\d{2}/g, DR_NAME:/(?:^|[^A-Z])D\/?R(?:[^A-Z]|$)|DOCK\s*RECEIPT/i, NOT_DR_NAME:/(?:^|[^A-Z])B\/?L(?:[^A-Z]|$)|DRAFT|MEMO|FREIGHT|TO\s*BANK|(?:^|[^A-Z])FD(?:[^A-Z]|$)/i,
+    DR_TEXT:/DOCK\s*RECEIPT/i, BL_TEXT:/BILL\s+OF\s+LADING|SEA\s*WAY\s*BILL/i };
+  /* 依頼の JSON — AI 相談の形 (askMake) + kind · ACL タブ · card = その ACL (sha256 · Invoice フォルダのパス · 様式) */
+  function aclScanMake(o){ const x=o||{}, n=x.need||{}, a=askMake(Object.assign({}, x, {scope:'iv', tab:'acl', text:V49668.TEXT,
+      card:{sha256:String(n.sha||''), path:String(n.path||''), file_id:String(n.fileId||''), name:String(n.name||''), fmt:String(n.fmt||''), size:n.size!=null?String(n.size):''}})); a.kind=V49668.KIND; return a; }
+  /* 状態 — req = この画面の待っている依頼 {t0, hm} · rep = 答え (ask_reply) · now (ms) → {st: none | wait | stop | done | fail, line} */
+  function aclScanState(req, rep, now){ const V=V49668, t=now||Date.now(), mn=String(V.MIN);
+    if(rep&&!req) return rep.status==='done'?{st:'done', line:V.DONE}:{st:'fail', line:V.FAIL.replace('{e}',String(rep.why||rep.reason||V.UNK))};
+    if(req){ if(t-req.t0>V.LATE_MS) return {st:'stop', line:V.STOP.replace('{m}',Math.floor((t-req.t0)/60e3))}; return {st:'wait', line:V.WAIT.replace('{n}',mn).replace('{hm}',req.hm||'')}; }
+    return {st:'none', line:V.NEED}; }
+  /* 同じ sha256 の写し — list = [{a, id, name, mod, hash}] (照合の候補の順) → {keep:[a…] (同じ中身は 1 つ = いちばん古い · 位置 = その組の最初), copies:[名前…]} · hash 空 = 比べない */
+  function aclCopies68(list){ const L=list||[], by={}; L.forEach(x=>{ if(x&&x.hash) (by[x.hash]=by[x.hash]||[]).push(x); });
+    const keep=[], copies=[], done={};
+    L.forEach(x=>{ if(!x) return; const g=x.hash?by[x.hash]:null; if(!g||g.length<2){ keep.push(x.a); return; } if(done[x.hash]) return; done[x.hash]=1;
+      const old=g.slice().sort((p,q)=>String(p.mod).localeCompare(String(q.mod))||String(p.name).localeCompare(String(q.name)))[0]; keep.push(old.a); g.forEach(y=>{ if(y!==old) copies.push(y.name); }); });
+    return {keep, copies}; }
+  /* 保存の入口 — ファイル名の Invoice 番号が はっきりあって どれも COMPASS の一覧 (表示期間) にない → その番号 · あれば '' (= 今までどおり 「Invoice 不明」) */
+  function outIv68(name, ivs){ const I=(ivs||[]).map(up), ns=(up(name).match(V49668.IV_RE)||[]); if(!ns.length||ns.some(n=>I.indexOf(n)>=0)) return ''; return ns[0]; }
+  /* 保存の入口 — D/R (Dock Receipt = ACL) か: 名前の DR · D/R · DOCK RECEIPT (B/L · DRAFT · MEMO · FD … の字がない) / 中身の 「DOCK RECEIPT」 (全角も · BILL OF LADING · SEA WAYBILL の字がない) */
+  function drIs68(name, text){ const V=V49668, n=String(name||'').replace(/\.pdf$/i,'').normalize('NFKC'), t=String(text||'').normalize('NFKC');
+    if(V.BL_TEXT.test(t)) return false; return (V.DR_NAME.test(n)&&!V.NOT_DR_NAME.test(n))||V.DR_TEXT.test(t); }
   const V49666 = { SWB:/^(?:SWB|SEA ?WAYBILL|NON[- ]?NEGOTIABLE(?: SEA ?WAYBILL| WAYBILL)?|NIL|NONE)$/, DIFF:'原本の欄の数が頁で違う（{v}）', BOTH:'原本の欄に 数 と SWB の両方（{v}）',
     NUM:n=>'\\b(?<![\\d\\-+.])'+n+'(?![\\d\\-+.])\\b' };
   /* 欄の値が SWB の語 (数ではない) — 欄の名前の行の後ろ · 下 2 行 (blkOrig36 と同じ 同じ列 · 24pt) */
@@ -5878,7 +5907,7 @@ LC_TEXT_END`,
     if(X.rep!=null) return {k:'rep', text:V49660.REP_NO.replace('{d}',md(X.rep)), warn, red};
     if(X.req!=null) return {k:'req', text:V49660.REQ.replace('{d}',md(X.req)), warn, red};
     return {k:'none', text:V49660.NONE, warn, red}; }
-  return {/* v0.49.6.67 */ V49667, late117, late117Ps, /* v0.49.6.66 */ V49666, blkOrigSwb66, blkOrigBox66, /* v0.49.6.65 */ V49665, sentRows65, aiKey65, /* v0.49.6.64 */ V49664, lcSecParts64, split47_64, agent64, insNoLocate64, /* v0.49.6.63 */ V49663, blExc63, /* v0.49.6.62 */ V49662, fdcNetGross62, plTable62, wtVals62, agent62, gcDepo62, /* v0.49.6.61 */ V49661, aiPrompt61, aiCalls61, aiParse61, aiMerge61, aiCost61, /* v0.49.6.60 */ V49660, depoBodyTpl, depoForm, depoNums, depoSiNos, depoState, /* v0.49.6.59 */ V49659, scText, scSig, scChunks, scMake, scPick, scState, /* v0.49.6.58 */ V49658, amendOps58, amendApply58, amendRows58, /* v0.49.6.57 */ V49657, aclBasis57, hit57, hm57, /* v0.49.6.56 */ V49656, psMake, psPick, psHmIso, psFd, psState, psGateNeed, /* v0.49.6.55 */ V88, XX55, xxRe55, lcBody55, /* v0.49.6.53 */ V49653, orVals53, /* v0.49.6.52 */ tolJa, /* v0.49.6.51 */ V49651, doc51, docAll51, units51, kind51, keys51, docs47_51, fdLed51, ph51, hayChk51, ocr51, cnt51, fdcLed51, aiUnits51, aiAsk51, aiParse51, fdcCounts51, /* v0.49.6.50 */ V49650, inAt96, docCount50, lcDocs50, /* v0.49.6.49 */ V49649, led49, labBefore49, ledChk49, led2row49, ledRun49, aclLed49, /* v0.49.6.48 */ V49648, lc799ReadFail, lc799Files48, lc799Due48, /* v0.49.6.47 */ V49647, ivSiCo47, pickIvSi, /* v0.49.6.46 */ V49646, bl46Text96, pieces96, blLedger96, sp96, at96, in96, siBlText96, blChk96, siBl96Apply, /* v0.49.6.44 */ V49644, fdcWord44, /* v0.49.6.43 */ V49643, U43, insRaw43, insSecs43, insItems43, insLc46, ins43Check, /* v0.49.6.42 */ V49642, U42, sp42, sents42, lead42, insUnits42, ins42Fix, /* v0.49.6.41 */ V49641, ng41, /* v0.49.6.40 */ V49640, ng40, er40, due40, /* v0.49.6.39 */ V49639, ng39, /* v0.49.6.38 */ V49638, lcNg38, /* v0.49.6.37 */ V49637, reqNg37, fdcReqErr37, /* v0.49.6.36 */ V49636, origNum36, blkOrig36, /* v0.49.6.34 */ insLcNoGrow, /* v0.49.6.33 */ V87, lcState87, lcLine87, aclHide87, fdHide87, fdcHide87, /* v0.49.6.31 */ V86, lc47Addr, see47Lines, /* v0.49.6.28 */ V4928, mt799Is, mt799Of, lc799FileName, guardLc799, lc799Apply, lc799Name, lc799Fix, lc799Md, lc799Point, /* v0.49.6.26 */ V82, partsState82, orderOk82, boxOrderOnly82, /* v0.49.6.25 */ V81, /* v0.49.6.24 */ V80, lcErrJa80, /* v0.49.6.23 */ V77, blLatest77, blUnread77, /* v0.49.6.22 */ V75, blUnread75, /* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
+  return {/* v0.49.6.68 */ V49668, aclScanMake, aclScanState, aclCopies68, outIv68, drIs68, /* v0.49.6.67 */ V49667, late117, late117Ps, /* v0.49.6.66 */ V49666, blkOrigSwb66, blkOrigBox66, /* v0.49.6.65 */ V49665, sentRows65, aiKey65, /* v0.49.6.64 */ V49664, lcSecParts64, split47_64, agent64, insNoLocate64, /* v0.49.6.63 */ V49663, blExc63, /* v0.49.6.62 */ V49662, fdcNetGross62, plTable62, wtVals62, agent62, gcDepo62, /* v0.49.6.61 */ V49661, aiPrompt61, aiCalls61, aiParse61, aiMerge61, aiCost61, /* v0.49.6.60 */ V49660, depoBodyTpl, depoForm, depoNums, depoSiNos, depoState, /* v0.49.6.59 */ V49659, scText, scSig, scChunks, scMake, scPick, scState, /* v0.49.6.58 */ V49658, amendOps58, amendApply58, amendRows58, /* v0.49.6.57 */ V49657, aclBasis57, hit57, hm57, /* v0.49.6.56 */ V49656, psMake, psPick, psHmIso, psFd, psState, psGateNeed, /* v0.49.6.55 */ V88, XX55, xxRe55, lcBody55, /* v0.49.6.53 */ V49653, orVals53, /* v0.49.6.52 */ tolJa, /* v0.49.6.51 */ V49651, doc51, docAll51, units51, kind51, keys51, docs47_51, fdLed51, ph51, hayChk51, ocr51, cnt51, fdcLed51, aiUnits51, aiAsk51, aiParse51, fdcCounts51, /* v0.49.6.50 */ V49650, inAt96, docCount50, lcDocs50, /* v0.49.6.49 */ V49649, led49, labBefore49, ledChk49, led2row49, ledRun49, aclLed49, /* v0.49.6.48 */ V49648, lc799ReadFail, lc799Files48, lc799Due48, /* v0.49.6.47 */ V49647, ivSiCo47, pickIvSi, /* v0.49.6.46 */ V49646, bl46Text96, pieces96, blLedger96, sp96, at96, in96, siBlText96, blChk96, siBl96Apply, /* v0.49.6.44 */ V49644, fdcWord44, /* v0.49.6.43 */ V49643, U43, insRaw43, insSecs43, insItems43, insLc46, ins43Check, /* v0.49.6.42 */ V49642, U42, sp42, sents42, lead42, insUnits42, ins42Fix, /* v0.49.6.41 */ V49641, ng41, /* v0.49.6.40 */ V49640, ng40, er40, due40, /* v0.49.6.39 */ V49639, ng39, /* v0.49.6.38 */ V49638, lcNg38, /* v0.49.6.37 */ V49637, reqNg37, fdcReqErr37, /* v0.49.6.36 */ V49636, origNum36, blkOrig36, /* v0.49.6.34 */ insLcNoGrow, /* v0.49.6.33 */ V87, lcState87, lcLine87, aclHide87, fdHide87, fdcHide87, /* v0.49.6.31 */ V86, lc47Addr, see47Lines, /* v0.49.6.28 */ V4928, mt799Is, mt799Of, lc799FileName, guardLc799, lc799Apply, lc799Name, lc799Fix, lc799Md, lc799Point, /* v0.49.6.26 */ V82, partsState82, orderOk82, boxOrderOnly82, /* v0.49.6.25 */ V81, /* v0.49.6.24 */ V80, lcErrJa80, /* v0.49.6.23 */ V77, blLatest77, blUnread77, /* v0.49.6.22 */ V75, blUnread75, /* v0.49.6.21 */ V71, an71, siMaxOf71, siShape71, siLines71, dvErrJa71, /* v0.49.6.20 */ V49620, siShipperTt69, /* v0.49.6.17 */ V49617, siMaxSet, siOver64, /* v0.49.6.16 */ V49616, insCfgParse, /* v0.49.6.9 */ V4969, gcEslVal, gcEsl49, /* v0.49.6.8 */ V4968, SI_SHIP_COLS, enDate48, lcNoDated, dayOf48, lcNoSame48, siLcNo48, pod47A, lc50, siMust48, ratioOf48, siPay48, lcShipperReq, siShipper48, /* v0.49.6.7 */ V4967, certFind, certSeq, /* v0.49.6.6 */ V4966, obSeg, blOnBoardAll, cutWord, missAt, /* v0.49.6.5 */ isLcNoWant, /* v0.49.6.4 */ V4964, fxIvs, fxMethod, fxUrl, fxKey, fxTrimBuyers, fxAlias, fxName, /* v0.49.6.2 */ V4962, gcAllowed, /* v0.49.6.1 */ V4961, imgTags, imgKeySame, imgSame, imgKeyCheck, imgKeyJson, imgCheckBad, imgCheckWarn, imgPoint, /* v0.49.6 */ V496, gcIvParse, gcPlParse, gcDay, gcCertBody, gcCertTitle, gcPhrase, gcImporter, genCheck, genCheckPath, genEvHtml, /* v0.49.5.4 */ V4954, lcAmendUn, lcAmendPoint, /* v0.49.5.3 */ presRawOk, /* v0.49.5.2 */ wkadd, /* v0.49.5.1 */ V4951, /* v0.49.5 */ V495, pres48Parse, presPeriod, presDay, presInfo, presPoint, presCalc, presJudge, presView, presApply, bsub, /* v0.49.4.2 */ V4942, lcClauseOf, aclFileGone, aclResPick, evBlocks, evHtml, /* v0.49.4.1 */ V4941, aclInvoiceNoAt, aclInvoiceNos, aclIvSplit, aclCntrMiss, aclLcDiffs, /* v0.49.4 */ V494, /* v0.49.2 */ V492, customsKinds, customsDocs, edAt, tsAutoOk, ptMergeTsAuto, /* v0.49.1 */ V491, siContMarks, askPrev, V491M, manSearch, manRefSplit, fixRows, fixCount, V491I, insHoldPath, insHoldRec, guardInsHold, insHoldCell, /* v0.49.0.1 */ V4901, lcOrderWant, /* v0.49.0 */ V490, /* v0.48.9 */ V489, payMk, depMk, /* v0.48.8 */ V488, /* v0.48.7 */ V487, mailLcSkip, mailLcName, /* v0.48.6 */ V486, theDiff, /* v0.47.4 */ V474, reqExpJa, wantJa, reqView, reqNeed, reqLcOk, lcPoints, siMergeRows, lcDupMsg, lcOrigNote, otherLcAsk, /* v0.48 */ V48, askDay, askId, askPath, askReplyPath, askClickPath, askCardClean, askMake, guardAsk, askBtns, V48R3, urgDay8, urgPath, urgNext, urgMake, guardUrg, urgImgPath, urgImgAdd, /* v0.47.3 */ V473, insItems, insCif, verOf, verNewer, d01Index, lcDraftName, saveDupKey, saveDupMerge, /* v0.47.2 */ V472, siRecKind, siRecOld, /* v0.47 */ V47, portCore, firstDate, blOnBoardIn, blkV47, fdcV47, fdcBlDates, fdcBlDateCompass, siLcDiffs, attJump, stageRank, /* v0.46 */ V46, partsInOrder, sameWordsOrder, labelMiss, missWhy, phCheck, blkV46, aclTidy, fixRowOk, /* v0.45 */ V45, lcPartyLines, lcDirective, aclBlKind, aclFormItem, /* v0.44 */ V44, aiIds, lcPartyName, lcNameSub, siNumVals, blkV44, blkCount, blTextKind, blkForm, fdc42A, dropSet, learnRec, learnName, certNewRow, guardLearn, /* v0.43 */ V43, blkAiMinor, blkOtherQuote, fdcPageType, fdcDate, fdcShip, fdcReqIns, fdcIns, fdcCross, fdcDocReq, fdcCounts, fdcSummary, fdcSumText, /* v0.42 */ V42, CERT_KINDS, certKind, certDraft, certRows, blFormOf, blFormBadge, blCheckMode, blFormCount, blIssuedKind, blFormWarn, lcForEngine, lcSameKey, hsStrict, spaceOnly, honRcp, insLcExcluded, insDrop, /* v0.41 */ V41, V41_DOCS, guardReq, reqGroups, reqNoteCheck, reqNoteState, chainReqItems, insCountry, insDefaults, insFmt, insPodPick, insGoodsHead, insPlan, reqPath, reqNotePath, ST, STEPS, CT_STEPS, OUT_ROOT, SRC, NAME, NA, REQ_SI, ACL_VERDICT, ACL_RULE, aclJudge, up, isoDay, etdOf, /* v0.30 */ etdPick, etdOther, shippedOut, V30, fdInputRow, blRcvLink, /* v0.31 */ V31, etdOtherLabel, /* v0.37 */ V37, lcSections, lcSec, payDeadline37, payDeadlineOf, lcPodCands37, podKey, siLc37, dlSame, podInCands, /* v0.40 */ V40, chainPath, guardChain, chainKey, chainNew, chainCell, chainApply, chainSig, chainFlow, chainCount, chainAclItems, chainStagesFromRec, stageRank, V40A, aclShape, aclAllowRules, aclAllowApply, cutStage, aclFixLines, markFix, toOutsideOnly, noReplyDrop, blFixParts, /* v0.39 */ V39, blkDoc, blkDocText, blkList, blkRun, blkRunSi, blkFindAll, blkFindStrict, blkOwner, blkBlPages, blkBox, blkMinor, blkOutside, abbr, hasFL, V40B, blkBoxCheck, blkParts, blkAiCheck, blkQuoteOk, blkSiDoc, blkDatesIn, lcConsignee46, siConsignee39, tokAlign, tokFix, bkAN, /* v0.38 */ V38, portSyn, notify46, siNotify38, nKey, hsDigits, hsClass, hsOfGrade, hsFmt, lcHsList, siHs38, siState38, SRC38, learnClass, learnDiff, learnRules, learnApply, learnExamples, learnStats, lnNorm, lcMtText, lcBodyKey, addDays, fmtMD, ivCode, ctCode, docStaffMap, meOf, visible, shortName,
     /* v0.29 */ V29, oblFlow, swbRow, v29Zone, reqRow, ctEtd,
     /* v0.28 */ V28, mark, staffColor, polStaffOrder, bandOf, reqSort, sort28, hay28, hit28, hashOf, hashParse, lgPersonNeed, lgHead28,
     /* v0.27 */ MAIL30, mailGreeting, mailSigCompany, mailCleanName, mailGuess, mailCompose, greetOk, mailHtml, mailInsert, htmlText, mailVerify, replyAllTo, ctRowOpt, ctIvsLabel,
@@ -7127,9 +7156,12 @@ function aclTabHtml(r){
   let list='';   // v0.22 (V4): 項目ごとのチェックリスト = 一番下 (たたむ) · ボタンは その上
   if(!(S.engine==='error'||!DOC.aclReady()||!S.aclE)&&fresh){ const sp=DOC.aclSplit(aclRefFix(DOC.aclWordFix(aclViewFix(S.aclE.viewHtml(DOC.aclHide87(res),{admin:S.me.admin, hon:esc(honLine(c)), noTent:true, past:pastFor(res), v22:true}), res), res), c));   /* v0.26 (N19 · N18) */ body+='<div class="av">'+sp[0]+'</div>'; list=sp[1]?'<div class="av">'+sp[1]+'</div>':''; }   // v0.18 (T-5): この乙仲の過去の誤記   // v0.17 (D11)
   else if(!(S.engine==='error'||!DOC.aclReady()||!S.aclE)) body+='<div class="av-concl av-'+(c.s==='done'?'ok':c.s==='wait'||c.s==='not'?'na':'read')+'">'+esc(c.s==='wait'||c.s==='not'?'ACL はまだ届いていません':c.s==='done'?'本登録が済んでいます':'まだ照合していません — 「照合する」を押してください')+' <span class="av-hon">'+esc(honLine(c))+'</span></div>'+statusLine(c);
-  const sc=c.scan; if(sc){ const ex=sc.excluded.map(e=>e.name+' ('+e.why+')').concat(c.pick?sc.formal.concat(sc.temp).filter(a=>a!==c.pick).map(a=>a.f.name+(a.temp?' (仮)':'')):[]);
-    body+=(c.pick?'<div class="dt-note">照合に使うファイル: '+esc(c.pick.f.name)+' — '+esc(c.label||c.pick.version)+(c.pick.temp?'（仮ACL も ACL として照合 · 社長 D3）':'（DR = ACL）')+'</div>':'')+(ex.length?'<div class="dt-note">ほかのファイル: '+esc(ex.join(' · '))+'</div>':''); }
+  const cp68=fresh&&res.copies68||[], pk68=c.pick&&cp68.indexOf(c.pick.f.name)>=0?String(res.file||'').split('/').pop():'';   /* v0.49.6.68 (R96Z): 写し = 「ほかのファイル」 に出さない */
+  const sc=c.scan; if(sc){ const ex=sc.excluded.map(e=>e.name+' ('+e.why+')').concat(c.pick?sc.formal.concat(sc.temp).filter(a=>a!==c.pick&&cp68.indexOf(a.f.name)<0&&a.f.name!==pk68).map(a=>a.f.name+(a.temp?' (仮)':'')):[]);
+    body+=(c.pick?'<div class="dt-note">照合に使うファイル: '+esc(pk68||c.pick.f.name)+' — '+esc(c.label||c.pick.version)+(c.pick.temp?'（仮ACL も ACL として照合 · 社長 D3）':'（DR = ACL）')+'</div>':'')+(ex.length?'<div class="dt-note">ほかのファイル: '+esc(ex.join(' · '))+'</div>':''); }
   if(fresh&&res.why) body+='<div class="dt-note">'+esc(res.why)+'</div>';
+  if(cp68.length) body+='<div class="dt-note" id="dtAcl68Copy">'+esc(DOC.V49668.COPY.replace('{n}',cp68.join(' · ')))+'</div>';
+  if(fresh&&res.scanNeed) body+=as68Html(r.iv, res.scanNeed);   /* v0.49.6.68 (R96Z · #120): 「AI で読み取る」 (押したときだけ依頼) */
   if(fresh&&res.folderNote) body+='<div class="dt-note dt-c-diff">'+esc(res.folderNote)+'</div>';   /* v0.49.6.23 (R77) */
   if(c.lateOrder) body+='<div class="av-concl av-read">'+esc(c.lateOrder)+'</div>'; if(c.noReq) body+='<div class="av-concl av-ng">'+esc(DOC.V40A.NO_REQ)+'</div>'; if(c.cutLate) body+='<div class="av-concl av-ng">'+esc(c.s==='diff'?DOC.V40A.CUT_LATE_DIFF:DOC.V40A.CUT_LATE)+'</div>'; if(fresh&&res.allowedN) body+='<div class="dt-note">'+esc(DOC.V40A.ALLOWED)+' '+res.allowedN+'</div>';   // v0.40
   const m=fresh&&res.meta||{}; if(m.forwarderCompany||m.forwarder) body+='<div class="dt-note">乙仲: '+esc([m.forwarderCompany||m.forwarder,m.forwarderPort].filter(Boolean).join(' · '))+'</div>';
@@ -7439,8 +7471,39 @@ async function scanAiFor(E, raw, fmt, iv){
   let ai=null;
   try{ if(fmt!=='OTHER'){ const j=await rd('.json'); if(j){ const m0=E.scanMerge(j.reads[0], j.reads[1], {model:j.model, sha256:sha}); if(E.scanLayoutOk(m0)){ const m=await mg(j,false); put(); return {m}; } ai=m0.ai; } }
     const o=await rd('.other.json'); if(o){ const m=await mg(o,true); put(); return {m}; } }catch(e){ ng.push(DOC.er40(e)); put(); return {why:'AI 判読を読めない'}; }
-  put(); return ai?{why:E.SCAN_NOT_NACCS, ai}:{why:'AI 判読なし（acl_bench で読むと照合できます）'};
+  /* v0.49.6.68 (R96Z · M-86 · #120): 判読がない = 「AI で読み取る」 (ACL タブのボタン · acl_bench の案内はやめた) · need = 依頼に使う sha256 */
+  put(); return ai?{why:E.SCAN_NOT_NACCS+' — '+DOC.V49668.NEED, ai, need:{sha}}:{why:DOC.V49668.NEED, need:{sha}};
 }
+/* ══════════ v0.49.6.68 (R96Z · ミツナリ M-86 · 형님 #120) ACL の AI 判読 — ボタンを押したときだけ ask エンジンに依頼 (askPut · 門番 guardAsk そのまま) · 答え = _actions/ask_reply/ を読むだけ · 終われば照合し直す ══════════ */
+const ASX68 = {req:{}, rep:{}};
+const as68Key = sha => 'doc_tool_aclscan68:'+sha;
+/* 待っている依頼 (この画面 · 読み直した画面 = この PC に覚えた 6 時間) */
+function as68Req(sha){ if(ASX68.req[sha]) return ASX68.req[sha]; let j=null; try{ j=JSON.parse(localStorage.getItem(as68Key(sha))||'null'); }catch(e){ j=null; }
+  if(j&&j.id&&Date.now()-(+j.t0||0)<DOC.V49668.KEEP_MS){ ASX68.req[sha]=j; as68Wait(j.iv, sha); return j; } return null; }
+function as68Html(iv, need){ const V=DOC.V49668, req=as68Req(need.sha), s=DOC.aclScanState(req, ASX68.rep[need.sha], Date.now());
+  return '<div class="av-concl av-'+(s.st==='wait'||s.st==='done'?'note':s.st==='none'?'read':'ng')+'" id="dtAcl68Line">'+esc(s.line)+'</div>'+
+    (s.st==='wait'||s.st==='done'?'':'<div class="dt-actions"><button class="dt-btn" id="dtAcl68Btn">'+esc(V.BTN.replace('{n}',V.MIN))+'</button></div>'); }
+async function as68Send(iv, need){ const ms=Date.now(), b=$('dtAcl68Btn'); if(b) b.disabled=true;
+  try{ const a=DOC.aclScanMake({code:S.me.code||'X', who:(LEENAI.user&&LEENAI.user.email)||'', iv, need, ver:CFG.version, ms, rnd:Math.random().toString(36).slice(2,6)});
+    await askPut(DOC.askPath(DOC.askDay(ms), a.ask_id), JSON.stringify(a, null, 1));
+    const R={id:a.ask_id, t0:Date.now(), hm:jstHM(a.at).slice(-5), iv:DOC.up(iv), sha:need.sha}; ASX68.req[need.sha]=R; delete ASX68.rep[need.sha];
+    try{ localStorage.setItem(as68Key(need.sha), JSON.stringify(R)); }catch(e){}
+    as68Wait(R.iv, need.sha); }
+  catch(e){ toast(DOC.V49668.SENT_NG+e.message,'warn'); if(b) b.disabled=false; return; }
+  if(S.cur&&S.cur.iv===DOC.up(iv)&&S.curTab==='acl') renderIv(); }
+async function as68Wait(iv, sha){ const R=ASX68.req[sha]; if(!R||R.waiting) return; R.waiting=true;
+  while(ASX68.req[sha]===R){ await sleep(DOC.V49668.POLL_MS); const rep=await askReplyGet(R.id).catch(()=>null); if(ASX68.req[sha]!==R) return;
+    if(rep){ delete ASX68.req[sha]; try{ localStorage.removeItem(as68Key(sha)); }catch(e){} ASX68.rep[sha]=rep;
+      if(rep.status==='done'){ try{ await aclRerun(iv); }catch(e){} renderSoon(); }
+      else if(S.cur&&S.cur.iv===iv&&S.curTab==='acl') renderIv();
+      return; }
+    const el=$('dtAcl68Line'); if(el&&S.cur&&S.cur.iv===iv&&S.curTab==='acl'){ const s=DOC.aclScanState(R, null, Date.now()); el.textContent=s.line; if(s.st==='stop') el.className='av-concl av-ng'; }
+    if(Date.now()-R.t0>DOC.V49668.KEEP_MS) return; } }
+/* 照合の候補 (A) — 大きさが同じものだけ中身を読み sha256 → DOC.aclCopies68 (読めないもの = 比べない) */
+async function aclCopyScan68(A){ S.sha68=S.sha68||{}; const by={}; A.forEach(a=>{ const k=a&&a.f&&a.f.size; if(k!=null) (by[k]=by[k]||[]).push(a); });
+  for(const g of Object.values(by)){ if(g.length<2) continue; for(const a of g){ const id=a.f.id; if(S.sha68[id]) continue;
+    try{ const r=await graphFetch(drv()+'/items/'+id+'/content'); if(r.ok) S.sha68[id]=await sha256hex(await r.arrayBuffer()); }catch(e){} } }
+  return DOC.aclCopies68(A.map(a=>({a, id:a.f.id, name:a.f.name, mod:String(a.f.lastModified||''), hash:(by[a.f.size]||[]).length>1?(S.sha68[a.f.id]||''):''}))); }
 async function aclCompareOne(iv){
   /* v0.49.6.23 (R77): 照合の前に その Invoice のフォルダだけ読み直す (画面を開いた後に置いた ACL (DR · 正式) を見落とさない · R75 と同じ) · 読めない = 前の一覧 + folderNote */
   const E=await loadAclEngine(), rf=await refreshFolder75(iv), f=S.folders[iv];
@@ -7448,14 +7511,16 @@ async function aclCompareOne(iv){
   /* v0.3: ファイルは エンジン (v0.4: v0.6) の aclPick (DR · ACL-番号 · 本登録 … · 正式がなければ 仮 — 형님 D3) で選ぶ — 現況板と同じ規則 */
   const b=S.bk.concat(S.extraBk||[]).find(x=>DOC.up(x.cr49f_invoice_no)===iv)||{}, P=DOC.aclPick(f.files, iv, {booking:b.cr49f_booking_no||'', others:bkNos().filter(n=>n!==b.cr49f_booking_no)});
   if(!P.pick) throw new Error('ACL (DR) のファイルがありません');
-  const A=[P.pick].concat(P.scan.formal.concat(P.scan.temp).filter(a=>a!==P.pick));
+  let A=[P.pick].concat(P.scan.formal.concat(P.scan.temp).filter(a=>a!==P.pick));
+  const K68=await aclCopyScan68(A); A=K68.keep;   /* v0.49.6.68 (R96Z): 同じ sha256 の写し (名前だけ違う PDF) = 候補から外す · 残すのは いちばん古い 1 つ */
   const rel=E.relPath('/drives/'+LEENAI.SP.DRIVE_ID+'/root:/'+f.path), fo=a=>({id:a.f.id, name:a.f.name, size:a.f.size, lastModifiedDateTime:a.f.lastModified, path:rel});
-  const t={invoice:iv, file:fo(A[0]), aclVersion:P.label, others:A.slice(1).map(fo)};
+  const t={invoice:iv, file:fo(A[0]), aclVersion:A[0]===P.pick?P.label:A[0].version+(A[0].shape!=='{IV}_ACL'&&A[0].shape!=='仮'?' · '+A[0].shape:''), others:A.slice(1).map(fo)};
   const r={invoice:t.invoice, file:t.file.path+'/'+t.file.name, fileModified:t.file.lastModifiedDateTime||'', aclVersion:t.aclVersion||'', others:(t.others||[]).map(o=>o.path+'/'+o.name), format:'', verdict:'', items:[], kinds:{}, xx:[]};
   if(!rf.ok) r.folderNote=DOC.V75.REFRESH_NG.replace('{e}',rf.why);
+  if(K68.copies.length) r.copies68=K68.copies;
   const pages=await readPdf(t.file), fm=E.classifyFormat(pages); r.format=fm.format;
   /* v0.17 (G10): スキャン ACL — acl_bench が保存した AI 判読 (ACL_bench/_scan_ai/{sha256}.json · 2 回) を読む (この TOOL は AI を呼ばない) · NACCS 様式と 2 回とも答えたものだけ 照合 */
-  let sc=null; if(fm.format==='SCAN'||fm.format==='OTHER'){ const x=await scanAiFor(E, pages.raw, fm.format, iv); if(x.m) sc=x.m; else { r.verdict='読取対象外'; r.why=(fm.why||'')+' — '+x.why; r.kinds={['読取対象外:'+fm.format]:1}; if(x.ai) r.ai=x.ai; return r; } }
+  let sc=null; if(fm.format==='SCAN'||fm.format==='OTHER'){ const x=await scanAiFor(E, pages.raw, fm.format, iv); if(x.m) sc=x.m; else { r.verdict='読取対象外'; r.why=(fm.why||'')+' — '+x.why; r.kinds={['読取対象外:'+fm.format]:1}; if(x.ai) r.ai=x.ai; if(x.need) r.scanNeed={sha:x.need.sha, fmt:fm.format, fileId:A[0].f.id, name:A[0].f.name, size:A[0].f.size, path:f.path+'/'+A[0].f.name}; return r; } }   /* v0.49.6.68 (R96Z): scanNeed = ACL タブの 「AI で読み取る」 */
   if(!aclTextFmt(E, fm.format)&&!sc){ r.verdict='読取対象外'; r.why=fm.why; r.kinds={['読取対象外:'+fm.format]:1}; return r; }   /* v0.49.3 (R24F): D/R も照合 */
   const cp=await aclFetchCompass(t.invoice);
   if(!cp.ok){ r.verdict='COMPASS照会不可'; r.why=cp.reason; r.kinds={'COMPASS照会不可':1}; if(sc) r.ai=sc.ai; return r; }
@@ -7802,6 +7867,7 @@ async function mailDraftModal(iv, kind){
 }
 function aclTabAfter(r){
   const run=$('dtAclRun'); if(run) run.onclick=()=>aclRerun(r.iv);
+  { const res=r.x.acl&&r.x.acl.result, b=$('dtAcl68Btn'); if(b&&res&&res.scanNeed) b.onclick=()=>as68Send(r.iv, res.scanNeed); }   /* v0.49.6.68 (R96Z) */
   const mo=$('dtAclOutlook'); if(mo) mo.onclick=()=>mailDraftModal(r.iv,'acl');   // v0.19
   const al=$('dtAclAllow'); if(al) al.onclick=()=>aclAllowModal(r);   // v0.40 (N80 ②)
   { const res=r.x.acl&&r.x.acl.result, c=r.cells.acl; if(res&&c&&c.fresh){ const k=r.iv+'|'+(res.file||'')+'|'+(res.runAt||res.at||''); if(blChkAutoOn()&&!chainAclSeen(k)){ chainUpdate(r.iv,'acl', DOC.chainAclItems(res), {label:'ACL '+(res.aclVersion||''), file:(c.pick&&c.pick.f&&c.pick.f.name)||''}).then(()=>{ const d=DOC.siLcDiffs(res), ch=S.chain[DOC.up(r.iv)]; if(d.length||(ch&&ch.stages&&ch.stages.indexOf('si@lc')>=0)) return chainUpdate(r.iv,'si@lc', d.map(x=>({key:'silc:'+x.key, cls:'ACL', label:'S/I ↔ L/C '+x.label, want:x.lc, src:'ACL (S/I ↔ L/C)', ok:false, why:'S/I 「'+x.si.slice(0,60)+'」 ≠ L/C', near:x.si})), {label:'S/I ↔ L/C', at:new Date().toISOString()}); }).catch(()=>{}); } } }   // v0.47 (Part ②): 鎖の S/I の列 = ✗   // v0.40 (A8): 鎖の ACL の列
@@ -9957,8 +10023,9 @@ async function saveProcess(row){
       if(DOC.lcScanAsk(row.attName||row.name, row.pages)){ row.kind={key:'LC', label:'L/C?', sub:'L/C（スキャン）', ok:true, skip:false, lc:true, scan:true}; row.res=DOC.V36.SCAN_ASK; row.msg=DOC.V36.SCAN_MSG; row.draft=DOC.lcDraftName(row.attName||row.name); row.note=DOC.lcOrigNote(row.attName||row.name)||row.note; return row; } }   /* v0.36 (N67 L1): L/C · Amend · v0.36.1: 文字のない PDF = 聞く */
     const E=S.aclE, fm0=E?E.classifyFormat(row.pages).format:''; let fm=fm0==='DR'?'NACCS':fm0;   /* v0.49.3 (R24F): D/R (NAHA の ACL) = ACL として保存 (v0.49.2 まで NACCS と判定 — 同じ扱い) */
     /* v0.12: NACCS でない PDF — B/L の頁があれば B/L Draft (名前に DRAFT · FRT MEMO がなくても) */
-    if(fm!=='NACCS'){ try{ const B=await loadBlEngine(), Lb=B.linesOf(await readPdfBl(new Uint8Array(row.bytes))); if(B.blPages(Lb).length) fm='BLDRAFT'; }catch(e){} }
-    row.kind=DOC.saveKind(row.name, fm);
+    const dr68=fm!=='NACCS'&&DOC.drIs68(row.attName||row.name, row.pages.map(p=>(p.items||[]).map(i=>i.s).join(' ')).join('\n'));   /* v0.49.6.68 (R96Z): D/R (DOCK RECEIPT) = ACL — B/L の頁があっても B/L Draft にしない */
+    if(fm!=='NACCS'&&!dr68){ try{ const B=await loadBlEngine(), Lb=B.linesOf(await readPdfBl(new Uint8Array(row.bytes))); if(B.blPages(Lb).length) fm='BLDRAFT'; }catch(e){} }
+    row.kind=DOC.saveKind(row.name, fm); if(dr68&&row.kind.key!=='ACL'&&!row.kind.skip) row.kind={key:'ACL', label:'ACL', sub:'DR', ok:true, skip:false, dr68:true};
     if(DOC.mailLcName(row.attName||row.name, fm, row.kind)&&DOC.mailLcSkip(row,'name')) return row;   /* v0.48.7 (#22): メール · 名前が L/C · 中身が ACL · B/L でない = 聞かない */
     /* v0.35 (S3): 名前で B/L Draft か FRT MEMO か分からない (中身で B/L) → 件名で · それでも不明 = 聞く (名前の案 = FRT_MEMO) */
     if(row.kind.key==='BL'&&row.kind.bl==='?'){ const b=DOC.blMemoOf(row.subject||''); if(b!=='?'){ row.kind.bl=b; row.kind.sub=DOC.V35.BL_LBL[b]; } }
@@ -9976,16 +10043,25 @@ async function saveProcess(row){
       if(d.bad){ row.res=recent?DOC.V18.ATT_BAD:DOC.V18.ATT_REF; row.iv=d.subj[0]||''; row.msg='添付名の Invoice ('+d.att.join(' · ')+') が件名の Invoice ('+d.subj.join(' · ')+') と違います — 保存しません'; return row; }
       if(d.iv){ row.iv=d.iv; row.cands=[d.iv]; } }
     if(!row.iv) row.iv=C.cands.length===1?C.cands[0]:'';
+    /* v0.49.6.68 (R96Z · M-58): 名前の Invoice 番号が はっきりあって COMPASS の一覧 (表示期間) にない = 対象外 (聞かない · 保存 0 · 覚えない) · 一覧にあるのに決まらない = 今までどおり 「Invoice 不明」 */
+    if(!row.iv&&!C.cands.length){ const o68=DOC.outIv68(row.attName||row.name, saveShips().map(x=>x.iv)); if(o68){ row.res='対象外'; row.out68=o68; row.msg=DOC.V49668.OUT.replace('{iv}',o68); return row; } }
     return await saveJudgeRow(row);
   }catch(e){ row.res='Invoice 不明'; row.msg='読めません: '+e.message; return row; }
 }
 /* v0.17 (B9): 保存の種類 — ACL · BL · FD · TOBANK · IV · PL */
 const saveKd = row => { const k=row&&row.kind&&row.kind.key; return k==='BL'?(row.kind.bl==='D'?'BLD':'BL'):DOC.SAVE_RULES.DOCS[k]?k:'ACL'; };   /* v0.35: BLD = {IV}_BL_DRAFT の家族 */
+/* v0.49.6.68 (R96Z): その Invoice フォルダ (直下) に 同じ大きさ · 同じ sha256 の PDF があれば その名前 (読めないもの = 比べない) */
+async function saveSameSha68(row){ const f=S.folders[row.iv], n=row.bytes&&row.bytes.byteLength; if(!f||!f.files||!n||!row.hash) return '';
+  for(const x of f.files){ if(x.sub||x.size!==n||!/\.pdf$/i.test(x.name||'')) continue; let c=SAVE.hashCache[x.id];
+    if(!c){ try{ const r=await graphFetch(drv()+'/items/'+x.id+'/content'); if(!r.ok) continue; const buf=await r.arrayBuffer(); c={hash:await sha256Hex(buf), tkey:DOC.textKeyOf(await readPdfBytes(buf))}; SAVE.hashCache[x.id]=c; }catch(e){ continue; } }
+    if(c.hash===row.hash) return x.name; }
+  return ''; }
 async function saveJudgeRow(row){
   if(!row.iv){ row.res='Invoice 不明'; row.msg=row.cands&&row.cands.length>1?'どの Invoice か選んでください（候補 '+row.cands.length+'）':'Invoice が決まりません — 選んでください'; return row; }
   const kd=saveKd(row), ex=await saveExisting(row.iv, kd); row.folder=ex.folder; row.names=ex.names;
   if(!ex.folder&&!saveTest()){ row.res='フォルダなし'; row.msg='Invoice フォルダがありません'; return row; }
   /* v0.14: 保存済みのファイルを読めなかった (混雑 429 など) → 重複か新しい版か決められない = 再確認 (保存ボタンなし · 記録しない) */
+  { const s68=await saveSameSha68(row); if(s68){ row.res='重複'; row.same=s68; row.target=''; row.msg=DOC.V49668.SAVED.replace('{n}',s68); return row; } }   /* v0.49.6.68 (R96Z): フォルダに同じ sha256 (名前 · 種類が違っても) = 保存済 */
   const bad=ex.list.filter(x=>x.err); if(bad.length){ row.res='再確認'; row.target=''; row.msg='保存済みのファイルを読めません（'+bad.map(x=>x.name).join(' · ')+'）— 少し待って「メールを確認」'; return row; }
   /* v0.34 (N55 A2 · XXX2610-01 「仮ACL.pdf」 · 「仮ACL_REV.pdf」 が 2 つとも 新規 → _ACL.pdf だった): 同じまとまりの 同じ Invoice · 同じ種類で 先に受けた行の名前を 使った名前として数える → 受けた順に 版 · 自動にしない */
   const before=o=>String(o.at||'')<String(row.at||'')||(String(o.at||'')===String(row.at||'')&&o.id<row.id);
@@ -10330,7 +10406,7 @@ async function savePrune(keys){
 }
 /* v0.14 (3-2): メールの添付の 重複 · 同じ内容 (v0.15: 対象外) も記録 (1 回だけ · 取消 は 「保存しない」 で記録) */
 async function saveRemember(row){
-  if(!row||!row.mailId||row.remembered||['重複','同じ内容','対象外'].indexOf(row.res)<0) return;   // v0.15 (A2): 対象外 も
+  if(!row||!row.mailId||row.remembered||row.out68||['重複','同じ内容','対象外'].indexOf(row.res)<0) return;   /* v0.49.6.68 (R96Z): 一覧にない Invoice の対象外 = 覚えない (表示期間が変われば また判断) */   // v0.15 (A2): 対象外 も
   row.remembered=true; await saveLog(row, row.res);
 }
 /* 入口 A — 最近 N 営業日の メール (添付あり) から ACL の添付 (名前の形) · 輸出許可は C-01 (入れない) · 同じメール + 添付が記録にあれば出さない */
@@ -10799,7 +10875,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.67', date:'2026-12-18',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.68', date:'2026-12-18',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

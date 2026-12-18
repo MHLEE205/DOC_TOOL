@@ -55,7 +55,7 @@ console.log('T-1 · T-5 화면 (乙仲様式 · 過去の誤記)');
   ok(/AI 判読 \(乙仲様式\) · 様式 SAMPLE FORWARDER DOCK RECEIPT · この様式にない欄 \d+（対象外）/.test(body),'ACL 탭 「AI 判読 (乙仲様式) · 様式 … · 対象外 n」',body.slice(0,300));
   ok(/この乙仲の過去の誤記 1 件（参考）/.test(body)&&/SAMPLE PARER/.test(body)&&!/NTEST2699-02/.test(body),'T-5 「この乙仲の過去の誤記 1 件（参考）」 + 목록 (그 乙仲 것만)',body.match(/.{0,40}過去の誤記.{0,80}/));
   W.itemBytes.oth1=await BF.mkPdf([[{x:40,y:60,t:'ANOTHER FORWARDER FORM WITHOUT SAVED READING'}]]); const r2=await w.eval("aclCompareOne('NAA2611-01')");
-  ok(r2.verdict==='読取対象外'&&/AI 判読なし/.test(r2.why),'저장본 없는 乙仲様式 = 読取対象外 (AI 判読なし)',r2.why);
+  ok(r2.verdict==='読取対象外'&&/AI 判読なし|この様式は AI で読み取ります/.test(r2.why),'저장본 없는 乙仲様式 = 読取対象外 (AI 判読なし · v0.49.6.68 R96Z = 「AI で読み取ります」 안내)',r2.why);
   w.close(); }
 
 console.log('T-3 保存の入口 (담당이 보낸 FD · TO BANK)');
