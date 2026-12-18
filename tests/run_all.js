@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.69']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.70']],
+  ['v49670.js','v0.49.6.70 — R96E1 (미츠나리 M-57 · 決定 #52 · #20 · R93): S/I 推薦 前回 (同じ銀行) の道も L/C の本文なし (画像 L/C 判読不可) = 行を外さない + 赤 1 行 · 画像 L/C = lcImageText の本文で照合 (siLcCtx imgNo) · 되돌리면 v0.49.6.69 (af673e7) 와 바이트 같음',[html]],
   ['v49669.js','v0.49.6.69 — R96H (決定 #88 · #89 · #90 · #91 · #92 · #99 · #100): 読み失敗 ≠ 無い — 確認窓 · AI 推薦 · 学習 · 外す · 保存の入口 記録 · 下書き記録 · 置き場 · _fd_ai = 赤 1 行 · 自動 0 · 되돌리면 v0.49.6.68 (d5e313b) 와 바이트 같음 · 쓰기 함수 = 허용 4 개만 · 使い方 m57',[]],
   ['v49668.js','v0.49.6.68 — R96Z (ミツナリ M-86 · 형님 #120 · M-58): ACL タブ 乙仲様式 「AI で読み取る」 단추 (ask エンジン acl_scan 의뢰 · 판독 없음일 때만) · acl_bench 안내 없앰 · 같은 sha256 写し = 후보에서 뺌 · 保存の入口 対象外（COMPASS の一覧に無い Invoice）· D/R = ACL · 같은 sha = 保存済 · 되돌리면 v0.49.6.67 (02afd58) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m56',[]],
   ['v49667.js','v0.49.6.67 — R96X3 (決定 #117 · #118 · #20): 遅れ船積 = やること 「遅れ船積 — Amend 依頼（44C 延長） / できなければ 銀行へ LG」 (B/L obdate ✗ のまま · FD タブ fd:bl:onboard 相違 · ミツナリ送付前確認 NG 行) · LC_REQ 고정 lc_req_lib 1.3 (7f78045 · sha256) · 되돌리면 v0.49.6.66 (5f6c976) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m55',[]],

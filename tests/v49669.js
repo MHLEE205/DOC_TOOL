@@ -10,7 +10,7 @@
    (h) Part 8 — _fd_ai 읽기 실패 (429 · 깨짐) = AI 0 (옛 판 = AI 부름 · 호출 수 표) · 404 = AI · 저장 실패 = 1 줄 · 409 = 줄 0
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96e1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.70 (R96E1): R96E1 바뀜 되돌림 (새 시험 = v49670.js) */
 const R=require('./r96h');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -52,7 +52,7 @@ if(OLD){ const A=hashes(OLD), B=hashes(HTML), changed=Object.keys(A).filter(k=>k
     ok(b2===a,'fdInsAi = 저장본 읽기 실패 · 저장 실패 2 곳만 (AI 판독 · 저장 경로 같음)'); }
   { const t=MB['doc-app:insRender']; ok(t.indexOf("if(blChkAutoOn()&&!X.chained&&!X.reqErr&&!X.dropErr){")>=0&&t.split('chainUpdate(').length===2,'insRender = chainUpdate 부르는 조건에 dropErr (R92 reqErr 꼴)'); }
   ok(MA['doc-app:chainUpdate']===MB['doc-app:chainUpdate'],'chainUpdate 몸통 글자 그대로'); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(M);
+{ const M=require('./r96e1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);
   ok(M.version==='m57'&&M.tool==='v0.49.6.69','使い方 m57 · tool v0.49.6.69',{v:M.version,t:M.tool});
   ok([V.LC_NG, V.LEARN_NG, V.FD_AI_NG, V.SAVE_NG, 'フォルダを読めない'].every(x=>t.indexOf(x)>=0),'使い方 = 새 빨강 줄 문구 (2 · 4 · 8-4 · 9 장)'); ok(!HG.test(t),'使い方 한글 0'); }
 
