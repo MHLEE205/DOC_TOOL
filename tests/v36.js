@@ -82,7 +82,7 @@ console.log('Part ② 44B ↔ Place of Delivery (N69 · bl_bench v0.9)');
   ok(!T||T.some(r=>r.what===V.FD44B_TODO&&/Place of Delivery 空欄/.test(r.why)&&r.red),'今日やること — 「B/L Draft 訂正依頼 — Place of Delivery（L/C 44B 最終仕向地）」 (빨강)',T&&T.map(r=>r.what)); }
 
 console.log('Part ③ 자동 갱신 15 분 (기다림)');
-ok(V.REFRESH_MS===15*60e3&&/function arBlocked\(\)/.test(HTML)&&/async function autoRefresh\(force\)/.test(HTML)&&/setInterval\(\(\)=>\{ renderToday\(\); autoRefresh\(false\);( save69Retry71\(\)\.catch\(\(\)=>\{\}\);)? \}, 60e3\)/.test(HTML),'15 분 · 1 분마다 확인 · 창으로 돌아올 때');
+ok(V.REFRESH_MS===15*60e3&&/function arBlocked\(\)/.test(HTML)&&/async function autoRefresh\(force\)/.test(HTML)&&/setInterval\(\(\)=>\{ renderToday\(\); autoRefresh\(false\);( save69Retry71\(\)\.catch\(\(\)=>\{\}\);( idx98Tick\(\)\.catch\(\(\)=>\{\}\);)?)? \}, 60e3\)/.test(HTML),'15 분 · 1 분마다 확인 · 창으로 돌아올 때');
 ok(/if\(m&&!m\.hidden\) return 'modal'/.test(HTML)&&/return 'input'/.test(HTML)&&/S\.siWriting\|\|Object\.values\(S\.siBusy/.test(HTML)&&/async function siWrite\(id\)\{ S\.siWriting=true;/.test(HTML),'입력 중 · 확인 창 · S/I 등록 중 = 기다림');
 
 /* ══════════ B · C — 가짜 세계 (si.js 와 같은 a1_bench 가짜 L/C · 가짜 Claude) ══════════ */

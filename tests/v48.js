@@ -68,7 +68,7 @@ if(old){ const acorn=require('acorn'); const fns=h=>{ const o={}; [...h.matchAll
     .forEach(n=>ok(A['doc-app:'+n]===undefined||B['doc-app:'+n]===A['doc-app:'+n],'같음 = '+n));
   ['guardDv','guardMail','guardSave','guardPortal','guardChain','guardLc','guardReq','guardOut','guardLearn','guardUndo','judgeIv','todoRow'].forEach(n=>ok(A['doc-core:'+n]===undefined||B['doc-core:'+n]===A['doc-core:'+n],'같음 = '+n));
   const strip=h=>h.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"`])\/\/[^\n]*/g,'$1');
-  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)&&!/^async function insHoldPut\(/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length+3,'PUT 줄 = 전 + 3 (askPut · urgentPut · improvePut) · v0.49.1 insHoldPut 은 v491 시험');
+  ok(strip(HTML).split('\n').filter(l=>/method:'PUT'/.test(l)&&!/^async function (?:insHoldPut|idxPut98)\(/.test(l)).length===strip(old).split('\n').filter(l=>/method:'PUT'/.test(l)).length+3,'PUT 줄 = 전 + 3 (askPut · urgentPut · improvePut) · v0.49.1 insHoldPut 은 v491 시험');
   /* R3: wip/R2 (1198b02 = R2 + v0.47.4) ↔ 지금 — 바뀐 함수 = askOpen (버튼 켬 · 안내) · askWait (停止中) 만 · askPut · guardAsk 문자 그대로 */
   let r2=''; try{ r2=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1198b02:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}
   if(r2){ const C2=fns(r2), ch2=Object.keys(B).filter(k=>C2[k]!==undefined&&C2[k]!==B[k]), gone2=Object.keys(C2).filter(k=>B[k]===undefined);

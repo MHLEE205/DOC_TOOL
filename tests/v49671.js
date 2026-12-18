@@ -8,7 +8,7 @@
    ⑦ 첫 로드 · 「↻ 更新」 요청 수 · 429 수 — 옛 (9989c2f) ↔ 새 (가짜 서버: 동시 6 넘으면 429)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r98b').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.72 (R98B): R98B 바뀜 되돌림 (새 시험 = v49672.js) */
 const R=require('./r96n1b');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);

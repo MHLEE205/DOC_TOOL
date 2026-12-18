@@ -100,6 +100,14 @@ function fakeFetch(W){
     /* v0.21: TO BANK の頁判別 (AI) — W.aiAnswer(n) の JSON を返す · 呼んだ数 W.aiCalls (データの書き込みではない) */
     if(url==='https://api.anthropic.com/v1/messages'){ W.aiCalls=(W.aiCalls||0)+1; W.aiHeaders=init.headers; const a=W.aiAnswer?W.aiAnswer(W.aiCalls):{doc_type:'OTHER',mark:'NONE',signed:false,first:true};
       return res(200,{content:[{type:'text',text:JSON.stringify(a)}], usage:{input_tokens:1600,output_tokens:120}, stop_reason:'end_turn'}); }
+    /* v0.49.6.72 (R98B): 種類別の一覧 (doc_tool/index/) = 速い道 (原本ではない) → W.idxPuts (W.writes に入れない) · If-Match (違えば 412) · 新規 (あれば 409) · W.content · W.etag に置く · W.idxFail(path) = その状態で失敗 · W.beforeIdxPut = 同時に誰かが書いた まね */
+    if(method==='PUT'&&url.indexOf(GR)===0&&/\/doc_tool\/index\//.test(decodeURIComponent(url))){ const pth=decodeURIComponent(url.slice(GR.length)).replace(/^\/root:\//,'').replace(/:\/content.*$/,''), IM=init.headers&&init.headers['If-Match'], body=typeof init.body==='string'?init.body:await init.body.text();
+      W.etag=W.etag||{}; (W.idxPuts=W.idxPuts||[]).push({path:pth, ifMatch:IM||'', create:/conflictBehavior=fail/.test(url), body});
+      if(W.idxFail){ const st=W.idxFail(pth); if(st) return res(st,{error:{code:'x'}}); }
+      if(W.beforeIdxPut) await W.beforeIdxPut(pth);
+      if(IM){ if(W.content[pth]==null) return res(404,{}); if(IM!==(W.etag[pth]||'"e0"')){ W.idx412=(W.idx412||0)+1; return res(412,{error:{code:'resourceModified'}}); } }
+      else if(W.content[pth]!=null){ W.idx409=(W.idx409||0)+1; return res(409,{error:{code:'nameAlreadyExists'}}); }
+      W.content[pth]=body; W.etag[pth]='"x'+(W.etagN=(W.etagN||0)+1)+'"'; return res(IM?200:201,{name:pth.split('/').pop(), size:body.length, eTag:W.etag[pth]}); }
     /* v0.49.6.71 (R96N1 · M-114): エラー記録 (doc_tool/err_log/) · L/C 読み取りの錠 (doc_tool/lc_lock/) = 帳簿 (データの書き込みではない) → W.diag (W.writes に入れない) · 一覧で見えるように W.diagFiles */
     if(method==='PUT'&&/\/doc_tool\/(err_log|lc_lock)\//.test(decodeURIComponent(url))){ const pth=decodeURIComponent(url).replace(/^.*\/root:\//,'').replace(/:\/content.*$/,''); (W.diag=W.diag||[]).push({method,url,path:pth,body:init.body}); (W.diagFiles=W.diagFiles||{})[pth]=typeof init.body==='string'?init.body:''; return res(201,{name:pth.split('/').pop()}); }
     if(method!=='GET'){ W.writes.push({method,url,body:init.body});
