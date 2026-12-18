@@ -34,7 +34,7 @@ const DS={ST:'STAFF_A', ES:'STAFF_B', XX:''};
 async function run({ls={}, me, bks, done={}}){
   const store=Object.assign({},ls), tried=[], toasts=[];
   const S={bk:bks, docStaff:DS, staff:STAFF, me:me||{code:'',name:'',admin:false}, aclAutoBusy:false};
-  const env=make(DOC, S, {done}, b=>({iv:b.cr49f_invoice_no, cells:{acl:b._acl}}),
+  const env=make(DOC, S, {done, loaded:true}, b=>({iv:b.cr49f_invoice_no, cells:{acl:b._acl}}),
     ()=>{ const r=STAFF.find(x=>x.code===S.me.code)||{}; return {name:r.name_ja||'', email:r.email||''}; },
     async(iv,kind)=>({iv, kind, to:['fwd@example.test']}),
     async d=>{ tried.push(d.iv); return true; },
@@ -89,7 +89,7 @@ console.log('(g) 켬 · 기존 조건 그대로');
 
 console.log('겹쳐 돌기 0');
 { const store={...ON1}, tried=[]; const S={bk:AA(3), docStaff:DS, staff:STAFF, me:meOf('STAFF_A'), aclAutoBusy:true};
-  const env=make(DOC,S,{done:{}},b=>({iv:b.cr49f_invoice_no,cells:{acl:b._acl}}),()=>({}),async iv=>({iv}),async d=>{ tried.push(d.iv); return true; },{getItem:k=>store[k]??null,setItem:()=>{}},()=>{},()=>{});
+  const env=make(DOC,S,{done:{}, loaded:true},b=>({iv:b.cr49f_invoice_no,cells:{acl:b._acl}}),()=>({}),async iv=>({iv}),async d=>{ tried.push(d.iv); return true; },{getItem:k=>store[k]??null,setItem:()=>{}},()=>{},()=>{});
   await env.aclAutoDraftRun(); ok(tried.length===0,'이미 도는 중 (aclAutoBusy) = 0 건'); }
 
 console.log('설정 창 체크박스 (가짜 세계 · 관리자) = 새 키');

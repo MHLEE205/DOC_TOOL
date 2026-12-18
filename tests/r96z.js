@@ -75,7 +75,7 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.67', date:'2026-12-18',\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96h').html(String(h));   /* v0.49.6.69 (R96H): R96H 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m56 (tool v0.49.6.68) → m55 (v0.49.6.67 02afd58 の manual.json そのまま) */
-const r96zM = m => { if(!m||m.version!=='m56') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','02afd58:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
+const r96zM = m => { m=require('./r96h').manual(m);   /* v0.49.6.69 (R96H): m57 → m56 먼저 */ if(!m||m.version!=='m56') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','02afd58:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
 module.exports = {PAIRS, html, manual:r96zM};

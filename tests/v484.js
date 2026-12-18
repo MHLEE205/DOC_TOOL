@@ -49,14 +49,14 @@ for(const [email,who] of [['h@example.test','補助 STAFF_H'],['c@example.test',
   w.close(); }
 
 console.log('(d) 켜기 · 끄기');
-{ const {w,W,d}=await open('tester@example.test'); let calls=0; w.eval('aclAutoDraftRun=async function(){ window.__aclRun=(window.__aclRun||0)+1; }');
+{ const {w,W,d}=await open('tester@example.test'); let calls=0; w.eval('aclAutoDraftRun=async function(){ window.__aclRun=(window.__aclRun||0)+1; }; mailDoneLoad=async function(){}');   /* v0.49.6.69 (R96H): 켬 = 下書き記録 (mailDoneLoad) 을 읽고 나서 → 가짜 · 한 박자 기다림 */
   const cb=()=>d.getElementById('dtAclAuto');
-  cb().click(); calls=w.__aclRun||0;
+  cb().click(); await X.sleep(5); calls=w.__aclRun||0;
   ok(cb().checked&&w.localStorage.getItem(KEY)==='1'&&calls===1,"(d) 켬 → '1' · aclAutoDraftRun 1 번",{ls:w.localStorage.getItem(KEY),calls});
   ok(w.eval('aclAutoOn()')===true,'(d) 켬 → aclAutoOn() = true');
-  cb().click(); calls=w.__aclRun||0;
+  cb().click(); await X.sleep(5); calls=w.__aclRun||0;
   ok(!cb().checked&&w.localStorage.getItem(KEY)==='0'&&calls===1,"(d) 끔 → '0' · 더 부름 0 번",{ls:w.localStorage.getItem(KEY),calls});
-  cb().closest('label').click(); ok(cb().checked&&w.localStorage.getItem(KEY)==='1'&&(w.__aclRun||0)===2,'(d) 글 (label) 눌러 켬 → 1 번 더');
+  cb().closest('label').click(); await X.sleep(5); ok(cb().checked&&w.localStorage.getItem(KEY)==='1'&&(w.__aclRun||0)===2,'(d) 글 (label) 눌러 켬 → 1 번 더');
   w.eval('closeModal(); openSettings()'); await X.sleep(5); ok(cb().checked,'(d) 다시 열면 켬 그대로 (저장값)');
   ok(!W.writes.some(x=>/mail|messages/i.test(JSON.stringify(x))),'(d) 쓰기 기록에 메일 · 下書き 0');
   w.close(); }
