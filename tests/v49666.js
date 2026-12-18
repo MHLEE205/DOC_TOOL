@@ -7,7 +7,7 @@
    (d) origNum36 「(3) THREE」 · 「(3) TWO」 = null · 옛 꼴 그대로
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96x3').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.67 (R96X3): R96X3 바뀜 되돌림 (새 시험 = v49667.js) */
 const R=require('./r96g');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -35,7 +35,7 @@ if(OLD){ const ch=Object.keys(B).filter(k=>k in A&&A[k]!==B[k]).sort(), add=Obje
   ok(B['doc-app:fdcRun'].replace("DOC.blTextKind(blText, blDraft&&drL?DOC.blkDoc(drL):null).k||'':'')}):null, insSrc=[];   /* v0.49.6.66 (R96G · D-69): Draft = 欄の位置 */","DOC.blTextKind(blText).k||'':'')}):null, insSrc=[];")===A['doc-app:fdcRun'],'fdcRun = blTextKind 에 Draft 의 D 를 넘기는 것만'); }
 else ok(false,'066a30a 을 읽지 못함');
 { const DOC=core(HTML); ok(!HG.test(JSON.stringify(DOC.V49666,(k,v)=>v instanceof RegExp?v.source:typeof v==='function'?String(v):v)),'V49666 한글 0'); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(M);
+{ const M=require('./r96x3').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.67: m55 → m54 */
   ok(M.version==='m54'&&M.tool==='v0.49.6.66','使い方 m54 · tool v0.49.6.66',{v:M.version,t:M.tool});
   ok(/Draft の「B\/L の形（L\/C）」も B\/L の通数の欄で見ます/.test(t)&&/\[3\] ORIGINAL BILLS\(S\) OF/.test(t),'使い方 6 = B/L の形 1 줄');
   ok(!HG.test(t),'使い方 한글 0'); ok(R.manual(M).version==='m53','r96g.manual → m53'); }
