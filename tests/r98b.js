@@ -35,7 +35,7 @@ const PAIRS = [
   "const CFG = {\n  sys:'D-00', name:'書類ツール', version:'0.49.6.71', date:'2026-12-18',\n  desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r98c').html(String(h));   /* v0.49.6.73 (R98C): R98C 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 = m59 그대로 (직원 화면 바뀜 0) */
 const manual = m => m;
 module.exports = {PAIRS, html, manual};

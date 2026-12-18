@@ -8,7 +8,7 @@
    ⑥ 목록 대상 아님 (err_log · lc_lock · chain · 하위 폴더 · _old · index 자신) = 목록 요청 0 · 끄는 스위치 · 지우기 0
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r98c').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.73 (R98C): R98C 바뀜 되돌림 (새 시험 = v49673.js) */
 const R=require('./r98b');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
