@@ -5,7 +5,7 @@
    ③ 가짜 화면 (옛 v0.49.6.72 ↔ 새): 첫 로드 · ↻ · 1 시간 (15 분 자동 4 번) · 다음 날 (같은 PC 기억) 요청 수 (SharePoint · 메일 · COMPASS 따로) + 판정 서명 같음 · 비상 길 (목록 없음 · 형 다름 · 행 lm 다름) · 캐시 끔 = 옛과 같은 값 · 같은 요청 수
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96x4').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.74 (R96X4): R96X4 바뀜 되돌림 (새 시험 = v49674.js) */
 const R=require('./r98c'), F=require('./fake.js'), IDB=require('./fakeidb.js');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);

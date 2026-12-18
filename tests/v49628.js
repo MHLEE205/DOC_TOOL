@@ -97,7 +97,7 @@ console.log('(d) FD · B/L · S/I 이름');
   eq(DOC.lcPartyLines(':59: '+BAD+'\n'+ADDR+'\n:45A: X','59',fixd)[0],GOOD,'당사자 줄 (lcPartyLines) 첫 줄 = 정정 이름'); }
 
 console.log('(e) 화면 (가짜 세계) — lcCorrectNow · 保存の入口 MT799');
-{ const LCM=HTML.match(/const LC_LIB = \{commit:'([0-9a-f]{40})', path:'([^']+)'/), RQM=/* v0.49.6.67 (R96X3): 돌리는 화면의 LC_REQ 고정 (되돌린 글자 아님) */fs.readFileSync(HFILE,'utf8').match(/const LC_REQ = \{commit:'([0-9a-f]{40})', path:'([^']+)'/);
+{ const LCM=/* v0.49.6.74 (R96X4): 돌리는 화면의 LC_LIB 고정 (되돌린 글자 아님) */fs.readFileSync(HFILE,'utf8').match(/const LC_LIB = \{commit:'([0-9a-f]{40})', path:'([^']+)'/), RQM=/* v0.49.6.67 (R96X3): 돌리는 화면의 LC_REQ 고정 (되돌린 글자 아님) */fs.readFileSync(HFILE,'utf8').match(/const LC_REQ = \{commit:'([0-9a-f]{40})', path:'([^']+)'/);
   const LIBB=git(LCM[1],LCM[2],REPO), REQB=git(RQM[1],RQM[2],REPO); ok(!!LIBB&&!!REQB,'lc_read_lib · lc_req_lib 고정 판 (CONTRACT_SEND git)');
   const LIBF=path.join(os.tmpdir(),'dt_v49628_lib_'+process.pid+'.mjs'), REQF=path.join(os.tmpdir(),'dt_v49628_req_'+process.pid+'.mjs'); fs.writeFileSync(LIBF,LIBB); fs.writeFileSync(REQF,REQB);
   const LIB=await import(pathToFileURL(LIBF).href), Q=await import(pathToFileURL(REQF).href);
