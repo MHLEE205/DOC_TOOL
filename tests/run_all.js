@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.77']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.78']],
+  ['v49678.js','v0.49.6.78 — R96J3 (ミツナリ M-111): S/I 推薦の 赤 1 行 — 画像 L/C の判読に本文なし = 「画像の L/C の字を読み取れていないので … L/C の原本と見比べてください」 · 「もう一度読む」 なし · ほかの理由 = R93 の文 + ボタン そのまま · 判定 · 値 そのまま · 되돌리면 v0.49.6.77 (3196489) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m63',[html]],
   ['v49677.js','v0.49.6.77 — R96J2 (ミツナリ M-103): 鎖 (チェックの流れ) の行の want = 同じ段階の仲間 (S/I · Draft · OBL / ACL / 保険 / FD) の更新でも 今の値 (前の値 = wantPrev 1 つ · 空で消さない · ACL と B/L が同じ行 = そのまま) · chainSig に want · 되돌리면 v0.49.6.76 (7042bef) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m62',[html]],
   ['v49676.js','v0.49.6.76 — R96J1 (ミツナリ M-102): L/C 原文 — 記録 (source.lc_text) の指す本文が空 = _READ/_text/{契約}.txt も読む (lcTextOf → lcText76b) · 読めない = 赤 1 行 (空にしない) · json 読み失敗 = 前と同じ · 要点 「L/C 原文」 1 行 · 되돌리면 v0.49.6.75 (c8726ff) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m61',[html]],
   ['v49675.js','v0.49.6.75 — R96H1 (ミツナリ M-97 ~ M-101 · M-122): L/C 原文を読めなかった = 赤 1 行 (ACL · B/L 照合 · B/L チェック · 保険 · FD 確認 · FD チェック · S/I 推薦 46A 原帳) · 下書きの記録 auto · FD の AI 記録を読めない間 doc_tool/fd/ 記録 0 · ai_cost save · 赤 1 行の読み失敗 = err_log (read_ng) · run_all 同時実行 · 判定 変わり 0 · 되돌리면 v0.49.6.74 (fbf75cb) 와 바이트 같음 · 使い方 m60',[html]],

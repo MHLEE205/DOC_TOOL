@@ -5,7 +5,7 @@
    (c) chainUpdate (가짜 SharePoint) — 같은 want = 저장 0 · want 만 다름 = 저장 1 (같은 문지기 · 같은 경로 · _old 1)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96j3').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.78 (R96J3): R96J3 바뀜 되돌림 (새 판은 v49678) */
 const R=require('./r96j2');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -40,7 +40,7 @@ if(OLD){ const A=hashes(MA), B=hashes(MB), changed=Object.keys(A).filter(k=>k in
   const sig=h=>(h.match(/const chainSig = [^\n]*/)||[''])[0];
   ok(sig(HTML).split(", String(r.want||'')]").join(']').split('   /* v0.49.6.77 (R96J2): want だけ変わっても保存 */').join('')===sig(OLD),'chainSig = want 1 칸만 더함'); }
 else ok(false,'7042bef 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(MJ);
+{ const MJ=require('./r96j3').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(MJ);   /* v0.49.6.78 (R96J3): m63 → m62 */
   ok(MJ.version==='m62'&&MJ.tool==='v0.49.6.77','使い方 m62 · tool v0.49.6.77',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf('「チェックの流れ」の行を押した時の 基準の文')>=0&&!HG.test(t),'使い方 3 장 1 줄 · 한글 0'); }
 

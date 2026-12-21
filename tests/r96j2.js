@@ -27,7 +27,7 @@ const PAIRS = [
   "const CFG = {\n  sys:'D-00', name:'書類ツール', version:'0.49.6.76', date:'2026-12-21',\n  desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)\n"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r96j3').html(String(h));   /* v0.49.6.78 (R96J3): R96J3 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m62 (tool v0.49.6.77) → m61 (v0.49.6.76 7042bef 의 manual.json 그대로) */
-const r96j2M = m => { if(!m||m.version!=='m62') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','7042bef:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
+const r96j2M = m => { m=require('./r96j3').manual(m);   /* v0.49.6.78 (R96J3): m63 → m62 */ if(!m||m.version!=='m62') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','7042bef:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
 module.exports = {PAIRS, html, manual:r96j2M};
