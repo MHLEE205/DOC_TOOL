@@ -8,7 +8,7 @@
    (f) Part 4 — run_all = 항목 그대로 · 시험마다 600 초 · 동시 실행 · 자기 임시 폴더 · 마지막 줄 그대로
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96j1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.76 (R96J1): R96J1 바뀜 되돌림 (새 판은 v49676) */
 const R=require('./r96h1');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -51,7 +51,7 @@ if(OLD){ const A=hashes(MA), B=hashes(MB), changed=Object.keys(A).filter(k=>k in
   ok(MA['doc-app:errLog']===MB['doc-app:errLog']&&MA['doc-app:errMsg71']===MB['doc-app:errMsg71'],'errLog · errMsg71 글자 그대로 (부르는 곳만 더함)');
   ok(MA['doc-app:aclAutoDraftRun']===MB['doc-app:aclAutoDraftRun'],'aclAutoDraftRun 글자 그대로'); }
 else ok(false,'fbf75cb 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(MJ);
+{ const MJ=require('./r96j1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(MJ);   /* v0.49.6.76 (R96J1): m61 → m60 */
   ok(MJ.version==='m60'&&MJ.tool==='v0.49.6.75','使い方 m60 · tool v0.49.6.75',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf(V69.LC_NG)>=0&&t.indexOf(V.FD_NOSAVE)>=0&&!HG.test(t),'使い方 = 새 빨강 줄 문구 2 (3 장 · 8-4) · 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','fbf75cb:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(JSON.stringify(R.manual(MJ)),JSON.stringify(M0),'r96h1.manual (m60 → m59) = fbf75cb 의 manual.json'); } }
