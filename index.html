@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.81</title>
+<title>LEENAI D-00 書類ツール v0.49.6.82</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -1396,7 +1396,7 @@ const DOC = (()=>{
         if(hit){ const ex=items.find(x=>x.id==='hsno'); if(ex){ if(bkAN(ex.want)!==bkAN(num)&&(ex.alt||[]).every(a=>bkAN(a)!==bkAN(num))) ex.alt=(ex.alt||[]).concat([num]); } else add({id:'hsno', cls:'C1', label:'HS CODE 番号', want:num, strict:true, src, quote:k.quote}); } });
       if(/45\s*FT|45\s*FEET|45'/.test(s)&&/UNACCEPTABLE|NOT\s+(?:BE\s+)?(?:ACCEPT|ALLOW)|PROHIBIT/.test(s)) add({id:'f45', cls:'C3', label:'45ft コンテナ', want:'45FT', src, quote:k.quote, re:V39.F45}); });
     /* C1 — S/I の B/L の欄 (L/C に根拠のある行) */
-    const si=c.si||{}, LT=bkAN(c.lcText||''), RQ=bkAN([q46].concat(c47.filter(k=>/BILL\s+OF\s+LADING|\bB\/L\b|ALL\s+DOCUMENTS|SHIPPING\s+DOCUMENTS|TRANSPORT\s+DOCUMENT/.test(bkU(k.quote))).map(k=>k.quote)).concat([bl.consignee_text||'', bl.notify_text||'', bl.consignee_bank||'']).join(' '));   /* v0.44 (J3): L/C が B/L に求める文 */
+    const si=c.si||{}, LT=bkAN(lcBody55(c.lcText||'')), RQ=bkAN([q46].concat(c47.filter(k=>/BILL\s+OF\s+LADING|\bB\/L\b|ALL\s+DOCUMENTS|SHIPPING\s+DOCUMENTS|TRANSPORT\s+DOCUMENT/.test(bkU(k.quote))).map(k=>k.quote)).concat([bl.consignee_text||'', bl.notify_text||'', bl.consignee_bank||'']).join(' '));   /* v0.44 (J3): L/C が B/L に求める文 */   /* v0.49.6.82 (R96J5 · ミツナリ M-152 · M-154 · #20 · #52): LT (S/I の B/L 行が L/C にあるか) = L/C 本文だけ */
     if(LT) ['crcf9_bl_text1','crcf9_bl_text2'].forEach(col=>String(si[col]||'').split(/\n|#/).filter(x=>!/^\s*\*{2,}/.test(x)).map(x=>x.replace(/\*+/g,' ').trim()).filter(x=>x.length>=8&&!/X{2,}/.test(x)).forEach(line=>{ const a=bkAN(line), nv=siNumVals(line); if(!(a.length>=8&&(LT.indexOf(a)>=0||(nv&&nv.every(n=>LT.indexOf(bkAN(n))>=0))))) return; const b0={id:'si_'+col, cls:'C1', label:'S/I '+col.replace('crcf9_',''), src:'S/I '+col.replace('crcf9_','')+' (L/C にある)', quote:line};
       /* v0.44 (J3 · N111): 番号の行 = 番号だけ (無い · 違う = ✗) · FREE TIME の文 = 無ければ △ · L/C が B/L に求めない行 = △ · 求める行 = ✗ のまま */
       if(nv&&RQ.indexOf(a)<0){ nv.forEach(n=>add(Object.assign({}, b0, {label:b0.label+' — '+line.slice(0,40), want:n, strict:true, num_line:true, note:V44.NUM.replace('{n}',n)}))); return; }
@@ -5320,8 +5320,8 @@ LC_TEXT_END`,
     const P0=res.prevSi&&res.prevSi.sinos, S=res.rec.sinos, B=res.rec.basis=res.rec.basis||{}, tt=res.kind==='tt'||res.kind==='tent';
     const alt=(!P0||!Object.keys(P0).length)&&!tt&&res.prevSiAlt&&res.prevSiAlt.no&&res.prevSiAlt.sinos&&Object.keys(res.prevSiAlt.sinos).length?res.prevSiAlt:null, PV=alt||res.prevSi, P=alt?alt.sinos:P0;   /* v0.49.6.55 (R96E · R88): 前回なし = 同じバイヤーの直前 S/I (他行) */
     if(!P||!Object.keys(P).length){ r.skip='noprev'; return r; }
-    const raw=tt?'':String(c.lcText||'').replace(V71.PAGE,''), L=an71(raw); if(!tt&&!L){ r.skip='nolc'; return r; }
-    if(!tt&&!an71(lcBody55(raw))){ r.skip='nolc'; r.body0=true; return r; }   /* v0.49.6.55 (R96E): 直前 S/I の道 = L/C の本文がある時だけ (画像 L/C を読めず 判読の頭 · 書類の名前 · 頁の印 だけ = 照合しない · 前と同じ) · v0.49.6.70 (R96E1 · M-57): 前回 (同じ銀行) の道も同じ (行を外さない · body0 = 推薦の上に 赤 1 行) */
+    const raw0=tt?'':String(c.lcText||'').replace(V71.PAGE,''); if(!tt&&!an71(raw0)){ r.skip='nolc'; return r; }
+    const raw=tt?'':lcBody55(raw0), L=an71(raw); if(!tt&&!L){ r.skip='nolc'; r.body0=true; return r; }   /* v0.49.6.82 (R96J5 · ミツナリ M-152 · M-154 · #20 · #52): 照合に使う L/C = 本文だけ (判読の頭 · 書類の名前 · 頁の印 は L/C 原文ではない · M-147 reqNoteCheck と同じ) — L · LW (語) · ctOk · certOk も本文から · 本文なし = 前と同じ body0 */   /* v0.49.6.55 (R96E): 直前 S/I の道 = L/C の本文がある時だけ (画像 L/C を読めず 判読の頭 · 書類の名前 · 頁の印 だけ = 照合しない · 前と同じ) · v0.49.6.70 (R96E1 · M-57): 前回 (同じ銀行) の道も同じ (行を外さない · body0 = 推薦の上に 赤 1 行) */
     if(alt){ r.alt=alt.no; res.alt88=alt.no; }
     const refs=a=>[...new Set(a.map(an71).filter(x=>x.length>=4))].sort((x,y)=>y.length-x.length), cut=(a,R)=>R.reduce((s,x)=>s.split(x).join('~'),a);
     const rNow=refs([res.no].concat(Object.keys(S).flatMap(sn=>[S[sn].crcf9_po_vo,S[sn].crcf9_vo_no]), c.refs||[])), rPrev=refs([PV.no].concat(Object.keys(P).flatMap(sn=>[(P[sn]||{}).crcf9_po_vo,(P[sn]||{}).crcf9_vo_no])));
@@ -9458,7 +9458,7 @@ async function cpTrialStatsModal(){
    エンジン = CONTRACT_SEND/a1_bench.html @6e7e0f9 (v0.13 · v0.37 で更新) の 4 つの script (a1-core · a1-d01 · a1-master · a1-app) をコミット固定 + sha256 で読み込み、
    別の関数の中で動かす (a1_bench は変えない · コピーしない)。a1_bench の画面部分は呼ばない — 呼ぶのは 1 件分の準備 · R2 ① ② ③ だけ。
    COMPASS 書き込み = compass_write_test v0.3 の手順 (書く前に控え → 変わる欄を見せて確認 → 書く → 読み直して確かめる → 履歴) · 門番 DOC.guardDv */
-const A1_ENGINE = {commit:'cf20d7c06422292f928e5de4f093a9c272e72d63', sha256:'7983afb808ff571d80c707824ebe6fbee95c7d6af2fd58af4a9cb5d58b92ce57', ver:'0.16'};   // v0.49.6.80 (R96X5 · ミツナリ M-135 · 決定 #119): a1 v0.16 (L/C 原文の欄 = MT700 + 701 を :27 で 1 つに つなぐ · Amend ラベルなし · MT707 = (Amend n) そのまま)   // v0.49.6.54 (R96D · 決定 #78 D-57 ③ (가)): a1 v0.15 (電文の保管 _MT799_n = 本 L/C · Amend に数えない · lcOrigOf と同じ規則)   // v0.38: a1 v0.14 (Notify = 46A N76 · 受益者証明 N78 · 45A の置き場所 37-Q1 · 番号 37-Q3 · 過去の修正 L4 · 画像 L/C の書き写し 37-Q6)
+const A1_ENGINE = {commit:'e4ae38a563457765a5ac5780e466e12658c4cd87', sha256:'bd7c5a383af3013542d172c700a8d25d5221e57f2b27a6e9ad4fc2c748312b63', ver:'0.17'};   // v0.49.6.82 (R96J5 · ミツナリ M-152 · M-154 · #20 · #52): a1 v0.17 (L/C 原文の欄 = Amend 46B · 47B を反映した 46A · 47A (lc_req_lib lcSecAmended と同じ) を原文の前に · 反映なし = v0.16 とバイト同じ)   // v0.49.6.80 (R96X5 · ミツナリ M-135 · 決定 #119): a1 v0.16 (L/C 原文の欄 = MT700 + 701 を :27 で 1 つに つなぐ · Amend ラベルなし · MT707 = (Amend n) そのまま)   // v0.49.6.54 (R96D · 決定 #78 D-57 ③ (가)): a1 v0.15 (電文の保管 _MT799_n = 本 L/C · Amend に数えない · lcOrigOf と同じ規則)   // v0.38: a1 v0.14 (Notify = 46A N76 · 受益者証明 N78 · 45A の置き場所 37-Q1 · 番号 37-Q3 · 過去の修正 L4 · 画像 L/C の書き写し 37-Q6)
 A1_ENGINE.url='https://raw.githubusercontent.com/MHLEE205/CONTRACT_SEND/'+A1_ENGINE.commit+'/a1_bench.html';
 let A1X = null;
 /* v0.49.6.71 (R96N1 · ミツナリ M-114): a1 エンジン (S/I 推薦 · L/C 読み取り) の fetch — graph.microsoft.com だけ graphFetch (同時 4 · 429 = 一緒に休む · Failed to fetch = GET 2 回) · AI (api.anthropic.com) · アップロード URL · その他 = そのまま */
@@ -11225,7 +11225,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.81', date:'2026-12-21',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.82', date:'2026-12-21',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

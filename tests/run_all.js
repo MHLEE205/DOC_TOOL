@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.81']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.82']],
+  ['v49682.js','v0.49.6.82 — R96J5 (ミツナリ M-152 · M-154): S/I 推薦の行の照合 (siLines71) · S/I B/L 行のチェック (blkList) = L/C 本文だけ (判読の頭 · 書類の名前 · 頁の印 は L/C 原文ではない) · S/I 推薦エンジン a1_bench v0.17 固定 (CONTRACT_SEND e4ae38a · L/C 原文の欄 = Amend 46B · 47B 反映の 46A · 47A + 原文)',[html]],
   ['v49681.js','v0.49.6.81 — R96L1 (ミツナリ M-151 · M-109): L/C 未読取 = 表の上 (保存の入口の上) 黄 1 行 (n 契約 · PDF あり / なし · 押すと L/C タブ) · 保険 Goods 赤 1 行 + 「L/C を読み取る」 · コピー 灰 · 鎖に書かない · FD 確認 · FD チェック · ミツナリ確認 · ミツナリ S/I 確認 = 「未確認 — L/C 未読取」 · 要件表 · チェックの流れ 赤 1 行 · 次にやること 先頭 「L/C を読み取る」 · 되돌리면 v0.49.6.80 (55ae0ee) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m64',[html]],
   ['v49680.js','v0.49.6.80 — R96X5 (ミツナリ M-135 · 決定 #119): S/I 推薦エンジン a1_bench v0.16 固定 (CONTRACT_SEND cf20d7c · L/C 原文の欄 = MT700 + 701 を :27 で 1 つに つなぐ · Amend ラベルなし · MT707 = (Amend n) そのまま) · 고정 sha = git 파일 · 되돌리면 v0.49.6.79 (2d4fb00) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 바뀜 0',[html]],
   ['v49679.js','v0.49.6.79 — R96J4 (ミツナリ M-147 · M-148): 要件表の 「直す」 確認 = L/C 本文だけ (判読の頭 · ファイル名 · 頁の印 は L/C 原文ではない · reqNoteCheck) · S/I 字の形合わせも本文だけ (lcExpect → lcSpan) · 画像 L/C の判読に本文なし (IMG0) = err_log 0 (赤 1 行そのまま) · 되돌리면 v0.49.6.78 (1561d12) 와 바이트 같음 · 쓰기 함수 글자 그대로'],
