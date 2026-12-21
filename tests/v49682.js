@@ -5,7 +5,7 @@
    (c) 엔진 고정 A1_ENGINE = CONTRACT_SEND e4ae38a · a1_bench v0.17 · sha256 = git 의 그 파일 · BL · ACL · FD 고정 그대로 · 고정한 엔진 lcSectionText = Amend 46B 반영 블록 + 원문 · 46B 없음 = v0.16 (cf20d7c) 와 같은 글
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),vm=require('vm'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96j6').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.83 (R96J6): R96J6 바뀜 되돌림 (새 판은 v49683) */
 const R=require('./r96j5');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -31,7 +31,7 @@ if(OLD){ const H=M=>{ const o={}; Object.keys(M).forEach(k=>{ o[k]=crypto.create
   ok(wf.length>=25&&wf.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로 ('+wf.length+')',wf.filter(k=>A[k]!==B[k]));
   ['doc-core:lcBody55','doc-core:lcSpan','doc-core:reqNoteCheck','doc-app:siLineApply71','doc-app:siLcCtx','doc-app:lcTextOf','doc-core:blkRunSi'].forEach(k=>ok(A[k]&&A[k]===B[k],k+' 글자 그대로')); }
 { const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq([MJ.version,MJ.tool],['m64','v0.49.6.81'],'使い方 바뀜 0 (m64 · 화면 문구 바뀜 0)'); eq(R.manual(MJ),MJ,'r96j5.manual = 그대로'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49682\.js',/.test(t)&&/\[html,'0\.49\.6\.82'\]/.test(t),'run_all = v49682 · check.js 판 0.49.6.82'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49682\.js',/.test(t)&&/\[html,'0\.49\.6\.8[23]'\]/.test(t),'run_all = v49682 · check.js 판 0.49.6.82'); }
 
 console.log('(a) siLines71 = L/C 본문만');
 const HEAD='\ufeff【LC 판독 결과 — 0 복원 후 · HEX→# 정규화 0곳 · 전문 700(1/1)】\nLC 번호: TESTLC00001 / 발행은행 키: BIC:TESTBKXX (700:INPUT HEADER)\n:20: DOCUMENTARY CREDIT NUMBER = TESTLC00001\n:47A: ADDITIONAL CONDITIONS = HEAD ONLY RESTATED CLAUSE EXAMPLE\n\n'+'='.repeat(60)+'\n';

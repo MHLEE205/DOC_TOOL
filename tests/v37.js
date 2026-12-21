@@ -60,7 +60,7 @@ if(old){ const H48=require('./r48').html(HTML);   /* v0.49.6.8 (R48): siWrite0 �
   ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.40: 括弧単位でその表だけ (v31 · v32 と同じ) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(require('./r96v').html(HTML)), y=obj(old);   /* v0.49.6.60 (R96V): MAIL19.DEPO 添付 (DOC DRAFT 이름) 만 되돌려 비교 */ ok(x&&x===y,'문구 '+k+' 같음'); }); }
 
 console.log('a1 엔진 v0.13 (커밋 고정 · sha256)');
-const m=HTML.match(/const A1_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'0\.1[34567]'\}/); ok(!!m,'A1_ENGINE = v0.13 이상 (v0.38 = v0.14 · v0.49.6.80 = v0.16 · v0.49.6.82 = v0.17) · 40 자리 커밋 · sha256');
+const m=HTML.match(/const A1_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'0\.1[345678]'\}/); ok(!!m,'A1_ENGINE = v0.13 이상 (v0.38 = v0.14 · v0.49.6.80 = v0.16 · v0.49.6.82 = v0.17 · v0.49.6.83 = v0.18) · 40 자리 커밋 · sha256');
 let ENG=null; const repo=process.env.ACL_REPO||path.join(__dirname,'../../CONTRACT_SEND');
 if(m){ try{ ENG=cp.execFileSync('git',['-C',repo,'show',m[1]+':a1_bench.html'],{maxBuffer:1<<27}); }catch(e){} }
 if(ENG){ ok(crypto.createHash('sha256').update(ENG).digest('hex')===m[2],'sha256 = 커밋의 a1_bench.html'); const T=ENG.toString('utf8');
