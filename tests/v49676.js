@@ -5,7 +5,7 @@
    (c) 요점 「L/C 原文」 1 줄 (srcPts76) · 같은 원인 전부 (lc_text 를 따로 읽는 곳 0 · lcTextOf 부르는 곳 수 그대로)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96j2').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.77 (R96J2): R96J2 바뀜 되돌림 (새 판은 v49677) */
 const R=require('./r96j1');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -83,11 +83,11 @@ console.log('(c) 요점 · 같은 원인 전부');
   const rd=Object.keys(MB).filter(k=>/^doc-app:/.test(k)&&/spText\([^)]*lc_text|lc_text[^;]*spText\(/.test(MB[k])).map(k=>k.split(':')[1]);
   eq(rd,[],'source.lc_text 를 직접 spText 하는 곳 0 (lcTextOf 한 곳)');
   ok(MB['doc-app:lcText76b'].indexOf('spPut')<0&&MB['doc-app:lcText76b'].indexOf('graphFetch')<0&&MB['doc-app:srcPts76'].indexOf('spPut')<0,'새 함수 쓰기 0 (읽기 spText 만)'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(MJ);
+{ const MJ=require('./r96j2').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(MJ);   /* v0.49.6.77 (R96J2): m62 → m61 */
   ok(MJ.version==='m61'&&MJ.tool==='v0.49.6.76','使い方 m61 · tool v0.49.6.76',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf(V.SRC_V)>=0&&t.indexOf(V69.LC_NG)>=0&&!HG.test(t),'使い方 4-1 = 「L/C 原文」 줄 문구 · 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','c8726ff:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(JSON.stringify(R.manual(MJ)),JSON.stringify(M0),'r96j1.manual (m61 → m60) = c8726ff 의 manual.json'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49676\.js',/.test(t)&&/\[html,'0\.49\.6\.76'\]/.test(t),'run_all = v49676 · check.js 판 0.49.6.76'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49676\.js',/.test(t)&&/\[html,'0\.49\.6\.7[67]'\]/.test(t),'run_all = v49676 · check.js 판 0.49.6.76 (v0.49.6.77 = v49677)'); }
 
 console.log((fail?'❌ FAIL '+fail:'✅ ALL PASS')+' ('+pass+' / '+(pass+fail)+')');
 process.exitCode=fail?1:0;
