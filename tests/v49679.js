@@ -5,7 +5,7 @@
    (c) siDeadlineApply — ⑤ IMG0 → readNg75 0 (빨간 줄 그대로) · 다른 이유 → 1 · 이유 없음 → 0
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96x5').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.80 (R96X5): R96X5 바뀜 되돌림 (새 판은 v49680) */
 const R=require('./r96j4');
 const core=h=>new Function('module',h.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 const DOC=core(HTML);
@@ -43,7 +43,7 @@ else ok(false,'1561d12 를 읽지 못함');
 { const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
   const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1561d12:manual/manual.json'],{maxBuffer:1<<26}).toString());
   ok(MJ.version==='m63'&&MJ.tool==='v0.49.6.78'&&JSON.stringify(MJ)===JSON.stringify(M0),'使い方 바뀜 0 (m63 · 화면 문구 바뀜 0)'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49679\.js',/.test(t)&&/\[html,'0\.49\.6\.79'\]/.test(t),'run_all = v49679 · check.js 판 0.49.6.79'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49679\.js',/.test(t)&&/\[html,'0\.49\.6\.(79|80)'\]/.test(t),'run_all = v49679 · check.js 판 0.49.6.79 (v0.49.6.80 = v49680)'); }
 
 console.log('(a) reqNoteCheck — L/C 본문만');
 const HEAD='﻿【LC 판독 결과 — 0 복원 후 · 전문 】\nLC 번호: TESTLC00001\n\n'+'='.repeat(60)+'\n';

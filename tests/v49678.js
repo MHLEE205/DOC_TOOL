@@ -43,7 +43,7 @@ else ok(false,'3196489 를 읽지 못함');
   ok(MJ.version==='m63'&&MJ.tool==='v0.49.6.78','使い方 m63 · tool v0.49.6.78',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf(NEWT)>=0&&t.indexOf('「もう一度読む」はありません')>=0&&t.indexOf('後ろに（画像の L/C の字を読み取れていません）')<0&&!HG.test(t),'使い方 4 장 = 새 문구 · 단추 없음 · 옛 문장 0 · 한글 0');
   ok(JSON.stringify(R.manual(MJ))===JSON.stringify(JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','3196489:manual/manual.json'],{maxBuffer:1<<26}).toString())),'r96j3.manual (m63 → m62) = 3196489 의 manual.json'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49678\.js',/.test(t)&&/\[html,'0\.49\.6\.7[89]'\]/.test(t),'run_all = v49678 · check.js 판 0.49.6.78 (v0.49.6.79 = v49679)'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49678\.js',/.test(t)&&/\[html,'0\.49\.6\.(7[89]|80)'\]/.test(t),'run_all = v49678 · check.js 판 0.49.6.78 (v0.49.6.79 = v49679)'); }
 
 console.log('(a) siLcNg78');
 eq(DOC.V49678.SI_IMG0,NEWT,'새 상수 = 지시서 문구 그대로'); ok(!HG.test(NEWT),'한글 0');

@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.79']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.80']],
+  ['v49680.js','v0.49.6.80 — R96X5 (ミツナリ M-135 · 決定 #119): S/I 推薦エンジン a1_bench v0.16 固定 (CONTRACT_SEND cf20d7c · L/C 原文の欄 = MT700 + 701 を :27 で 1 つに つなぐ · Amend ラベルなし · MT707 = (Amend n) そのまま) · 고정 sha = git 파일 · 되돌리면 v0.49.6.79 (2d4fb00) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 바뀜 0',[html]],
   ['v49679.js','v0.49.6.79 — R96J4 (ミツナリ M-147 · M-148): 要件表の 「直す」 確認 = L/C 本文だけ (判読の頭 · ファイル名 · 頁の印 は L/C 原文ではない · reqNoteCheck) · S/I 字の形合わせも本文だけ (lcExpect → lcSpan) · 画像 L/C の判読に本文なし (IMG0) = err_log 0 (赤 1 行そのまま) · 되돌리면 v0.49.6.78 (1561d12) 와 바이트 같음 · 쓰기 함수 글자 그대로'],
   ['v49678.js','v0.49.6.78 — R96J3 (ミツナリ M-111): S/I 推薦の 赤 1 行 — 画像 L/C の判読に本文なし = 「画像の L/C の字を読み取れていないので … L/C の原本と見比べてください」 · 「もう一度読む」 なし · ほかの理由 = R93 の文 + ボタン そのまま · 判定 · 値 そのまま · 되돌리면 v0.49.6.77 (3196489) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m63',[html]],
   ['v49677.js','v0.49.6.77 — R96J2 (ミツナリ M-103): 鎖 (チェックの流れ) の行の want = 同じ段階の仲間 (S/I · Draft · OBL / ACL / 保険 / FD) の更新でも 今の値 (前の値 = wantPrev 1 つ · 空で消さない · ACL と B/L が同じ行 = そのまま) · chainSig に want · 되돌리면 v0.49.6.76 (7042bef) 와 바이트 같음 · 쓰기 함수 글자 그대로 · 使い方 m62',[html]],
