@@ -25,5 +25,5 @@ const PAIRS = [
 ];
 const html = h => { let s=require('./r96x5').html(String(h));   /* v0.49.6.80 (R96X5): R96X5 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 = 바뀜 0 (m63 · tool v0.49.6.78 그대로 · 화면 문구 바뀜 0) */
-const manual = m => m;
+const manual = m => require('./r96x5').manual(m);   /* v0.49.6.81 (R96L1): m64 → m63 먼저 */
 module.exports = {PAIRS, html, manual};
