@@ -4,7 +4,7 @@
    (2) 1.4 (24c66b6) 파일 = 1.5 파일의 앞부분과 바이트 같음 · 이 TOOL 의 lcLibEval 로 읽은 10 개 (SCHEMA · ITEMS · splitLcText · sourcesOf · buildRecord · sameContent · LC_READ_VER · mergeRecords · renderMd · indexRow) 글자 같음 · LC_READ_VER 1.4
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96h1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.75 (R96H1): R96H1 바뀜 되돌림 (새 시험 = v49675.js) */
 const R=require('./r96x4'), acorn=require('acorn');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});

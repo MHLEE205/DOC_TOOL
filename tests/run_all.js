@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.74']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.75']],
+  ['v49675.js','v0.49.6.75 — R96H1 (ミツナリ M-97 ~ M-101 · M-122): L/C 原文を読めなかった = 赤 1 行 (ACL · B/L 照合 · B/L チェック · 保険 · FD 確認 · FD チェック · S/I 推薦 46A 原帳) · 下書きの記録 auto · FD の AI 記録を読めない間 doc_tool/fd/ 記録 0 · ai_cost save · 赤 1 行の読み失敗 = err_log (read_ng) · run_all 同時実行 · 判定 変わり 0 · 되돌리면 v0.49.6.74 (fbf75cb) 와 바이트 같음 · 使い方 m60',[html]],
   ['v49674.js','v0.49.6.74 — R96X4 (ミツナリ M-94): L/C 読み取りの部品 LC_LIB 固定 = lc_read 1.5 (7f78045 · 1.4 の後ろに足しただけ · 使う関数 バイト同じ · 判定 変化 0)',[html]],
   ['v49673.js','v0.49.6.73 — R98C (決定 #123 · #124 ④ ⑤): 読む側 — 一覧ファイルの行 (原本の一覧と lm · 大きさ同じ) = 画面の覚え · この PC の覚え (IndexedDB · 版 · 人 · 30 日) · メールの列 同時 3 · ↻ 更新 = メール差分 · COMPASS 同じ問い合わせ 3 分 (S/I = 毎回) · 「キャッシュを使わない」 = 前と同じ · 判定 変わり 0 · 書き込み関数 文字そのまま · 되돌리면 v0.49.6.72 (6f6cecd) 와 바이트 같음',[html]],
   ['v49672.js','v0.49.6.72 — R98B (決定 #123 · #124 ④): 種類別の一覧ファイル doc_tool/index/ — 原本の PUT 成功 = 一覧 1 行 (If-Match · 412 = 3 回) · 一覧を書けない = 原本は成功 + err_log · 初めて = 原本から作る (新規だけ) · 合わせる (違う行だけ) · 消す 0 · 読む側 · 判定 変わり 0 · 書き込み関数 文字そのまま · 되돌리면 v0.49.6.71 (ed15f37) 와 바이트 같음',[html]],
@@ -158,7 +159,15 @@ const extra=[['acl.js','#6 ACL 탭 — acl_bench 엔진 (v0.9) 공유 · 같은 
   ['v12.js','v0.12 B/L Draft 탭 — 保存の入口 B/L Draft (FRT MEMO · N版目 · 문지기) · 메일 下書き 3 · 엔진 고정 (ACL v0.12 · bl_bench v0.2) · 照合 화면 · CP 번호 · 試験 줄 관리자만 · バイヤー用 확인 · 쓰기 0'],
   ['v09.js','v0.9 保存の入口 — 종류 · Invoice 정하기 · 중복 / 같은 내용 / 새 판 · 이름 · 문지기 · 메일 (읽기만 · ED 제외 · 기록 건너뜀) · 놓기 · 409 · 기록 · 스위치 · 쓰기 범위']];
 const fs=require('fs'); extra.forEach(([f,d])=>{ if(fs.existsSync(path.join(__dirname,f))) T.push([f,d,[html]]); });
-let bad=0;
-T.forEach(([f,d,a])=>{ let out='', okk=true; try{ out=cp.execFileSync(process.execPath,[path.join(__dirname,f)].concat(a),{encoding:'utf8',timeout:600000}); }catch(e){ okk=false; out=String(e.stdout||'')+String(e.stderr||''); }
-  const last=out.trim().split('\n').pop(); if(!okk) bad++; console.log((okk?'PASS':'FAIL')+'  '+d+'  — '+last); if(!okk) console.log(out.split('\n').filter(l=>/FAIL/.test(l)).slice(0,20).join('\n')); });
-console.log(bad?'❌ FAIL ('+bad+' / '+T.length+')':'\n✅ ALL PASS ('+T.length+' 항목)'); process.exitCode=bad?1:0;
+/* v0.49.6.75 (R96H1 · ミツナリ M-101): 시험 시간 정리 — 항목 · PASS 기준 · 시험마다 600 초 상한 그대로 · 동시 RUN_ALL_JOBS (기본 = CPU 수 ÷ 2 · 2 ~ 8) 개
+   시험마다 자기 임시 폴더 (TEMP · TMP · TMPDIR = os.tmpdir()) — 고정 이름 임시 파일이 겹치지 않게 · 출력 = 위 표 순서 그대로 · 마지막 줄 그대로 (verify 가 읽음) */
+const os=require('os'), JOBS=Math.max(1, +process.env.RUN_ALL_JOBS||Math.min(8, Math.max(2, Math.floor(os.cpus().length/2)))), T0=Date.now(), TMPR=fs.mkdtempSync(path.join(os.tmpdir(),'dt_runall_'));
+const one=([f,d,a],i)=>new Promise(res=>{ const tmp=path.join(TMPR,String(i)); fs.mkdirSync(tmp,{recursive:true}); const env=Object.assign({},process.env,{TEMP:tmp, TMP:tmp, TMPDIR:tmp}), t=Date.now();
+  cp.execFile(process.execPath,[path.join(__dirname,f)].concat(a||[]),{encoding:'utf8',timeout:600000,maxBuffer:1<<28,env},(e,so,se)=>res({okk:!e, out:e?String(so||'')+String(se||''):String(so||''), sec:(Date.now()-t)/1000})); });
+(async()=>{ const R=new Array(T.length); let next=0, shown=0, bad=0;
+  const show=()=>{ while(shown<T.length&&R[shown]){ const [f,d]=T[shown], {okk,out}=R[shown], last=out.trim().split('\n').pop(); if(!okk) bad++; console.log((okk?'PASS':'FAIL')+'  '+d+'  — '+last); if(!okk) console.log(out.split('\n').filter(l=>/FAIL/.test(l)).slice(0,20).join('\n')); shown++; } };
+  await Promise.all(Array.from({length:Math.min(JOBS,T.length)},async()=>{ while(next<T.length){ const i=next++; R[i]=await one(T[i],i); show(); } }));
+  try{ fs.rmSync(TMPR,{recursive:true,force:true}); }catch(e){}
+  const slow=R.map((r,i)=>[T[i][0],r.sec]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]+' '+x[1].toFixed(0)+'s').join(' · ');
+  console.log('（동시 '+JOBS+' · '+((Date.now()-T0)/1000).toFixed(0)+' 초 · 느린 시험: '+slow+'）');
+  console.log(bad?'❌ FAIL ('+bad+' / '+T.length+')':'\n✅ ALL PASS ('+T.length+' 항목)'); process.exitCode=bad?1:0; })();
