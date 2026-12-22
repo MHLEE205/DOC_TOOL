@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.92</title>
+<title>LEENAI D-00 書類ツール v0.49.6.93</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -6593,19 +6593,19 @@ async function loadAll(){
     S.doneAt=new Date(); S.doneMsg='読み込み完了 — 船積 '+S.bk.length+' 件 · 契約 '+ids.length+' 件 · '+(S.loadedMs/1000).toFixed(0)+' 秒 ('+S.folderNote+')'+(S.acl?' · ACL 照合結果 '+S.acl.runId:'')+' · '+honNote()+(S.engine==='error'?' · ⚠ ACL エンジンを読めない':''); prog(doneLine());
     render();
     /* v0.9: 保存の入口 — 最初の読み込みのあと 1 回 メールを見る (後は 「メールを確認」) */
-    await mailP;
-    if(seq===S.loadSeq) await ptAutoRun().catch(e=>{ S.ptAuto=Object.assign({changes:[], diffs:[]}, S.ptAuto||{}, {err:e.message}); });   /* v0.34 (N58 D3): 振込 · DEP の自動の値を PORTAL へ (先の段階だけ · 1 回の PUT) */
+    if(seq===S.loadSeq) PERF.lap(null); await mailP; if(seq===S.loadSeq) PERF.lap('メール · 保存の入口 を待つ');
+    if(seq===S.loadSeq){ await ptAutoRun().catch(e=>{ S.ptAuto=Object.assign({changes:[], diffs:[]}, S.ptAuto||{}, {err:e.message}); }); if(seq===S.loadSeq) PERF.lap('PORTAL 自動 (ptAutoRun)'); }   /* v0.34 (N58 D3): 振込 · DEP の自動の値を PORTAL へ (先の段階だけ · 1 回の PUT) */
     /* v0.15 (B7): ETD が過ぎて FD がまだの Invoice — Invoice 番号でメール検索 (後ろで · 少しずつ · メールボックスの同時数を守る) */
-    if(seq===S.loadSeq) await fdSearchRun(seq);
-    if(seq===S.loadSeq) await blLatestLoad(seq).catch(()=>{});
-    if(seq===S.loadSeq){ await presLoadAll(seq).catch(()=>{}); renderSoon(); }
+    if(seq===S.loadSeq){ await fdSearchRun(seq); if(seq===S.loadSeq) PERF.lap('FD メール検索 (fdSearchRun)'); }
+    if(seq===S.loadSeq){ await blLatestLoad(seq).catch(()=>{}); if(seq===S.loadSeq) PERF.lap('B/L 照合 前回 (blLatestLoad)'); }
+    if(seq===S.loadSeq){ await presLoadAll(seq).catch(()=>{}); renderSoon(); if(seq===S.loadSeq) PERF.lap('L/C 呈示期間 (presLoadAll)'); }
     if(seq===S.loadSeq) blx99IBg(seq).then(()=>{ if(seq===S.loadSeq) renderSoon(); }).catch(()=>{});   /* v0.49.6.90 (R99I · M-189 c): B/L チェック ✗ の残り (読むだけ) · v0.49.6.92 (R99K · M-197): 待たない (後ろの ACL 自動下書き · B/L 自動チェックを止めない · 終わったら描き直す) */   /* v0.49.5 (R26): L/C の 呈示期間 (FD の前の L/C 船積 · 読むだけ) */
-    if(seq===S.loadSeq) await chainActiveLoad(seq).catch(()=>{});   /* v0.47 (V4): 鎖 (bldate) */
-    if(seq===S.loadSeq) await mailDoneLoad().catch(()=>{});   /* v0.49.6.69 (R96H · 決定 #92): 下書きの記録を先に (自動の下書きが 同じ ACL に 2 回 作らないように) */
-    if(seq===S.loadSeq) await aclAutoDraftRun().catch(()=>{});   // v0.40 (N80 ①): 担当の ACL の下書き (自動 · 送るのは人)
-    if(seq===S.loadSeq) await blChkAutoRun(seq).catch(()=>{});   // v0.40 (B1): 新しい Draft の B/L チェック (後ろで · 少しずつ)
-    if(seq===S.loadSeq) await aclBlFixRun(seq).catch(()=>{});   // v0.26 (N18): ACL 相違 の船積だけ B/L Draft の最新の版を照合 (後ろで · 少しずつ)
-    if(seq===S.loadSeq){ await mailDoneLoad(); renderSoon(); }   // v0.19: 下書き作成済み   // v0.18 (T-4): 保存した B/L 照合の最新 (別の契約番号 → 今日やること)
+    if(seq===S.loadSeq){ await chainActiveLoad(seq).catch(()=>{}); if(seq===S.loadSeq) PERF.lap('鎖 (chainActiveLoad)'); }   /* v0.47 (V4): 鎖 (bldate) */
+    if(seq===S.loadSeq){ await mailDoneLoad().catch(()=>{}); if(seq===S.loadSeq) PERF.lap('下書きの記録 (mailDoneLoad)'); }   /* v0.49.6.69 (R96H · 決定 #92): 下書きの記録を先に (自動の下書きが 同じ ACL に 2 回 作らないように) */
+    if(seq===S.loadSeq){ await aclAutoDraftRun().catch(()=>{}); if(seq===S.loadSeq) PERF.lap('ACL 自動下書き (aclAutoDraftRun)'); }   // v0.40 (N80 ①): 担当の ACL の下書き (自動 · 送るのは人)
+    if(seq===S.loadSeq){ await blChkAutoRun(seq).catch(()=>{}); if(seq===S.loadSeq) PERF.lap('B/L 自動チェック (blChkAutoRun)'); }   // v0.40 (B1): 新しい Draft の B/L チェック (後ろで · 少しずつ)
+    if(seq===S.loadSeq){ await aclBlFixRun(seq).catch(()=>{}); if(seq===S.loadSeq) PERF.lap('ACL 相違 B/L (aclBlFixRun)'); }   // v0.26 (N18): ACL 相違 の船積だけ B/L Draft の最新の版を照合 (後ろで · 少しずつ)
+    if(seq===S.loadSeq){ await mailDoneLoad(); if(seq===S.loadSeq) PERF.lap('下書きの記録 2 回目'); renderSoon(); }   // v0.19: 下書き作成済み   // v0.18 (T-4): 保存した B/L 照合の最新 (別の契約番号 → 今日やること)
   }catch(e){ prog('読み込み失敗: '+e.message); toast('読み込み失敗: '+e.message,'danger'); }
 }
 /* v0.10: L/C 保管所 (古紙/LC/_READ) — 契約ごとに {契約}.json (lc_read/1) + {契約}.md · _index.json · _old/ · _text/ は飛ばす */
@@ -7288,7 +7288,7 @@ function v8Help(){ const R=DOC.TODO_RULES, now=TODO.asof!=null?TODO.asof:DOC.jst
     '<div class="dt-p">印: ✓ 済 · ● 今やる（確認）· ◆ 相違 · ◐ 相手待ち · ○ まだ · ― 対象外（DEPO はベトナム向けのみ · RR は韓国向けのみ · 保険は CIF のみ · L/C は L/C 取引のみ）· ? 判断の根拠が見つからない。マウスを乗せると理由。</div>'+
     '<div class="dt-p">列の名前の横: C = COMPASS · P = 入力（PORTAL と同じファイル · 変えた欄だけ保存）· M = メール · A = AI。</div>'+
     '<div class="dt-note">いま '+esc(DOC.hmOf(now))+' · '+DOC.V30.NOTE+' · 18:00 宅配'+(S.bk.length&&fo<S.bk.length?' · Invoice フォルダ確認中 '+fo+' / '+S.bk.length:'')+'</div>'+
-    '<div class="dt-note">'+esc($('dtProg').textContent||'')+'</div><div class="dt-note">'+esc(todoMailNote())+'</div>'+(S.me.admin?'<div class="dt-note">'+esc(PERF.note())+'</div>':'')+(S.me.admin?ptAutoHtml():'')+(TODO.portalErr?'<div class="dt-note dt-c-diff">⚠ PORTAL を読めない: '+esc(TODO.portalErr)+'</div>':'')+
+    '<div class="dt-note">'+esc($('dtProg').textContent||'')+'</div><div class="dt-note">'+esc(todoMailNote())+'</div>'+(S.me.admin?'<div class="dt-note">'+esc(PERF.note())+'</div>'+perfStepsHtml99L():'')+(S.me.admin?ptAutoHtml():'')+(TODO.portalErr?'<div class="dt-note dt-c-diff">⚠ PORTAL を読めない: '+esc(TODO.portalErr)+'</div>':'')+
     '<div class="dt-actions"><a class="dt-btn ghost" href="'+esc(R.MANUAL)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">マニュアル</a><button class="dt-btn ghost" data-close>閉じる</button></div>'); bindClose(); }
 /* U5 右のパネル — 左 = 狭い一覧 (今の表と同じ行) · 頭 = Invoice · 契約 · 船社 本船 · 航路 · ETD · 条件 + ← → ⤢ ✕ */
 function v8SideList(){ return S.board==='ctt'?V8.lastCt:V8.last; }
@@ -7428,12 +7428,17 @@ const LOADING_HTML = '<section class="dt-card dt-panel"><div class="dt-note" sty
 const nextFrame = () => new Promise(res=>{ let d=false; const go=()=>{ if(!d){ d=true; setTimeout(res,0); } }; try{ requestAnimationFrame(go); }catch(e){} setTimeout(go,50); });   // 裏のタブ (requestAnimationFrame が止まる) でも 50ms で進む
 const perfNow = () => (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
 /* v0.14 (Step 4): 読み込みの時間 · 画面が止まった時間 (longtask) — 完了の一行に出す (実際の PC で確かめる) */
-const PERF = {t0:null, marks:{}, lt:[], renderMax:0,
-  start(){ this.t0=perfNow(); this.marks={}; this.lt=[]; this.renderMax=0; },
+const PERF = {t0:null, marks:{}, lt:[], renderMax:0, st:[], lb:null,
+  start(){ this.t0=perfNow(); this.marks={}; this.lt=[]; this.renderMax=0; this.st=[]; this.lb=null; },
+  /* v0.49.6.93 (R99L · M-200): loadAll の 読み込み完了 の後の段階ごとの時間 (管理者だけ · メモリ · 保存 0) — lap(null) = 数え始め · lap(名前) = 前の lap からの ms */
+  lap(k){ if(this.t0==null) return; const n=perfNow(); if(k!=null&&this.lb!=null) this.st.push([k, Math.round(n-this.lb)]); this.lb=n; },
+  steps(){ return this.st.map(([k,ms])=>'読み込み完了の後 · '+k+' '+(ms/1000).toFixed(1)+' 秒 ('+ms+' ms)'); },
   mark(k){ if(this.t0!=null&&this.marks[k]==null) this.marks[k]=Math.round(perfNow()-this.t0); },
   render(ms){ if(ms>this.renderMax) this.renderMax=Math.round(ms); },
   stall(){ return this.lt.filter(x=>this.t0==null||x[0]>=this.t0).reduce((a,x)=>Math.max(a,x[1]),0); },
   note(){ const m=this.marks, s=v=>v==null?'—':(v/1000).toFixed(1)+' 秒'; return '初回表示 '+s(m.first)+' · フォルダ '+s(m.folders)+' · メール '+s(m.mail)+' · 保存の入口 '+s(m.save)+(m.fdsearch!=null?' · FD 検索 '+s(m.fdsearch):'')+(m.hon!=null?' · 本登録メール '+s(m.hon):'')+' · 画面が止まった最長 '+s(this.stall()); }};
+/* v0.49.6.93 (R99L · M-200): 段階ごとの時間 — 1 段階 = 1 行 (管理者の画面だけ · まだ無い = 出さない) */
+function perfStepsHtml99L(){ const L=PERF.steps(); return L.length?'<div class="dt-note" id="dtPerfSteps">'+L.map(esc).join('<br>')+'</div>':''; }
 try{ new PerformanceObserver(l=>{ l.getEntries().forEach(e=>PERF.lt.push([Math.round(e.startTime), Math.round(e.duration)])); }).observe({type:'longtask', buffered:true}); }catch(e){}
 async function openIv(iv, tab){
   iv=DOC.up(iv); const seq=S.openSeq=(S.openSeq||0)+1, P={iv, at:new Date().toISOString()}, t0=perfNow(); let b=S.bk.find(x=>DOC.up(x.cr49f_invoice_no)===iv);
@@ -10681,7 +10686,7 @@ function renderTodo(){
     zone('do',R.ZONES[0][1])+zone('wait',R.ZONES[1][1])+doneH+manH+
     '<div class="dt-note" id="dtTodoMail">'+esc(todoMailNote())+'</div>'+
     '<div class="dt-note">1 Invoice = 1 行（いまの段階だけ）。やること = 自分の番（グループは仕事の順 · 期限の早い順 · 赤 = 期限切れ · 橙 = 今日 · 灰 = 明日以降）。待ち = 相手の番（いつもの時間を過ぎたら催促）。Invoice を押すと詳細（段階の札）。FD を送ったら一覧から消える。'+
-      (TODO.portalErr?' ⚠ PORTAL を読めない: '+esc(TODO.portalErr):'')+'</div><div class="dt-note" id="dtPerf">'+(S.me.admin?esc(PERF.note()):'')+'</div>';
+      (TODO.portalErr?' ⚠ PORTAL を読めない: '+esc(TODO.portalErr):'')+'</div><div class="dt-note" id="dtPerf">'+(S.me.admin?esc(PERF.note()):'')+'</div>'+(S.me.admin?perfStepsHtml99L():'');
   cpBannerBind(box);   // v0.11
   renderTodoBanner();   // v0.23 (N8)
   box.querySelectorAll('[data-tddone]').forEach(b=>{ b.onclick=()=>manDoneModal(b.dataset.tddone); });   // v0.23 (N10)
@@ -11640,7 +11645,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.92', date:'2026-12-22',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.93', date:'2026-12-22',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

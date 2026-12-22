@@ -95,7 +95,7 @@ console.log('N18 ACL 相違 → 参考');
   out={acl:{s:'wait', why:'ACL (DR) 未着'}, bl:{s:'done'}, fd:{s:'done'}}; DOC.aclLater(out,{}); ok(out.acl.s==='wait','ACL 파일 없음 = 그대로');
   ok(V.HON_LATER==='本登録: —（後の段階で確認済み）'&&/c&&c\.honLater\?DOC\.V26\.HON_LATER/.test(HTML),'ACL 탭 本登録 줄 = 「—（後の段階で確認済み）」');
   ok(/aclRefFix\(DOC\.aclWordFix\(aclViewFix\(/.test(HTML)&&/av-concl av-note">参考 — 直すところだった/.test(HTML),'ACL 탭 = 参考 띠 · 「直すところ」 빨강 내림');
-  ok(/if\(seq===S\.loadSeq\) await aclBlFixRun\(seq\)/.test(HTML)&&/if\(!had&&S\.blRes\) delete S\.blRes\[iv\]/.test(HTML),'뒤따라 B/L 확인 (ACL 보다 새 Draft) · B/L 탭 결과에는 남기지 않음');
+  ok(/if\(seq===S\.loadSeq\)\{? ?await aclBlFixRun\(seq\)/.test(HTML)&&/if\(!had&&S\.blRes\) delete S\.blRes\[iv\]/.test(HTML),'뒤따라 B/L 확인 (ACL 보다 새 Draft) · B/L 탭 결과에는 남기지 않음');
 }
 
 console.log('N19 낱말 단위 — 빠진 낱말만 빨강');

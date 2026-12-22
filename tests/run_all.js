@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.92']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.93']],
+  ['r99l.js','v0.49.6.93 — R99L (ミツナリ M-200): 読み込み完了の後の段階ごとの時間 (管理者だけ · メモリ · 保存 0) · 順番 · 待ち そのまま (FD メール検索 · B/L 照合 前回 · L/C 呈示期間 = 30 秒以下 · FD メール検索の結果は ACL 自動下書きが使う)',[html]],
   ['r99k.js','v0.49.6.92 — R99K (ミツナリ M-196 · M-197): B/L チェック ✗ 残りの読み = 後ろで (loadAll は待たない · ACL 自動下書き · B/L 自動チェックを止めない · 同時に 2 本 読まない) · 管理者 「フォルダ S/I 回帰を書き出す」 (COMPASS · SharePoint GET だけ · JSON 1 つ · 書き込み 0 · AI 0)',[html]],
   ['r99j.js','v0.49.6.91 — R99J (ミツナリ M-192 ~ M-195): FD 済の Invoice の B/L チェック ✗ 残り = 今日やること に出さない · B/L タブ 灰の参考 1 行 · L/C を読む前の結果 = B/L 照合 · B/L チェック (S/I 照合) · FD チェック にも 黄 1 行 (表示のみ · 書き込み 0)',[html]],
   ['r99i.js','v0.49.6.90 — R99I (ミツナリ M-189 · M-190): HS 折れ欄を Draft にも · S/I 生成直後に HS の字 △ · フォルダの S/I ↔ COMPASS S/I (Consignee / Notify) △ · L/C を読む前の ACL 照合 黄 · B/L チェック ✗ 残り 赤 (表示のみ · 書き込み 0)',[html]],

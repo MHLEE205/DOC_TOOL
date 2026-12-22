@@ -5,7 +5,7 @@
    OLDCODE=1 node r99k_test.js = 옛 판 (d8f5823) 으로 (가) · (나) 를 돌려 FAIL 수만 보임
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99l').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.93 (R99L): R99L 바뀜 되돌림 (새 판은 r99l) */
 const R=require('./r99k');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -104,7 +104,7 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99k 로 되돌리면 v0.49.6.91 (d8f5823) 와 �
   { const v=s=>(s.match(/NAME_RE:[^\n]*EVERY_MS:3600e3 \};/)||[''])[0]; ok(v(OLD)!==''&&v(OLD)===v(HTML)&&/MAX_IV:80, MAX_REC:40/.test(v(HTML)),'MAX_IV · MAX_REC · EVERY_MS 그대로'); } }
 else ok(false,'git d8f5823 을 읽지 못함');
 { const D=core(HTML); await suite(D,HTML,{ok,eq}); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99k\.js',/.test(t)&&/\[html,'0\.49\.6\.92'\]/.test(t),'run_all = r99k · check.js 판 0.49.6.92'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99k\.js',/.test(t)&&/\[html,'0\.49\.6\.9[23]'\]/.test(t),'run_all = r99k · check.js 판 0.49.6.92'); }
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 그대로 m72 (관리자 기능 · 직원 화면 바뀜 0)',{v:M.version,t:M.tool}); }
 console.log((fail?'❌':'✅')+' r99k: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;
 })();
