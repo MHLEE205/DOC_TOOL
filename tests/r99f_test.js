@@ -77,11 +77,11 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99f 로 되돌리면 v0.49.6.86 (110fc1a) 와 �
   ok(/its=o\.res\.items\.filter\(r=>!r\.bldate&&!r\.lcChk&&!r\.v99f\)/.test(HTML),'AI 로 새 행 안 보냄 (blChkAi)'); }
 else ok(false,'git 110fc1a 를 읽지 못함');
 { const M=require('./r99g').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=JSON.stringify(M);
-  ok(M.version==='m68'&&M.tool==='v0.49.6.87'||M.version==='m69'&&M.tool==='v0.49.6.88'||M.version==='m70'&&M.tool==='v0.49.6.89','使い方 m68 · tool v0.49.6.87',{v:M.version,t:M.tool});
+  ok(M.version==='m68'&&M.tool==='v0.49.6.87'||M.version==='m69'&&M.tool==='v0.49.6.88'||M.version==='m70'&&M.tool==='v0.49.6.89'||M.version==='m71'&&M.tool==='v0.49.6.90','使い方 m68 · tool v0.49.6.87',{v:M.version,t:M.tool});
   ok(s.indexOf('Invoice · P/L と B/L で番号が違います')>=0&&s.indexOf('「HS」 の字がありません')>=0,'使い方 6 = Invoice · P/L · HS 두 줄');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','110fc1a:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99f.manual = m67 (110fc1a) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99f\.js',/.test(t)&&/\[html,'0\.49\.6\.8[789]'\]/.test(t),'run_all = r99f · check.js 판 0.49.6.87'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99f\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[789]|90)'\]/.test(t),'run_all = r99f · check.js 판 0.49.6.87'); }
 const DOC=core(HTML);
 ok(!HG.test(JSON.stringify(DOC.V99F,(k,v)=>v instanceof RegExp?v.source:v)),'화면 글 (V99F) 한글 0');
 suite(DOC,{ok, eq});
