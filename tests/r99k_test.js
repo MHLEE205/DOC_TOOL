@@ -104,7 +104,7 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99k 로 되돌리면 v0.49.6.91 (d8f5823) 와 �
   { const v=s=>(s.match(/NAME_RE:[^\n]*EVERY_MS:3600e3 \};/)||[''])[0]; ok(v(OLD)!==''&&v(OLD)===v(HTML)&&/MAX_IV:80, MAX_REC:40/.test(v(HTML)),'MAX_IV · MAX_REC · EVERY_MS 그대로'); } }
 else ok(false,'git d8f5823 을 읽지 못함');
 { const D=core(HTML); await suite(D,HTML,{ok,eq}); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99k\.js',/.test(t)&&/\[html,'0\.49\.6\.9[23456]'\]/.test(t),'run_all = r99k · check.js 판 0.49.6.92'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99k\.js',/.test(t)&&/\[html,'0\.49\.6\.9[2-7]'\]/.test(t),'run_all = r99k · check.js 판 0.49.6.92'); }
 { const M=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 그대로 m72 (관리자 기능 · 직원 화면 바뀜 0)',{v:M.version,t:M.tool}); }
 console.log((fail?'❌':'✅')+' r99k: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;
 })();

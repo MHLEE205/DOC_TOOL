@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.96']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.97']],
+  ['r99p.js','v0.49.6.97 — R99P (ミツナリ M-207 · M-208 · 決定 #84 · M-53): 送付前確認 ③ B/L 番号の頭 4 文字 = その船会社の SCAC (ACL エンジンの表) の時だけ同じ · 別の SCAC · 表にない船会社 · 名前なし = 黄 · 送付済 = 返信で送る販売先 (ko_re · en_app_2step) は 件名に Invoice 番号がある RE: も · ルールなし · 読めない = 今までどおり · 書き込み関数 0 · 送信 0'],
   ['r99o.js','v0.49.6.96 — R99O (形さん #126 · ミツナリ M-166 · M-205): 船積書類送付 — FD 済 + 出港済 + 送付メールなし = 次にやること 「船積書類送付」 (下書き · 期限 · 赤 0) · 送付済 M/D (灰) · メールを読めない = 送付の確認ができません · 送付前確認 (RR 測定日 30 日 · FD の B/L 番号 · ESL · FD の版 = 黄 1 行ずつ · 止めない) · 書き込み関数 0 · 送信 0'],
   ['r99n.js','v0.49.6.95 — R99N (形さん #128 · ミツナリ M-202): エンジン固定 acl_bench v0.31 · fd_bench v0.11 (CONTRACT_SEND 6b59dab · L/C 「… LICENCE NO. A … OR … NO. B」 = OR の束 どれか 1 つ · 束でない = v0.30 / v0.10 と同じ) · 関数の変わり 0 · 書き込み関数 0'],
   ['r99m.js','v0.49.6.94 — R99M (形さん #128 · ミツナリ M-201): B/L 原帳 led49 の 47A 「IMPORT LICENCE NO. A … OR … NO. B」 (引用符のない形) = 行 1 つ (OR の束) · どれか 1 つと 番号 + 日付まで同じ = ✓ · どれとも違う = ✗ (ACL 照合 · B/L チェック · FD の B/L 行 同じ 1 か所 ledChk49)',[html]],
