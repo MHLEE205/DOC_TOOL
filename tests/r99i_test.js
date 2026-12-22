@@ -7,7 +7,7 @@
    OLDCODE=1 node r99i_test.js = 옛 판 (fc07fe5) 으로 (가) ~ (라) 를 돌려 FAIL 수만 보임
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99j').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.91 (R99J): R99J 바뀜 되돌림 (새 판은 r99j) */
 const R=require('./r99i');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -104,7 +104,7 @@ console.log('(1) 화면 연결 · 문구');
 ok(/id="dtAcl99I"/.test(HTML)&&/id="dtFlow99I"/.test(HTML)&&/id="dtBlx99I"/.test(HTML),'ACL 탭 · チェックの流れ (노랑) · B/L 탭 (빨강) 줄');
 ok(/await blx99ILoad\(seq\)/.test(HTML)&&/x\.blx99I=b99/.test(HTML),'loadAll · 今日やること 연결');
 { const D=core(HTML); ok(!Object.values(D.V99I).filter(v=>typeof v==='string').some(v=>HG.test(v)),'V99I 문구 한글 0'); suite(D,{ok,eq}); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99i\.js',/.test(t)&&/\[html,'0\.49\.6\.90'\]/.test(t),'run_all = r99i · check.js 판 0.49.6.90'); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(M); ok(M.version==='m71'&&M.tool==='v0.49.6.90','使い方 m71 · tool v0.49.6.90',{v:M.version,t:M.tool}); ok(/フォルダの S\/I/.test(J)&&/L\/C を読む前の照合/.test(J)&&/B\/L チェック ✗ が/.test(J),'使い方 = 폴더 S/I · L/C 전 ACL · B/L ✗ 남은 날'); ok(!HG.test(J),'使い方 한글 0'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99i\.js',/.test(t)&&/\[html,'0\.49\.6\.9[01]'\]/.test(t),'run_all = r99i · check.js 판 0.49.6.90'); }
+{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(M); ok(M.version==='m71'&&M.tool==='v0.49.6.90'||M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m71 · tool v0.49.6.90',{v:M.version,t:M.tool}); ok(/フォルダの S\/I/.test(J)&&/L\/C を読む前の照合/.test(J)&&/B\/L チェック ✗ が/.test(J),'使い方 = 폴더 S/I · L/C 전 ACL · B/L ✗ 남은 날'); ok(!HG.test(J),'使い方 한글 0'); }
 console.log((fail?'❌':'✅')+' r99i: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;
 })();

@@ -98,12 +98,12 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99g 로 되돌리면 v0.49.6.87 (a4f1a45) 와 �
   ok(!/graphFetch|spPut|graphMail|mail30Create/.test(B['doc-app:rr99Check']+B['doc-app:rr99Bl']),'rr99Check · rr99Bl = 쓰기 · 메일 부름 0 (읽기 = blChkPdf · fdcBlIssued 만)'); }
 else ok(false,'git a4f1a45 를 읽지 못함');
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=JSON.stringify(M);
-  ok(M.version==='m69'&&M.tool==='v0.49.6.88'||M.version==='m70'&&M.tool==='v0.49.6.89'||M.version==='m71'&&M.tool==='v0.49.6.90','使い方 m69 · tool v0.49.6.88',{v:M.version,t:M.tool});
+  ok(M.version==='m69'&&M.tool==='v0.49.6.88'||M.version==='m70'&&M.tool==='v0.49.6.89'||M.version==='m71'&&M.tool==='v0.49.6.90'||M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m69 · tool v0.49.6.88',{v:M.version,t:M.tool});
   ok(s.indexOf('RR の船積日（…）と B/L の On Board 日（…）が違います — RR を作り直してください')>=0&&s.indexOf('RR の船積日が読めません — 目で確認')>=0,'使い方 9-3 = RR 날짜 한 줄');
   ok(s.indexOf('署名を目で確認')>=0&&s.indexOf('認証を目で確認')>=0,'使い方 8 = 署名 · 原本 · 認証 한 줄');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','a4f1a45:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99g.manual = m68 (a4f1a45) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99g\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[89]|90)'\]/.test(t),'run_all = r99g · check.js 판 0.49.6.88'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99g\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[89]|9[01])'\]/.test(t),'run_all = r99g · check.js 판 0.49.6.88'); }
 const DOC=core(HTML);
 ok(!HG.test(JSON.stringify(DOC.V99G,(k,v)=>v instanceof RegExp?v.source:v)),'화면 글 (V99G) 한글 0 (RR 칸 이름 = \\u 로만)');
 suite(DOC,{ok, eq}); await draftSuite(HTML,{ok, eq});

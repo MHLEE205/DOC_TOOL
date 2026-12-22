@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.90']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.91']],
+  ['r99j.js','v0.49.6.91 — R99J (ミツナリ M-192 ~ M-195): FD 済の Invoice の B/L チェック ✗ 残り = 今日やること に出さない · B/L タブ 灰の参考 1 行 · L/C を読む前の結果 = B/L 照合 · B/L チェック (S/I 照合) · FD チェック にも 黄 1 行 (表示のみ · 書き込み 0)',[html]],
   ['r99i.js','v0.49.6.90 — R99I (ミツナリ M-189 · M-190): HS 折れ欄を Draft にも · S/I 生成直後に HS の字 △ · フォルダの S/I ↔ COMPASS S/I (Consignee / Notify) △ · L/C を読む前の ACL 照合 黄 · B/L チェック ✗ 残り 赤 (表示のみ · 書き込み 0)',[html]],
   ['r99h.js','v0.49.6.89 — R99H (ミツナリ M-185 · M-186): L/C 「HS CODE n FOR 品名」 の 「HS」 の字 (R99F) を S/I 照合 · FD チェック (Invoice · P/L) · 生成直後 · B/L 原本 (字) にも △ (前の行そのまま · AI · 鎖 0)',[html]],
   ['r99g.js','v0.49.6.88 — R99G (形さん MSM-33 · ミツナリ M-184 · M-181): 船積書類送付 — 付ける RR の船積日 ↔ B/L の On Board 日 (両方読めて違う = 赤 + 下書きを作らない · 読めない = 赤だけ) · FD チェック 鍵のない要件 (署名 · 原本 · 認証) の理由 · 判定そのまま',[html]],
