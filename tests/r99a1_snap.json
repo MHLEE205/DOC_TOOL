@@ -1,0 +1,223 @@
+{
+ "ko_std#1": {
+  "subject": "[TEST-KO]#LRS-2699TS1_TST2699-01_20.50MT",
+  "body": "（ここに PHOTO リンクを貼ってください）\n\n（ここに 宛名 を入れてください）\n안녕하십니까.\n1건 출항완료되어 선적서류 첨부로 안내드립니다.\n#LRS-2699TS1_TST2699-01_20.50MT\n확인 부탁드립니다.\n감사합니다.",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_RR.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ko_std）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "宛名（会社名 · 担当者）を本文の頭に入れてください"
+  ]
+ },
+ "ko_std#2": {
+  "subject": "[TEST-KO]#LRS-2699TS1_TST2699-01_20.50MT / TST2699-02_21.50MT",
+  "body": "（ここに PHOTO リンクを貼ってください）\n\n（ここに 宛名 を入れてください）\n안녕하십니까.\n2건 출항완료되어 선적서류 첨부로 안내드립니다.\n#LRS-2699TS1_TST2699-01_20.50MT\n#LRS-2699TS2_TST2699-02_21.50MT\n확인 부탁드립니다.\n감사합니다.",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_RR.pdf",
+   "TST2699-02_FD_REV.pdf",
+   "TST2699-02_RR.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ko_std）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "宛名（会社名 · 担当者）を本文の頭に入れてください"
+  ]
+ },
+ "ko_re#1": {
+  "subject": "[TEST-KO]#LRS-2699TS1_TST2699-01",
+  "body": "（ここに PHOTO リンクを貼ってください）\n（ここに RR リンクを貼ってください）\n\n（ここに 宛名 を入れてください）\n안녕하세요.\n표제선적건의 선적서류를 송부드립니다.\nLRS-2699TS1\nIV#TST2699-01\n확인 부탁드립니다.\n감사합니다.",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_RR.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ko_re）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "宛名（会社名 · 担当者）を本文の頭に入れてください"
+  ]
+ },
+ "ko_re#2": {
+  "subject": "[TEST-KO]#LRS-2699TS1_TST2699-01",
+  "body": "（ここに PHOTO リンクを貼ってください）\n（ここに RR リンクを貼ってください）\n\n（ここに 宛名 を入れてください）\n안녕하세요.\n표제선적건의 선적서류를 송부드립니다.\nLRS-2699TS1\nLRS-2699TS2\nIV#TST2699-01\nIV#TST2699-02\n확인 부탁드립니다.\n감사합니다.",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_RR.pdf",
+   "TST2699-02_FD_REV.pdf",
+   "TST2699-02_RR.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ko_re）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "宛名（会社名 · 担当者）を本文の頭に入れてください"
+  ]
+ },
+ "ko_jeonju_table#1": {
+  "subject": "[TEST-KO] # TPO-2699-01) (BL#TESTBL0001)",
+  "body": "（ここに PHOTO リンクを貼ってください）\n\n（ここに 宛名 を入れてください）\n안녕하세요.\n표제 선적건의 선적서류를 첨부로 안내드립니다.\n안내사항\nJeonju PO# | Item | Invoice No | CNTR | ETD | BUSAN ETA | KWY ETA | B/L NO\nTPO-2699-01 |  | TST2699-01 | 1 | 12/14 | 12/20 |  | BL#TESTBL0001",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_RR.pdf",
+   "Shipping Schedule TEST 20261214.xlsx"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ko_jeonju_table）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "宛名（会社名 · 担当者）を本文の頭に入れてください",
+   "本文の空欄を確認してください（ITEM · KWY）"
+  ]
+ },
+ "ko_jeonju_table#2": {
+  "subject": "[TEST-KO] # TPO-2699-01) (BL#TESTBL0001)(TESTBL0002)",
+  "body": "（ここに PHOTO リンクを貼ってください）\n\n（ここに 宛名 を入れてください）\n안녕하세요.\n표제 선적건의 선적서류를 첨부로 안내드립니다.\n안내사항\nJeonju PO# | Item | Invoice No | CNTR | ETD | BUSAN ETA | KWY ETA | B/L NO\nTPO-2699-01 |  | TST2699-01 | 1 | 12/14 | 12/20 |  | BL#TESTBL0001\nTPO-2699-02 |  | TST2699-02 | 2 | 12/14 | 12/20 |  | BL#TESTBL0002",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_RR.pdf",
+   "Shipping Schedule TEST 20261214.xlsx",
+   "TST2699-02_FD_REV.pdf",
+   "TST2699-02_RR.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ko_jeonju_table）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "宛名（会社名 · 担当者）を本文の頭に入れてください",
+   "本文の空欄を確認してください（ITEM · KWY）"
+  ]
+ },
+ "ja_unf#1": {
+  "subject": "船積書類送付_TST2699-01: TEST",
+  "body": "いつもお世話になっております。\n添付にて出港しました1件の書類をご送付致します。\n==================================\n-Invoice# : TST2699-01\n-B/L# :TESTBL0001\n-Vessel :TEST VESSEL 001E\n-ATD-ETA :12/14-12/20(TEST PORT)\n-Volume :40FT*1Container\n-Contract :LRS-2699TS1（）\n宜しくお願い致します。",
+  "att": [
+   "TST2699-01_FD_REV.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ja_unf）",
+   "Contract の括弧内は確認してから"
+  ]
+ },
+ "ja_unf#2": {
+  "subject": "船積書類送付_TST2699-01,TST2699-02: TEST",
+  "body": "いつもお世話になっております。\n添付にて出港しました2件の書類をご送付致します。\n==================================\n==================================\n-Invoice# : TST2699-01\n-Invoice# : TST2699-02\n-B/L# :TESTBL0001\n-B/L# :TESTBL0002\n-Vessel :TEST VESSEL 001E\n-Vessel :TEST VESSEL 001E\n-ATD-ETA :12/14-12/20(TEST PORT)\n-ATD-ETA :12/14-12/20(TEST PORT)\n-Volume :40FT*1Container\n-Volume :40FT*2Container\n-Contract :LRS-2699TS1（）\n-Contract :LRS-2699TS2（）\n宜しくお願い致します。",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-02_FD_REV.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ja_unf）",
+   "Contract の括弧内は確認してから"
+  ]
+ },
+ "ja_ncl#1": {
+  "subject": "[船積書類送付_TST2699-01 #TPO-2699-01",
+  "body": "いつも大変お世話になっております。\n本件、出港確認できましたので、船積書類を添付にて送付いたします。\nTST2699-01\nご確認のほどよろしくお願いいたします。",
+  "att": [
+   "TST2699-01.zip"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ja_ncl）"
+  ]
+ },
+ "ja_ncl#2": {
+  "subject": "[船積書類送付_TST2699-01 /TST2699-02 #TPO-2699-01",
+  "body": "いつも大変お世話になっております。\n本件、出港確認できましたので、船積書類を添付にて送付いたします。\nTST2699-01 /TST2699-02\nご確認のほどよろしくお願いいたします。",
+  "att": [
+   "TST2699-01.zip",
+   "TST2699-02.zip"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（ja_ncl）"
+  ]
+ },
+ "en_agent#1": {
+  "subject": "[Shipping docs for TST2699-01]",
+  "body": "Dear TEST BUYER CO,\n\nPlease kindly find shipping documents of TST2699-01 for order #TPO-2699-01.\n\nThanks,",
+  "att": [
+   "TST2699-01_FD_REV.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（en_agent）"
+  ]
+ },
+ "en_agent#2": {
+  "subject": "[Shipping docs for TST2699-01]",
+  "body": "Dear TEST BUYER CO,\n\nPlease kindly find shipping documents of TST2699-01 for order #TPO-2699-01.\nPlease kindly find shipping documents of TST2699-02 for order #TPO-2699-02.\n\nThanks,",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-02_FD_REV.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（en_agent）"
+  ]
+ },
+ "en_korindo_ls#1": {
+  "subject": "[Shipping docs for TST2699-01]",
+  "body": "（ここに PHOTO リンクを貼ってください）\n\nDear TEST BUYER CO,\n\nPlease kindly find shipping document copy of TST2699-01.\nLS# for each shipment is as below;\n* TST2699-01  \n\nBest regards,",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_ESL.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（en_korindo_ls）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "LS 番号を入れてください（書類ツールは LS 番号を読んでいません）"
+  ]
+ },
+ "en_korindo_ls#2": {
+  "subject": "[Shipping docs for TST2699-01]",
+  "body": "（ここに PHOTO リンクを貼ってください）\n\nDear TEST BUYER CO,\n\nPlease kindly find shipping document copy of TST2699-01.\nPlease kindly find shipping document copy of TST2699-02.\nLS# for each shipment is as below;\n* TST2699-01  \n* TST2699-02  \n\nBest regards,",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_ESL.pdf",
+   "TST2699-02_FD_REV.pdf",
+   "TST2699-02_ESL.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（en_korindo_ls）",
+   "PHOTO リンクは今まで通り 自分で貼ってください（自動では作りません）",
+   "LS 番号を入れてください（書類ツールは LS 番号を読んでいません）"
+  ]
+ },
+ "en_app_2step#1": {
+  "subject": "[Shipping docs for TST2699-01]",
+  "body": "Dear TEST BUYER CO,\n\nPlease review the shipping documents for TST2699-01(TPO-2699-01). Once we receive confirmation from you, we will ship the originals via DHL.\n\nBest regards,",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_DHL.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（en_app_2step）"
+  ]
+ },
+ "en_app_2step#2": {
+  "subject": "[Shipping docs for TST2699-01]",
+  "body": "Dear TEST BUYER CO,\n\nPlease review the shipping documents for TST2699-01(TPO-2699-01). Once we receive confirmation from you, we will ship the originals via DHL.\nPlease review the shipping documents for TST2699-02(TPO-2699-02). Once we receive confirmation from you, we will ship the originals via DHL.\n\nBest regards,",
+  "att": [
+   "TST2699-01_FD_REV.pdf",
+   "TST2699-01_DHL.pdf",
+   "TST2699-02_FD_REV.pdf",
+   "TST2699-02_DHL.pdf"
+  ],
+  "block": "",
+  "warn": [
+   "販売先のルール iv:TST（en_app_2step）"
+  ]
+ }
+}

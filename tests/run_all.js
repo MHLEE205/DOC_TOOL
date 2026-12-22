@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.84']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.85']],
+  ['r99a1.js','v0.49.6.85 — R99A1 (形さん #126 · ミツナリ M-166 · M-167): 船積書類送付 下書き = 販売先ルール (doc_tool/master/ship_mail_rules.json · 添付 · 本文の形 8 · まとめ) · 添付なし = 下書き 0 + 赤 · ルールなし = 前と同じ · guardOut 1 경로 · spPut If-Match · 보내기 0 · 되돌리면 v0.49.6.84 (4317c60) 와 바이트 같음 · 使い方 m66',[html]],
   ['r96j7.js','v0.49.6.84 — R96J7 (ミツナリ M-160 · REQ-49 · REQ-50): メール下書きの本文 = 行の頭の空白 · 続いた半角空白 · タブ を &nbsp; で書いたとおりに (mailHtml · mailSp) · 空白 1 つ = 前と同じバイト · mailVerify そのまま',[html]],
   ['v49683.js','v0.49.6.83 — R96J6 (ミツナリ M-157): S/I 推薦エンジン a1_bench v0.18 固定 (CONTRACT_SEND 38f0209 · L/C 原文の欄 = 46B · 47B の変更を読めない (unk) とき その原文の欄をそのまま 「(Amend 反映できず · 原文)」 で 46A · 47A のすぐ後に · unk 0 = v0.17 とバイト同じ) · 고정 sha = git 파일 · 되돌림 쌍',[html]],
   ['v49682.js','v0.49.6.82 — R96J5 (ミツナリ M-152 · M-154): S/I 推薦の行の照合 (siLines71) · S/I B/L 行のチェック (blkList) = L/C 本文だけ (判読の頭 · 書類の名前 · 頁の印 は L/C 原文ではない) · S/I 推薦エンジン a1_bench v0.17 固定 (CONTRACT_SEND e4ae38a · L/C 原文の欄 = Amend 46B · 47B 反映の 46A · 47A + 原文)',[html]],

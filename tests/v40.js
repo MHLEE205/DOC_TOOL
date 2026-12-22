@@ -40,7 +40,7 @@ ok(DOC.chainKey({id:'cn0', want:'TSTU 123456-7'})==='cn:TSTU1234567'&&DOC.chainK
 ok(DOC.guardChain(DOC.chainPath('NA2699-01'),{ifMatch:'"e1"'})===true&&DOC.guardChain(DOC.chainPath('NA2699-01'),{create:true})===true,'H3 쓰기 = eTag 또는 새 파일');
 { let e1=null,e2=null; try{ DOC.guardChain(DOC.chainPath('NA2699-01'),{}); }catch(e){ e1=e; } try{ DOC.guardChain(DOC.OUT_ROOT+'chain/../x.json',{ifMatch:'1'}); }catch(e){ e2=e; } ok(!!e1&&!!e2,'H3 eTag 없는 덮어쓰기 · 다른 곳 = 막음'); }
 ok(DOC.guardOut(DOC.OUT_ROOT+'chain/_old/NA2699-01_20261129T010203Z.json',{chain:true, create:true})===true,'H3 이력 = chain/_old/ 새 파일');
-ok(/const pt=!!\(save&&\(save\.portal\|\|\(save\.lc==='read'&&save\.ifMatch\)\|\|\(save\.chain&&save\.ifMatch\)(?:\|\|\(save\.learn&&save\.ifMatch\))?\)\);/.test(HTML),'H3 spPut = 鎖 는 If-Match 로만 덮어씀');
+ok(/const pt=!!\(save&&\(save\.portal\|\|\(save\.lc==='read'&&save\.ifMatch\)\|\|\(save\.chain&&save\.ifMatch\)(?:\|\|\(save\.learn&&save\.ifMatch\))?(?:\|\|\(save\.ship99&&save\.ifMatch\))?\)\);/.test(HTML),'H3 spPut = 鎖 는 If-Match 로만 덮어씀');
 ok(/412\|409\|nameAlreadyExists/.test(fnSrc('chainUpdate'))&&/chain\/_old|V40\.OLD/.test(fnSrc('chainUpdate')),'H3 412 = 다시 읽고 1 번 · 이력');
 ok(/\['flow',DOC\.V40\.TAB\]/.test(HTML)&&DOC.V40.TAB==='チェックの流れ'&&/flowTabHtml/.test(HTML),'H4 탭 「チェックの流れ」');
 { const acl=DOC.chainAclItems({items:[{key:'consignee', label:'Consignee', status:'DIFF', actual:'A', expected:'B', group:'S/I'},{key:'set:TSTU1234567', label:'セット', status:'SAME'},{key:'remarks', label:'Remarks', status:'NOTATION'}]});

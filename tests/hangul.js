@@ -6,7 +6,8 @@ function scan(file){ const h=fs.readFileSync(file,'utf8'), out=[], re=/<script(?
   while((m=re.exec(h))){ const base=h.slice(0,m.index+m[0].indexOf(m[2])).split('\n').length-1;
     const LN=m[2].split('\n');
     /* v0.19: 韓国のバイヤーへの メール本文の表 (MAIL19.SHIP.ko — \u で書いた 1 行) は 画面の文字ではない → 除く (この 1 行だけ) */
-    for(const t of acorn.tokenizer(m[2],{ecmaVersion:'latest',locations:true})) if((t.type.label==='string'||t.type.label==='template')&&HG.test(String(t.value))&&!/^\s*ko:\{subj:/.test(LN[t.loc.start.line-1]||'')) out.push((m[1]||'-')+':'+(base+t.loc.start.line)+' '+String(t.value).slice(0,60)); }
+    /* v0.49.6.85 (R99A1 · #126): 船積書類送付のルールの 韓国語の本文の表 (V99A.BODY の ko_std · ko_re · ko_jeonju_table · V99A.GREET の 1 行 — \u で書いた行) も メール本文 → 除く (この 4 行だけ) */
+    for(const t of acorn.tokenizer(m[2],{ecmaVersion:'latest',locations:true})) if((t.type.label==='string'||t.type.label==='template')&&HG.test(String(t.value))&&!/^\s*(?:ko:\{subj:|ko_std:\[|ko_re:\[|ko_jeonju_table:\[|GREET:\{ko_std:)/.test(LN[t.loc.start.line-1]||'')) out.push((m[1]||'-')+':'+(base+t.loc.start.line)+' '+String(t.value).slice(0,60)); }
   const body=h.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'').replace(/<!--[\s\S]*?-->/g,'');
   (body.match(/[^<>]*[가-힯][^<>]*/g)||[]).forEach(x=>out.push('HTML '+x.trim().slice(0,60)));
   return out; }

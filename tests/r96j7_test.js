@@ -7,7 +7,7 @@
    node r96j7.js 로 돌림 (r96j7.js = 되돌림 + 이 시험)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99a1').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.85 (R99A1): R99A1 바뀜 되돌림 (새 판은 r99a1) */
 const R=require('./r96j7');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -27,12 +27,12 @@ ok(R.PAIRS.every(([n])=>!HG.test(n.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/
 if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.keys(B).sort();
   ok(JSON.stringify(ka)===JSON.stringify(kb)&&ka.every(k=>A[k]===B[k]),'함수 선언 바뀜 0 (전부 글자 그대로 · '+ka.length+' · mail30Create · mail30Modal 포함)');
   const keys=ka.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=JSON.stringify(M);
+{ const M=require('./r99a1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=JSON.stringify(M);
   ok(M.version==='m65'&&M.tool==='v0.49.6.84','使い方 m65 · tool v0.49.6.84',{v:M.version,t:M.tool});
   ok(s.indexOf('本文 の空白は書いたとおりに下書きへ入ります')>=0,'使い方 9 章에 한 줄 (本文 の空白は書いたとおりに下書きへ入ります)');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','9171250:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r96j7.manual = m64 (9171250) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r96j7\.js',/.test(t)&&/\[html,'0\.49\.6\.84'\]/.test(t),'run_all = r96j7 · check.js 판 0.49.6.84'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r96j7\.js',/.test(t)&&/\[html,'0\.49\.6\.8[45]'\]/.test(t),'run_all = r96j7 · check.js 판 0.49.6.84'); }
 
 const DOC=core(HTML), D0=OLD?core(OLD):null;
 /* HTML 렌더 규칙 (white-space: normal) 흉내 — <br> = 줄 · 태그 뺌 · 줄마다 반각 공백 · 탭 줄은 1 개로 접고 줄 머리 · 끝은 지움 · &nbsp; = 공백 (안 접힘) */
