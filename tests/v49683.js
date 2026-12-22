@@ -26,7 +26,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.
   const keys=ka.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
 { const M=require('./r96j7').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.84 (R96J7): m65 → m64 */ eq(R.manual(M),M,'使い方 바뀜 0 (r96j6.manual = 그대로)');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','03f033f:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(M,M0,'manual.json = 03f033f 과 같음 (화면 문구 바뀜 0)'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49683\.js',/.test(t)&&/\[html,'0\.49\.6\.8[345]'\]/.test(t),'run_all = v49683 · check.js 판 0.49.6.83'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49683\.js',/.test(t)&&/\[html,'0\.49\.6\.8[3456]'\]/.test(t),'run_all = v49683 · check.js 판 0.49.6.83'); }
 
 console.log('(a) 엔진 고정 A1_ENGINE = a1_bench v0.18');
 const pin=k=>{ const m=HTML.match(new RegExp('const '+k+' = \\{commit:\'([0-9a-f]{40})\', sha256:\'([0-9a-f]{64})\', ver:\'([\\d.]+)\'\\}')); return m?{commit:m[1],sha256:m[2],ver:m[3]}:null; };
