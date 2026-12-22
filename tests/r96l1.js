@@ -89,5 +89,5 @@ const PAIRS = [
 ];
 const html = h => { let s=require('./r96j5').html(String(h));   /* v0.49.6.82 (R96J5): R96J5 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m64 (tool v0.49.6.81) → m63 (v0.49.6.80 55ae0ee 의 manual.json 그대로) */
-const r96l1M = m => { if(!m||m.version!=='m64') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','55ae0ee:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
+const r96l1M = m => { m=require('./r96j7').manual(m);   /* v0.49.6.84 (R96J7): m65 → m64 먼저 */ if(!m||m.version!=='m64') return m; const cp=require('child_process'), path=require('path'); return JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','55ae0ee:manual/manual.json'],{maxBuffer:1<<26}).toString()); };
 module.exports = {PAIRS, html, manual:r96l1M};

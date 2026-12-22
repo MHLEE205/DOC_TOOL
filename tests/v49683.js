@@ -4,7 +4,7 @@
    (b) 고정한 엔진의 lcSectionText — 읽지 못한 46B (줄 안 /DELETE/ · /ADD/) = 46A 바로 뒤 「:46B: … (Amend 反映できず · 原文)」 · 옛 고정 (e4ae38a) = 없음 (되돌림 쌍) · 46B 반영됨 · 46B 없음 = 옛 고정과 같은 글
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),vm=require('vm'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r96j7').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.84 (R96J7): R96J7 바뀜 되돌림 (새 판은 r96j7) */
 const R=require('./r96j6');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -24,9 +24,9 @@ ok(R.PAIRS.every(([n])=>!HG.test(n.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/
 if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.keys(B).sort();
   ok(JSON.stringify(ka)===JSON.stringify(kb)&&ka.every(k=>A[k]===B[k]),'함수 바뀜 0 (전부 글자 그대로 · '+ka.length+')');
   const keys=ka.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq(R.manual(M),M,'使い方 바뀜 0 (r96j6.manual = 그대로)');
+{ const M=require('./r96j7').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.84 (R96J7): m65 → m64 */ eq(R.manual(M),M,'使い方 바뀜 0 (r96j6.manual = 그대로)');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','03f033f:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(M,M0,'manual.json = 03f033f 과 같음 (화면 문구 바뀜 0)'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49683\.js',/.test(t)&&/\[html,'0\.49\.6\.83'\]/.test(t),'run_all = v49683 · check.js 판 0.49.6.83'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49683\.js',/.test(t)&&/\[html,'0\.49\.6\.8[34]'\]/.test(t),'run_all = v49683 · check.js 판 0.49.6.83'); }
 
 console.log('(a) 엔진 고정 A1_ENGINE = a1_bench v0.18');
 const pin=k=>{ const m=HTML.match(new RegExp('const '+k+' = \\{commit:\'([0-9a-f]{40})\', sha256:\'([0-9a-f]{64})\', ver:\'([\\d.]+)\'\\}')); return m?{commit:m[1],sha256:m[2],ver:m[3]}:null; };
