@@ -7,7 +7,7 @@
    OLDCODE=1 node r99m_test.js = 옛 판 (8911a23) 으로 (가) ~ (다) 를 돌려 FAIL 수만 보임 (되돌림 쌍)
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99n').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.95 (R99N): R99N 바뀜 되돌림 (새 시험 = r99n_test.js) */
 const R=require('./r99m');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -78,6 +78,6 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99m 로 되돌리면 v0.49.6.93 (8911a23) 와 �
 else ok(false,'git 8911a23 을 읽지 못함');
 suite(core(HTML),{ok,eq});
 if(process.env.OLDCODE&&OLD){ let f=0,p=0; const T={ok:(c,m)=>{ if(c) p++; else { f++; console.log('  옛 판 FAIL',m); } }, eq:(a,b,m)=>{ if(JSON.stringify(a)===JSON.stringify(b)) p++; else { f++; console.log('  옛 판 FAIL',m); } }}; try{ suite(core(OLD),T); }catch(e){ f++; console.log('  옛 판 예외',e.message); } console.log('옛 판 (8911a23) 으로 새 시험: FAIL '+f+' · PASS '+p); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99m\.js',/.test(t)&&/\[html,'0\.49\.6\.94'\]/.test(t),'run_all = r99m · check.js 판 0.49.6.94'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99m\.js',/.test(t)&&/\[html,'0\.49\.6\.9[45]'\]/.test(t),'run_all = r99m · check.js 판 0.49.6.94'); }
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 그대로 m72 (실제 L/C 이 꼴 0 · 6 장 OR 줄 그대로)',{v:M.version,t:M.tool}); }
 console.log((fail?'❌':'✅')+' r99m: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;

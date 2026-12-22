@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.94']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.95']],
+  ['r99n.js','v0.49.6.95 — R99N (形さん #128 · ミツナリ M-202): エンジン固定 acl_bench v0.31 · fd_bench v0.11 (CONTRACT_SEND 6b59dab · L/C 「… LICENCE NO. A … OR … NO. B」 = OR の束 どれか 1 つ · 束でない = v0.30 / v0.10 と同じ) · 関数の変わり 0 · 書き込み関数 0'],
   ['r99m.js','v0.49.6.94 — R99M (形さん #128 · ミツナリ M-201): B/L 原帳 led49 の 47A 「IMPORT LICENCE NO. A … OR … NO. B」 (引用符のない形) = 行 1 つ (OR の束) · どれか 1 つと 番号 + 日付まで同じ = ✓ · どれとも違う = ✗ (ACL 照合 · B/L チェック · FD の B/L 行 同じ 1 か所 ledChk49)',[html]],
   ['r99l.js','v0.49.6.93 — R99L (ミツナリ M-200): 読み込み完了の後の段階ごとの時間 (管理者だけ · メモリ · 保存 0) · 順番 · 待ち そのまま (FD メール検索 · B/L 照合 前回 · L/C 呈示期間 = 30 秒以下 · FD メール検索の結果は ACL 自動下書きが使う)',[html]],
   ['r99k.js','v0.49.6.92 — R99K (ミツナリ M-196 · M-197): B/L チェック ✗ 残りの読み = 後ろで (loadAll は待たない · ACL 自動下書き · B/L 自動チェックを止めない · 同時に 2 本 読まない) · 管理者 「フォルダ S/I 回帰を書き出す」 (COMPASS · SharePoint GET だけ · JSON 1 つ · 書き込み 0 · AI 0)',[html]],
