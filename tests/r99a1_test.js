@@ -35,7 +35,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ch=Object.keys(A).filter(k=>B[k]!==u
   ok(s.indexOf('船積書類送付（販売先ごとの形）')>=0&&s.indexOf('PHOTO リンクは今まで通り 自分で貼ってください')>=0,'使い方 9-3 船積書類送付 (販売先ごとの形)');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','4317c60:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99a1.manual = m65 (4317c60) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99a1\.js',/.test(t)&&/\[html,'0\.49\.6\.8[567]'\]/.test(t),'run_all = r99a1 · check.js 판 0.49.6.85'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99a1\.js',/.test(t)&&/\[html,'0\.49\.6\.8[5678]'\]/.test(t),'run_all = r99a1 · check.js 판 0.49.6.85'); }
 
 const DOC=core(HTML), D0=OLD?core(OLD):null, V=DOC.V99A;
 const F=(iv,names)=>names.map((n,i)=>({id:iv+'-'+i, name:n, size:1000, lastModified:'2026-12-1'+(i%9)+'T00:00:00Z'}));
@@ -104,7 +104,9 @@ function worldR(lang, rules, opt){ const W=X.world(); W.masters={sales_mail:[{ag
   W.sp[WIP+'/'+IV].push({id:'fd1',name:IV+'_FD.pdf',file:{},size:900,lastModifiedDateTime:'2026-11-20T00:00:00Z'}); W.itemBytes={fd1:Buffer.from('%PDF-1.4 fd'), rr1:Buffer.from('%PDF-1.4 rr')};
   if(!(opt&&opt.noRR)) W.sp[WIP+'/'+IV].push({id:'rr1',name:IV+'_RR.pdf',file:{},size:800,lastModifiedDateTime:'2026-11-20T00:00:00Z'});
   if(rules!=null) W.content[RP]=typeof rules==='string'?rules:JSON.stringify(rules); return W; }
-async function open(W, html){ const w=await X.page(W,{html:html||HFILE, ls:{doc_tool_who:'all'}}); await X.until(()=>w.eval('typeof TODO!=="undefined"&&TODO.mailSt&&TODO.mailSt!=="load"'),10000).catch(()=>0); return w; }
+/* v0.49.6.88 (R99G): 화면 시험 = 되돌린 판 (r99e → r99f → r99g · RR 날짜 확인 전 · RR 날짜 시험 = r99g_test) */
+const NEWF=path.join(require('os').tmpdir(),'r99a1_new_'+process.pid+'.html'); fs.writeFileSync(NEWF,HTML);
+async function open(W, html){ const w=await X.page(W,{html:html||NEWF, ls:{doc_tool_who:'all'}}); await X.until(()=>w.eval('typeof TODO!=="undefined"&&TODO.mailSt&&TODO.mailSt!=="load"'),10000).catch(()=>0); return w; }
 async function modalOf(W, html){ const w=await open(W, html); w.eval("mailDraftModal('"+IV+"','ship')"); await X.until(()=>!!w.document.getElementById('dtMdBody')||!!w.document.getElementById('dtMdBlock'),8000).catch(()=>0); return w; }
 const snapM=w=>({subj:(w.document.getElementById('dtMdSubj')||{}).value, to:(w.document.getElementById('dtMdToIn')||{}).value, cc:(w.document.getElementById('dtMdCcIn')||{}).value, body:(w.document.getElementById('dtMdBody')||{}).value, att:txt(w,'dtMdAtt'), make:!!w.document.getElementById('dtMdMake')});
 const OLDF=path.join(require('os').tmpdir(),'r99a1_old_'+process.pid+'.html'); if(OLD) fs.writeFileSync(OLDF,OLD);
@@ -147,6 +149,6 @@ for(const bad of ['{not json',500]){ const W=worldR('ko',bad===500?null:bad); if
   w.eval('S.me.admin=true; openSettings()'); await X.until(()=>!!w.document.getElementById('dtShip99T'),5000).catch(()=>0); ok(!!w.document.getElementById('dtShip99T')&&!!w.document.getElementById('dtShip99J'),'⚙ 設定 = 규칙 표 + 관리자 JSON 고치기');
   ok(!HG.test(txt(w,'dtShip99').replace(/\[[^\]]*\]#\{[^}]*\}[^\s]*/g,'')),'설정 표 화면 글 한글 0 (가짜 규칙은 TEST 제목)');
   w.eval('closeModal(); S.me.admin=false; openSettings()'); await X.until(()=>!!w.document.getElementById('dtShip99T'),5000).catch(()=>0); ok(!!w.document.getElementById('dtShip99T')&&!w.document.getElementById('dtShip99J'),'직원 = 보기만 (고치기 없음)'); w.close(); }
-try{ fs.unlinkSync(OLDF); }catch(e){}
+try{ fs.unlinkSync(OLDF); }catch(e){} try{ fs.unlinkSync(NEWF); }catch(e){}
 console.log(`\nr99a1 pass ${pass} fail ${fail}`); process.exit(fail?1:0);
 })().catch(e=>{ console.log('FAIL r99a1 예외',e&&e.stack||e); console.log('r99a1 pass 0 fail 1'); process.exit(1); });
