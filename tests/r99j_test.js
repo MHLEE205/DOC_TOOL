@@ -6,7 +6,7 @@
    OLDCODE=1 node r99j_test.js = 옛 판 (20977ae) 으로 (나) · (다) 를 돌려 FAIL 수만 보임
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99k').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.92 (R99K): R99K 바뀜 되돌림 (새 판은 r99k) */
 const R=require('./r99j');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -87,7 +87,7 @@ console.log('(1) 화면 연결 · 문구');
 ok(/id="dtBlx99J"/.test(HTML)&&/id="dtBlChk99J"/.test(HTML)&&/id="dtBl99J"/.test(HTML)&&/id="dtFdc99J"/.test(HTML),'B/L 탭 회색 · B/L チェック · B/L 照合 · FD チェック 노랑 줄');
 ok(/x\.blx99I\?ivFdDone\(b\):false/.test(HTML),'今日やること: B/L ✗ 남은 IV 는 FD 済 를 조사');
 { const D=core(HTML); await suite(D,HTML,{ok,eq}); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99j\.js',/.test(t)&&/\[html,'0\.49\.6\.91'\]/.test(t),'run_all = r99j · check.js 판 0.49.6.91'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99j\.js',/.test(t)&&/\[html,'0\.49\.6\.9[12]'\]/.test(t),'run_all = r99j · check.js 판 0.49.6.91'); }
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(M); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m72 · tool v0.49.6.91',{v:M.version,t:M.tool});
   ok(J.indexOf('FD 済の Invoice には出ません')>=0&&J.indexOf('FD 済 · B/L チェック ✗ n 件（m/d から）— 銀行から連絡が来た時の参考')>=0&&J.indexOf('L/C を読む前の結果です')>=0,'使い方 = 2 장 今日やること · 6 장 회색 줄 · L/C 前 노랑'); ok(!HG.test(J),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','20977ae:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99j.manual = m71 (20977ae) 그대로'); } }

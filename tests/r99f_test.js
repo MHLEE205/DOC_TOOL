@@ -81,7 +81,7 @@ else ok(false,'git 110fc1a 를 읽지 못함');
   ok(s.indexOf('Invoice · P/L と B/L で番号が違います')>=0&&s.indexOf('「HS」 の字がありません')>=0,'使い方 6 = Invoice · P/L · HS 두 줄');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','110fc1a:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99f.manual = m67 (110fc1a) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99f\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[789]|9[01])'\]/.test(t),'run_all = r99f · check.js 판 0.49.6.87'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99f\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[789]|9[012])'\]/.test(t),'run_all = r99f · check.js 판 0.49.6.87'); }
 const DOC=core(HTML);
 ok(!HG.test(JSON.stringify(DOC.V99F,(k,v)=>v instanceof RegExp?v.source:v)),'화면 글 (V99F) 한글 0');
 suite(DOC,{ok, eq});
