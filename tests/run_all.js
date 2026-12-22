@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.86']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.87']],
+  ['r99f.js','v0.49.6.87 — R99F (ミツナリ M-179 · #128): B/L 発行前 — Invoice · P/L (通関書類 1 ファイル · 字の層) と B/L Draft の L/C OR の番号 (+ 日付) が違う = △ 「発行前にそろえる」 · L/C 「HS CODE n FOR 品名」 の番号の前に 「HS」 の字がない = △ · 前の ✓ / ✗ そのまま · 鎖 · AI に入れない',[html]],
   ['r99e.js','v0.49.6.86 — R99E (形さん #128 · ミツナリ M-175): L/C 「A OR B」 の番号 (+ 日付) の束 — B/L チェック · S/I 照合 · FD チェック = どれか 1 つと番号 · 日付まで同じ ✓ 「L/C の OR の n 番目と一致」 · どれとも違う ✗ のまま · 書類どうしで違う番目 △ · 쓰기 함수 바뀜 0 · 되돌리면 v0.49.6.85 (543fe0b) 와 바이트 같음 · 使い方 m67',[html]],
   ['r99a1.js','v0.49.6.85 — R99A1 (形さん #126 · ミツナリ M-166 · M-167): 船積書類送付 下書き = 販売先ルール (doc_tool/master/ship_mail_rules.json · 添付 · 本文の形 8 · まとめ) · 添付なし = 下書き 0 + 赤 · ルールなし = 前と同じ · guardOut 1 경로 · spPut If-Match · 보내기 0 · 되돌리면 v0.49.6.84 (4317c60) 와 바이트 같음 · 使い方 m66',[html]],
   ['r96j7.js','v0.49.6.84 — R96J7 (ミツナリ M-160 · REQ-49 · REQ-50): メール下書きの本文 = 行の頭の空白 · 続いた半角空白 · タブ を &nbsp; で書いたとおりに (mailHtml · mailSp) · 空白 1 つ = 前と同じバイト · mailVerify そのまま',[html]],

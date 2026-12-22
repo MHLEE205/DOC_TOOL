@@ -7,7 +7,7 @@
    OLDCODE=1 node r99e_test.js = 옛 판 (543fe0b) 으로 (가) ~ (마) 를 돌려 FAIL 수만 보임
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99f').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.87 (R99F): R99F 바뀜 되돌림 (새 판은 r99f) */
 const R=require('./r99e');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -81,12 +81,12 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99e 로 되돌리면 v0.49.6.85 (543fe0b) 와 �
   eq(ch.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }),[],'쓰기 함수 (WRITE_FNS · guard*) 바뀜 0');
   eq(gone,[],'지운 함수 0'); eq(add,['doc-core:blkOr99','doc-core:dateIn99','doc-core:or99','doc-core:orFd99','doc-core:orFdChk99','doc-core:orFdCross99','doc-core:orLic99','doc-core:orNth99','doc-core:orSi99'],'새 함수 9 (guard* 새로 0)'); }
 else ok(false,'git 543fe0b 를 읽지 못함');
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=JSON.stringify(M);
+{ const M=require('./r99f').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=JSON.stringify(M);
   ok(M.version==='m67'&&M.tool==='v0.49.6.86','使い方 m67 · tool v0.49.6.86',{v:M.version,t:M.tool});
   ok(s.indexOf('L/C の OR の n 番目と一致')>=0&&s.indexOf('書類間で番号が違います（S/I = 2 番目 · B/L = 1 番目）— 目で確認')>=0,'使い方 6 = OR の番号の一行');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','543fe0b:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99e.manual = m66 (543fe0b) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99e\.js',/.test(t)&&/\[html,'0\.49\.6\.86'\]/.test(t),'run_all = r99e · check.js 판 0.49.6.86'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99e\.js',/.test(t)&&/\[html,'0\.49\.6\.8[67]'\]/.test(t),'run_all = r99e · check.js 판 0.49.6.86'); }
 const DOC=core(HTML), D0=OLD?core(OLD):null;
 ok(!HG.test(JSON.stringify(DOC.V99E)),'화면 글 (V99E) 한글 0');
 suite(DOC,{ok, eq});
