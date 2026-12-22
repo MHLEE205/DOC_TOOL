@@ -6,7 +6,7 @@
    OLDCODE=1 node r99l_test.js = 옛 판 (3003e4f) 으로 (가) · (나) 를 돌려 FAIL 수만 보임
    ✦ Powered by LEENAI Automation System */
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
-const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=require('./r99m').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.94 (R99M): R99M 바뀜 되돌림 (새 판은 r99m) */
 const R=require('./r99l');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -80,7 +80,7 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99l 로 되돌리면 v0.49.6.92 (3003e4f) 와 �
   { const c=s=>(s.match(/FD_SEARCH:\{[^}]*\}/)||[''])[0]; ok(c(OLD)!==''&&c(OLD)===c(HTML),'FD_SEARCH 상한 (conc 2 · max 40 · 6 시간) 그대로'); } }
 else ok(false,'git 3003e4f 을 읽지 못함');
 await suite(HTML,{ok,eq});
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99l\.js',/.test(t)&&/\[html,'0\.49\.6\.93'\]/.test(t),'run_all = r99l · check.js 판 0.49.6.93'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99l\.js',/.test(t)&&/\[html,'0\.49\.6\.9[34]'\]/.test(t),'run_all = r99l · check.js 판 0.49.6.93'); }
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 그대로 m72 (관리자 기능 · 직원 화면 바뀜 0)',{v:M.version,t:M.tool}); }
 console.log((fail?'❌':'✅')+' r99l: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;
 })();
