@@ -33,7 +33,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), changed=Object.keys(B).filter(k=>A[k
   eq(W.filter(k=>A[k]!==B[k]),[],'쓰기 함수 ('+W.length+') · fdRun · blChkRun · oblRun · blSave · aclCompareOne · loadLcFiles 바뀜 0');
   ok(/rec\.lcNone=true; return rec;/.test(B['doc-app:blCheckIv0'])&&/rec\.noLc=true; return rec;/.test(B['doc-app:blCheckIv0']),'blCheckIv0 = L/C 이면 lcNone · 그 밖 noLc (둘 다 검사 0 = 바로 돌아감)'); }
 else ok(false,'985a3a8 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=24&&/^v0\.49\.6\.(3[3-9]|[4-9]\d)$/.test(MJ.tool),'使い方 m24 이상 · tool v0.49.6.33 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=24&&/^v0\.49\.6\.(3[3-9]|[4-9]\d)$/.test(MJ.tool),'使い方 m24 이상 · tool v0.49.6.33 이상',[MJ.version,MJ.tool]);
   ok(/L\/C がまだ読み取られていません/.test(JSON.stringify(MJ))&&/L\/C を読めませんでした/.test(JSON.stringify(MJ)),'使い方 = 「L/C がまだ読み取られていません」 · 「L/C を読めませんでした」'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) doc-core V87');

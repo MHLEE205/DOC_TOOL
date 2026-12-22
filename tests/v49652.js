@@ -28,7 +28,7 @@ eq(R.PAIRS.length,9,'바뀐 곳 9 (reqExpJa 2 · V474 말 · tolJa + lcPoints �
   const W=['siWrite','siWrite0','dvWrite','siExecute','saveDo','ptSave','graphMail','mail30Create','chainUpdate','blChkRun','oblRun','aclAutoDraftRun','reqNoteSave','fdRun','fdInsAi','lcReadNow','spPut','blChkAtt','certAdd','dropSave','mailDraftBuild','mailDraftLog','blAiPut49'];
   const keys=Object.keys(A).filter(k=>{ const n=k.split(':')[1]; return W.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
 ok(!HG.test(JSON.stringify(DOC.V474||{}))&&!HG.test(HTML.match(/CNT_RAW:[^\n]*/)[0]),'화면 글자 (V474 새 말) 한글 0');
-{ const M=require('./r96p').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.53: m42 → m41 */ eq([M.version,M.tool],['m41','v0.49.6.52'],'使い方 m41 · tool 판');
+{ const M=require('./r96p').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))));   /* v0.49.6.53: m42 → m41 */ eq([M.version,M.tool],['m41','v0.49.6.52'],'使い方 m41 · tool 판');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m41 → m40 되돌림 = cac840b 의 manual.json');
   const s=M.sections.find(x=>/要点の「金額」の（許容 …）/.test(x.md||'')); ok(!!s&&!HG.test(s.md)&&/（原文）/.test(s.md)&&/DUPLICATE/.test(s.md),'使い方 4-1 장 1 행 (許容 · DUPLICATE · （原文）) · 한글 0'); }
 

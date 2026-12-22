@@ -148,7 +148,7 @@ console.log('Part ⑦ — 保険 保留（出港後に申請）');
 
 /* ── 束ね ① 使い方 ── */
 console.log('束ね ① — 使い方');
-const MANJ=fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'), MD=JSON.parse(MANJ);
+const MANJ=require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), MD=JSON.parse(MANJ);
 { ok(MD.sections.length>=13&&MD.sections[0].id==='0'&&MD.sections.some(s=>s.id==='12-1')&&/AI相談/.test(MD.lead)&&/D-00　書類|MITSUNARI_LEENAI · D-00/.test(MD.lead),'manual.json = 0 장 · 12-1 절 · lead');
   ok(!HG.test(MANJ)&&!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(MANJ)&&!/\bN\d{2,3}\b|決定\s*#/.test(MANJ),'manual.json = 한글 · 메일 · 결정 번호 0');
   ok(fs.existsSync(path.join(__dirname,'../manual/img/overview.png'))&&MD.sections[0].md.indexOf('img/overview.png')>=0,'0 장 그림 (가짜 화면) 있음');

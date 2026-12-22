@@ -34,7 +34,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|siExecute|siPlan|siEditField|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|chainApply|mailDraft\w*|graphMail|lcReadNow\w*|autoSave\w*|saveDo|saveAfter\w*|blSave|blRecord|blChkSave|blChkRun|oblRun|fdRun|fdInsAi|blChkAtt|lgSave\w*|loadFolder|loadFoldersBatch|refreshFolder75)$/.test(k));
   eq(W.filter(k=>A[k]!==B[k]),[],'쓰기 함수 ('+W.length+') · blChkRun · oblRun · fdRun · blChkSave · refreshFolder75 바뀜 0'); }
 else ok(false,'6db8050 을 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=18&&/^v0\.49\.6\.(2[4-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m18 이상 · tool v0.49.6.24 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=18&&/^v0\.49\.6\.(2[4-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m18 이상 · tool v0.49.6.24 이상',[MJ.version,MJ.tool]);
   const s6=MJ.sections.find(s=>s.id==='6'); ok(!!s6&&/L\/C を読めませんでした/.test(s6.md)&&/再チェック/.test(s6.md),'使い方 6 = 「L/C を読めませんでした」 1 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) doc-core');

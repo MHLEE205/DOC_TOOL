@@ -6,6 +6,7 @@
 const fs=require('fs'),path=require('path');
 const X=require('./fake');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readFileSync(HFILE,'utf8');
+const HFILE_R=(()=>{ const t=path.join(require('os').tmpdir(),'v07_r99o_'+process.pid+'.html'); fs.writeFileSync(t, require('./r99o').html(HTML)); return t; })();   /* v0.49.6.96 (R99O): 今日やること の画面 = R99O (FD 済 + 出港済 → 「船積書類送付」 が 「FD送付日を入力」 の前) を戻した判で見る · 新しい行の順番 = r99o_test.js */
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -110,7 +111,7 @@ console.log('5 화면');
   /* 가짜 신호: NAA2611-01 (LC · CIF · 베트남 · 담당 STAFF_A) — 폴더 FD 없음 · 지불 · B/L date 어제 → FD 단계 */
   W.bookings[0].crcf9_bl_etd=D(-1); W.bookings[0].crcf9_maritime_freight_payment_date=X.addDays(T,-1); W.bookings[0].cr49f_cy_cut=D(-3);
   W.bookings[0]._cr49f_carrier_id_value=X.g('6',1); W.carriers=[{crcf9_carrierid:X.g('6',1), crcf9_carrier:'ONE'}];
-  const w=await X.page(W,{html:HFILE, first:true, ls:{doc_tool_board_v28:'todo', doc_tool_who:'all'}});
+  const w=await X.page(W,{html:HFILE_R, first:true, ls:{doc_tool_board_v28:'todo', doc_tool_who:'all'}});
   await X.until(()=>!!w.document.querySelector('.tl-zone'));
   ok(w.document.getElementById('dtBTodo').classList.contains('on')&&w.document.getElementById('dtTodoBox').style.display==='flex'&&w.document.getElementById('dtTable').style.display==='none','5 첫 화면 = 今日やること (현황판 표 숨김)');
   eq(qa(w,'.dt-seg button').map(b=>b.textContent),['Invoice','契約','今日やること'],'5 탭 (v0.28: Invoice · 契約 — 今日やること 는 旧画面 (이 시험) 에서만 보임)');

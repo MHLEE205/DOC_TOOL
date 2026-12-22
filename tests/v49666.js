@@ -35,7 +35,7 @@ if(OLD){ const ch=Object.keys(B).filter(k=>k in A&&A[k]!==B[k]).sort(), add=Obje
   ok(B['doc-app:fdcRun'].replace("DOC.blTextKind(blText, blDraft&&drL?DOC.blkDoc(drL):null).k||'':'')}):null, insSrc=[];   /* v0.49.6.66 (R96G · D-69): Draft = 欄の位置 */","DOC.blTextKind(blText).k||'':'')}):null, insSrc=[];")===A['doc-app:fdcRun'],'fdcRun = blTextKind 에 Draft 의 D 를 넘기는 것만'); }
 else ok(false,'066a30a 을 읽지 못함');
 { const DOC=core(HTML); ok(!HG.test(JSON.stringify(DOC.V49666,(k,v)=>v instanceof RegExp?v.source:typeof v==='function'?String(v):v)),'V49666 한글 0'); }
-{ const M=require('./r96x3').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.67: m55 → m54 */
+{ const M=require('./r96x3').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(M);   /* v0.49.6.67: m55 → m54 */
   ok(M.version==='m54'&&M.tool==='v0.49.6.66','使い方 m54 · tool v0.49.6.66',{v:M.version,t:M.tool});
   ok(/Draft の「B\/L の形（L\/C）」も B\/L の通数の欄で見ます/.test(t)&&/\[3\] ORIGINAL BILLS\(S\) OF/.test(t),'使い方 6 = B/L の形 1 줄');
   ok(!HG.test(t),'使い方 한글 0'); ok(R.manual(M).version==='m53','r96g.manual → m53'); }

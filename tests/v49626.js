@@ -32,7 +32,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   eq(W.filter(k=>A[k]!==B[k]),[],'쓰기 함수 ('+W.length+') 바뀜 0 (blChkRun · blChkAi 밖 · blChkSave · oblRun · chainUpdate · spPut · guard*)');
   eq(['doc-app:blChkAi','doc-app:blChkAtt','doc-app:blChkMailBody','doc-app:blChkTbl','doc-app:oblRun'].filter(k=>A[k]!==B[k]),[],'앱 B/L チェック 함수 (AI · 별지 · 訂正依頼 下書き · 표 · OBL) 바뀜 0'); }
 else ok(false,'0d035b7 을 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=20&&/^v0\.49\.6\.(2[6-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m20 이상 · tool v0.49.6.26 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=20&&/^v0\.49\.6\.(2[6-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m20 이상 · tool v0.49.6.26 이상',[MJ.version,MJ.tool]);
   const s=MJ.sections.find(s=>/^6\b/.test(String(s.id))||/^6\./.test(String(s.title||''))); ok(!!s&&/L\/C と順番が違う（中身は全部ある）— 確認/.test(s.md)&&/✗ のまま/.test(s.md),'使い方 6 장 = 順だけ △ 1 줄',s&&s.id); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 /* 가짜 Notify (실제 꼴 = L/C 「… 주소, TEL, FAX, TAX ID」 · Draft 「주소 / TAX ID / TEL / FAX」) */

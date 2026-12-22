@@ -109,7 +109,7 @@ ok(B['doc-app:gcRun'].indexOf("ownForm:(typeof cw.d03GenericForm==='function'&&t
 { const f3=path.join(__dirname,'../../Shipping_Document/index.html'); if(fs.existsSync(f3)){ const t=fs.readFileSync(f3,'utf8'), m=t.match(/const D03_OWN_FORM=\[[^\]]*\];\s*function d03GenericForm\(c\)\{[^}]*\}/); ok(!!m,'D-03 에 D03_OWN_FORM · d03GenericForm (옆 레포)'); if(m){ const L=new Function(m[0]+';return [d03GenericForm, D03_OWN_FORM];')(); ok(L[1].length>0&&L[1].every(x=>L[0](x)===false)&&L[0]('TEST_NEW')===true,'D-03 d03GenericForm: 一覧の業者 = 専用の判 · 一覧に無い = 未登録の判'); } } else console.log('  (D-03 레포 없음 — 대조 생략)'); }
 
 console.log('(f) 使い方 m52');
-{ const M=require('./r96s').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.65: m53 → m52 */
+{ const M=require('./r96s').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(M);   /* v0.49.6.65: m53 → m52 */
   ok(M.version==='m52'&&M.tool==='v0.49.6.64','manual.json m52 · tool v0.49.6.64',[M.version,M.tool]);
   ok(!HG.test(t),'매뉴얼 한글 0'); ok(/船社の代理店（L\/C 原文）/.test(t)&&/MT701/.test(t)&&/全員に返信/.test(t)&&/保険のファイル（\{IV\}_1POL\.pdf/.test(t)&&/L\/C の文言で作る判/.test(t),'매뉴얼 6 · 8 · 8-2 · 9-2 줄');
   const m0=R.manual(M); ok(m0&&m0.version==='m51','r96x2.manual → m51 (22f0bea)'); }

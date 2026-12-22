@@ -35,7 +35,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
 else ok(false,'8a6a29c 를 읽지 못함');
 { const m=HTML.match(/const FD_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'([\d.]+)'\}/); eq(m&&[m[1].slice(0,7),m[3]],['7360c38','0.8'],'FD エンジン 고정 = fd_bench v0.8 (7360c38)');
   let F=null; try{ F=ENG.fdEngine(HTML); }catch(e){ ok(false,'FD エンジン 원문 sha256',e.message); } ok(!!F&&F.VERSION==='0.8','고정 원문 = sha256 같음 · VERSION 0.8'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=16&&/^v0\.49\.6\.(2[2-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m16 이상 · tool v0.49.6.22 이상 (v0.49.6.23 = m17)',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=16&&/^v0\.49\.6\.(2[2-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m16 이상 · tool v0.49.6.22 이상 (v0.49.6.23 = m17)',[MJ.version,MJ.tool]);
   const s6=MJ.sections.find(s=>s.id==='6'); ok(!!s6&&/Draft を読めません/.test(s6.md)&&/読み直/.test(s6.md),'使い方 6 = 読み直し · 「Draft を読めません」 1 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) blUnread75');

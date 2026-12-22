@@ -27,7 +27,7 @@ if(OLD){ const A=fns(OLD), B=fns(HTML), changed=Object.keys(A).filter(k=>k in B&
 else ok(false,'dfab5cc 를 읽지 못함');
 
 console.log('(a) 탭 「？」');
-const MANJ=fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'), MD=JSON.parse(MANJ), IDS=MD.sections.map(s=>s.id);
+const MANJ=require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), MD=JSON.parse(MANJ), IDS=MD.sections.map(s=>s.id);
 eq(DOC.V491M.TABS,{customs:'2-2', acl:'5', bl:'6', ins:'7', rr:'2-1', fd:'8', si:'4', lc:'4-1'},'TABS = 通関 2-2 · L/C 4-1 · 그 밖 그대로');
 ok(Object.values(DOC.V491M.TABS).every(i=>IDS.includes(i)),'「？」 연결 = 모두 manual.json 의 절');
 

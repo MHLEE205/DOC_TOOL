@@ -20,8 +20,8 @@ const PAIRS = [
   "sys:'D-00', name:'書類ツール', version:'0.49.6.94', date:'2026-12-23',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r99o').html(String(h));   /* v0.49.6.96 (R99O): R99O 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 = 이번 라운드 그대로 (m72) */
-const manual = m => m;
+const manual = m => require('./r99o').manual(m);   /* v0.49.6.96 (R99O): m73 → m72 */
 module.exports = {PAIRS, html, manual};
 if(require.main===module) require('./r99n_test');

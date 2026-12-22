@@ -30,12 +30,12 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ch=Object.keys(A).filter(k=>B[k]!==u
   eq(ch,['doc-app:mailDraftBuild','doc-app:mailDraftLog','doc-app:mailDraftModal','doc-app:openSettings','doc-app:spPut','doc-core:guardOut'],'바뀐 함수 = 허용 쓰기 함수 4 + 화면 2 (下書き 창 열기 · ⚙ 設定)');
   eq(ch.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }).map(k=>k.split(':')[1]).sort(),['guardOut','mailDraftBuild','mailDraftLog','spPut'],'쓰기 함수 바뀜 = 지시서 허용 줄 4 개만 (mailDraftBuild · mailDraftLog · spPut · guardOut)');
   eq(gone,[],'지운 함수 0'); ok(add.every(k=>/ship99/.test(k))&&add.length>=10,'새 함수 = ship99* 만 (guard* 새로 0)',add); }
-{ const M=require('./r99e').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=JSON.stringify(M);
+{ const M=require('./r99e').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), s=JSON.stringify(M);
   ok(M.version==='m66'&&M.tool==='v0.49.6.85','使い方 m66 · tool v0.49.6.85',{v:M.version,t:M.tool});
   ok(s.indexOf('船積書類送付（販売先ごとの形）')>=0&&s.indexOf('PHOTO リンクは今まで通り 自分で貼ってください')>=0,'使い方 9-3 船積書類送付 (販売先ごとの形)');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','4317c60:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99a1.manual = m65 (4317c60) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99a1\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[56789]|9[012345])'\]/.test(t),'run_all = r99a1 · check.js 판 0.49.6.85'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99a1\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[56789]|9[0123456])'\]/.test(t),'run_all = r99a1 · check.js 판 0.49.6.85'); }
 
 const DOC=core(HTML), D0=OLD?core(OLD):null, V=DOC.V99A;
 const F=(iv,names)=>names.map((n,i)=>({id:iv+'-'+i, name:n, size:1000, lastModified:'2026-12-1'+(i%9)+'T00:00:00Z'}));

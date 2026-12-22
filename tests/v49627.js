@@ -32,7 +32,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|siExecute|siPlan|siEditField|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|chainApply|mailDraftBuild|mailDraftLog|mailDraft19|mail30Create|graphMail|mailSubjTpl|mailPastSubj|mailAtt|lcReadNow\w*|saveDo|ptSave|blChkRun|oblRun|aclAutoDraftRun|reqNoteSave|fdRun|fdInsAi|blChkAtt|certAdd|dropSave)$/.test(k));
   eq(W.filter(k=>A[k]!==B[k]),[],'쓰기 함수 · 下書き 만들기 (mailDraftBuild · mailDraftLog · mail30Create · graphMail · guardMail) · 件名 (mailSubjTpl · mailPastSubj) · mailDraft19 ('+W.length+') 바뀜 0'); }
 else ok(false,'8460f5b 을 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=21&&/^v0\.49\.6\.(2[7-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m21 이상 · tool v0.49.6.27 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=21&&/^v0\.49\.6\.(2[7-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m21 이상 · tool v0.49.6.27 이상',[MJ.version,MJ.tool]);
   ok(/前回のメール（日付）の形|前回のメール（月\/日）の形/.test(JSON.stringify(MJ))&&/本文を確認してください（前回のメールが見つかりません）/.test(JSON.stringify(MJ)),'使い方 = 본문 꼴 · 못 찾음 안내 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 /* 가짜 값 — 지난 선적 TST2699-01 (계약 LRS-2699TS1 · PO TPO-2699-01) · 이번 TST2699-02 (LRS-2699TS2 · TPO-2699-02) · 사람 = Mr Testman · 이름 줄 TESTA */
@@ -94,7 +94,7 @@ const PAST=(mine)=>"(()=>{ const b=S.bk.find(x=>x.cr49f_invoice_no==='"+IV+"'), 
 for(const mine of [true,false]){ const W=world84('en'); const w=await X.page(W,{html:HFILE, ls:{doc_tool_who:'all'}}); await X.until(()=>w.eval('typeof TODO!=="undefined"&&TODO.mailSt&&TODO.mailSt!=="load"'),10000).catch(()=>0);
   const ct=w.eval(PAST(mine)); W.messages=(W.messages||[]).concat([{id:'pm1',subject:'x',from:{emailAddress:{address:'tester@example.test'}},uniqueBody:{content:'Dear Mr Testman,\r\n\r\nPlease kindly find shipping documents of '+IV+' for order #'+ct+'.\r\n\r\nBest regards,\r\nTESTA\r\n\r\n'+SIG}},
     {id:'pm2',subject:'x',from:{emailAddress:{address:'b@example.test'}},uniqueBody:{content:'Dear All,\r\nPlease kindly find shipping documents of '+IV+'.\r\nRegards,\r\nOTHER PERSON'}}]);
-  const r0=W.mailReads||0; w.eval("mailDraftModal('"+IV+"','ship')"); await X.until(()=>!!w.document.getElementById('dtMdMake'),5000);
+  const r0=W.mailReads||0; w.eval("mailDraftModal('"+IV+"','ship')"); await X.until(()=>!!w.document.getElementById('dtMdMake'),30000);
   const bd=w.document.getElementById('dtMdBody').value, page=txt(w,'dtModalBox');
   if(mine){ eq(bd.split('\n'),['Dear Mr Testman,','','Please kindly find shipping documents of '+IV+' for order #'+ct+'.','','Best regards,','TESTA'],'본인 메일 꼴 (다른 담당의 더 새 메일 = 안 씀) · 같은 선적이라 같은 번호');
     ok(/前回のメール（12\/10）の形 · 番号: 契約番号/.test(txt(w,'dtMdBodyFrom'))&&!/本文を確認してください（前回/.test(page),'확인 창 「前回のメール（12/10）の形」 · 노랑 없음',[txt(w,'dtMdBodyFrom'),(page.match(/本文を確認[^。]{0,40}/g)||[])]);
@@ -105,7 +105,7 @@ for(const mine of [true,false]){ const W=world84('en'); const w=await X.page(W,{
   const P=(W.mailWrites||[]).filter(x=>/\/me\/messages$/.test(x.url)).map(x=>JSON.parse(x.body)); ok(P.length===1&&(mine?/TESTA/.test(P[0].body.content):!/TESTA/.test(P[0].body.content)),'下書き 1 통 (본문 = 확인 창 그대로)');
   ok((W.mailWrites||[]).every(x=>!/\/send|sendMail|forward|\/move|\/reply$/.test(x.url)),'보내기 · 전달 호출 0'); w.close(); }
 { const W=world84('ko'); const w=await X.page(W,{html:HFILE, ls:{doc_tool_who:'all'}}); await X.until(()=>w.eval('typeof TODO!=="undefined"&&TODO.mailSt&&TODO.mailSt!=="load"'),10000).catch(()=>0);
-  w.eval(PAST(true)); w.eval("mailDraftModal('"+IV+"','ship')"); await X.until(()=>!!w.document.getElementById('dtMdBody'),5000);
+  w.eval(PAST(true)); w.eval("mailDraftModal('"+IV+"','ship')"); await X.until(()=>!!w.document.getElementById('dtMdBody'),30000);
   const kb=w.document.getElementById('dtMdBody').value; ok(!/本文を確認してください（前回/.test(txt(w,'dtModalBox'))&&!w.document.getElementById('dtMdBodyFrom')&&!/Dear|TESTA/.test(kb),'ko = 본문 꼴 바뀜 0 · 노랑 0',[kb,(txt(w,'dtModalBox').match(/本文を確認[^。]{0,40}/g)||[])]); w.close(); }
 
 console.log((fail?'FAIL':'PASS')+' v49627 — pass '+pass+' fail '+fail);

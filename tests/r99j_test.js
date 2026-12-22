@@ -87,8 +87,8 @@ console.log('(1) 화면 연결 · 문구');
 ok(/id="dtBlx99J"/.test(HTML)&&/id="dtBlChk99J"/.test(HTML)&&/id="dtBl99J"/.test(HTML)&&/id="dtFdc99J"/.test(HTML),'B/L 탭 회색 · B/L チェック · B/L 照合 · FD チェック 노랑 줄');
 ok(/x\.blx99I\?ivFdDone\(b\):false/.test(HTML),'今日やること: B/L ✗ 남은 IV 는 FD 済 를 조사');
 { const D=core(HTML); await suite(D,HTML,{ok,eq}); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99j\.js',/.test(t)&&/\[html,'0\.49\.6\.9[12345]'\]/.test(t),'run_all = r99j · check.js 판 0.49.6.91'); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(M); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m72 · tool v0.49.6.91',{v:M.version,t:M.tool});
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99j\.js',/.test(t)&&/\[html,'0\.49\.6\.9[123456]'\]/.test(t),'run_all = r99j · check.js 판 0.49.6.91'); }
+{ const M=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(M); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m72 · tool v0.49.6.91',{v:M.version,t:M.tool});
   ok(J.indexOf('FD 済の Invoice には出ません')>=0&&J.indexOf('FD 済 · B/L チェック ✗ n 件（m/d から）— 銀行から連絡が来た時の参考')>=0&&J.indexOf('L/C を読む前の結果です')>=0,'使い方 = 2 장 今日やること · 6 장 회색 줄 · L/C 前 노랑'); ok(!HG.test(J),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','20977ae:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99j.manual = m71 (20977ae) 그대로'); } }
 console.log((fail?'❌':'✅')+' r99j: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;

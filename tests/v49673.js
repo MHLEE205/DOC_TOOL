@@ -40,7 +40,7 @@ if(OLD){ const A=hashes(OLD), B=hashes(HTML), changed=Object.keys(A).filter(k=>k
   ['stateWrite','saveLog','aclRerun','loadAclLocal','blLatestLoad','fdLatestLoad','graphFetch','spText','spChildren','graphJson','idx98Note','idx98Sync','loadTodoMail','saveMailScan','loadHon','mailInc','mailMerge','manDoneApply','todoSignals','judgeIv'].forEach(n=>{ ok(!M0['doc-app:'+n]||M0['doc-app:'+n]===M1['doc-app:'+n],'글자 그대로: '+n); });
   ['todoRow','todoSignals','judgeIv','judgeCt','latestAcl','idx98Merge','idx98Diff'].forEach(n=>{ ok(!M0['doc-core:'+n]||M0['doc-core:'+n]===M1['doc-core:'+n],'판정 · 목록 함수 글자 그대로 (core): '+n); }); }
 { const add=R.PAIRS.map(p=>p[0]).join('\n').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,''); ok(!HG.test(add),'바뀐 줄 (주석 밖) 한글 0'); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m59'&&M.tool==='v0.49.6.71'||M.version==='m60'&&M.tool==='v0.49.6.75'||M.version==='m61'&&M.tool==='v0.49.6.76'||M.version==='m62'&&M.tool==='v0.49.6.77'||M.version==='m63'&&M.tool==='v0.49.6.78'||M.version==='m64'&&M.tool==='v0.49.6.81'||M.version==='m65'&&M.tool==='v0.49.6.84'||M.version==='m66'&&M.tool==='v0.49.6.85'||M.version==='m67'&&M.tool==='v0.49.6.86'||M.version==='m68'&&M.tool==='v0.49.6.87'||M.version==='m69'&&M.tool==='v0.49.6.88'||M.version==='m70'&&M.tool==='v0.49.6.89'||M.version==='m71'&&M.tool==='v0.49.6.90'||M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m59 그대로 (직원 화면 바뀜 0 · 관리자 설정 1 줄만)',{v:M.version,t:M.tool}); }
+{ const M=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m59'&&M.tool==='v0.49.6.71'||M.version==='m60'&&M.tool==='v0.49.6.75'||M.version==='m61'&&M.tool==='v0.49.6.76'||M.version==='m62'&&M.tool==='v0.49.6.77'||M.version==='m63'&&M.tool==='v0.49.6.78'||M.version==='m64'&&M.tool==='v0.49.6.81'||M.version==='m65'&&M.tool==='v0.49.6.84'||M.version==='m66'&&M.tool==='v0.49.6.85'||M.version==='m67'&&M.tool==='v0.49.6.86'||M.version==='m68'&&M.tool==='v0.49.6.87'||M.version==='m69'&&M.tool==='v0.49.6.88'||M.version==='m70'&&M.tool==='v0.49.6.89'||M.version==='m71'&&M.tool==='v0.49.6.90'||M.version==='m72'&&M.tool==='v0.49.6.91','使い方 m59 그대로 (직원 화면 바뀜 0 · 관리자 설정 1 줄만)',{v:M.version,t:M.tool}); }
 
 console.log('① 순수 함수');
 const V=DOC.V49673; ok(V&&V.OFF==='doc_tool_cache_off_v98'&&V.ME_MAX===3&&V.DV_MS===180000&&V.MAIL_FULL===false&&V.KEEP===30*864e5,'V49673 값');
@@ -137,7 +137,8 @@ async function run(opt){ const W=world(opt), idb=opt.idb?IDB.make():null, init=w
   if(opt.day2){ W.req.length=0; const w2=await F.page(W,{html:opt.html, first:true, autosave:true, ls:keep, init}); await settle(w2); out.day2=W.req.slice(); out.s4=sig(w2); w2.close(); }
   return out; }
 const OLDF=path.join(require('os').tmpdir(),'dt_v49672_'+process.pid+'.html'); fs.writeFileSync(OLDF, OLD||R.html(HTML));
-const o=await run({html:OLDF, idx:true, day2:true}), n=await run({html:HFILE, idx:true, idb:true, day2:true}), off=await run({html:HFILE, idx:true, idb:true, day2:true, ls:{doc_tool_cache_off_v98:'1'}});
+const HFILE_R=(()=>{ const t=path.join(require('os').tmpdir(),'v49673_r99o_'+process.pid+'.html'); fs.writeFileSync(t, require('./r99o').html(fs.readFileSync(HFILE,'utf8'))); return t; })();   /* v0.49.6.96 (R99O): 화면의 「次にやること」 이 바뀐 것 (FD送付日を入力 → 船積書類送付) 은 되돌리고 캐시 · 목록의 같음만 본다 (R99O 는 캐시 · 목록 바뀜 0) */
+const o=await run({html:OLDF, idx:true, day2:true}), n=await run({html:HFILE_R, idx:true, idb:true, day2:true}), off=await run({html:HFILE_R, idx:true, idb:true, day2:true, ls:{doc_tool_cache_off_v98:'1'}});
 const T=(x)=>({first:tally(x.first), ref:tally(x.ref), hour:tally(x.hour), day2:tally(x.day2)});
 const to=T(o), tn=T(n), tf=T(off); console.log('   요청 수 (옛 v0.49.6.72 / 새 / 새·캐시 끔):', JSON.stringify({old:to, neu:tn, off:tf}));
 ok(o.s1===n.s1&&n.s1===n.s2&&n.s1===n.s3&&n.s1===n.s4&&o.s1===o.s4,'판정 서명 같음 — 옛 ↔ 새 (첫 로드 · ↻ · 1 시간 · 다음 날)');
@@ -150,9 +151,9 @@ eq(tn.first.COMPASS,to.first.COMPASS,'첫 로드 COMPASS 같음 (한 로드 안 
 ok(mailList(o.ref)>=10&&mailList(n.ref)<=2,'↻ 메일 = 35 일 10 구간 → 앞 회 뒤 1 구간 (今日やること 1 + 保存の入口 1)',{o:mailList(o.ref), n:mailList(n.ref)});
 eq(mailList(off.ref),mailList(o.ref),'캐시 끔 = ↻ 메일 옛 (35 일 처음부터)');
 ok(!n.diag.some(p=>/err_log/.test(p)),'새 = 오류 기록 0',n.diag);
-const nb=await run({html:HFILE, idx:'bad'}); ok(nb.s1===o.s1,'목록 형 다름 = 옛 길 · 같은 값'); ok(nb.diag.some(p=>/err_log\/.*_index_/.test(p)),'목록 형 다름 = err_log (kind index)',nb.diag);
-const ns=await run({html:HFILE, idx:'stale'}); ok(ns.s1===o.s1,'목록 행 lm 다름 (옛 값) = 원본을 읽음 · 같은 값');
-const nn=await run({html:HFILE}); ok(nn.s1===o.s1,'목록 없음 (처음 · 404) = 옛 길 · 같은 값');
+const nb=await run({html:HFILE_R, idx:'bad'}); ok(nb.s1===o.s1,'목록 형 다름 = 옛 길 · 같은 값'); ok(nb.diag.some(p=>/err_log\/.*_index_/.test(p)),'목록 형 다름 = err_log (kind index)',nb.diag);
+const ns=await run({html:HFILE_R, idx:'stale'}); ok(ns.s1===o.s1,'목록 행 lm 다름 (옛 값) = 원본을 읽음 · 같은 값');
+const nn=await run({html:HFILE_R}); ok(nn.s1===o.s1,'목록 없음 (처음 · 404) = 옛 길 · 같은 값');
 try{ fs.unlinkSync(OLDF); }catch(e){}
 console.log((fail?'FAIL':'PASS')+' v49673 — pass '+pass+' fail '+fail); process.exit(fail?1:0);
 })().catch(e=>{ console.log('ERR',e&&e.stack||e); process.exit(1); });

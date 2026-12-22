@@ -42,7 +42,7 @@ ok(!HG.test(JSON.stringify(V)+R96F.PAIRS.map(p=>p[0]).join('\n')),'새 문구 ·
 ok(!/保存の入口から L\/C を入れて/.test(HTML)&&/「L\/C を読み取る」/.test(DOC.V87.NONE),'V87.NONE = 「L/C を読み取る」 안내 (「保存の入口から L/C を入れて」 = 重複 안내 0)');
 ok(!/もう一度: 契約の S\/I 「推薦を作る」/.test(HTML)&&/もう一度: 契約の L\/C タブ 「L\/C を読み取る」/.test(HTML),'保存の入口 L/C 읽기 실패 문구 = 「L/C を読み取る」 (「推薦を作る」 는 _READ 를 안 만듦)');
 ok(/lc799Retry48\(r\.ct\)/.test(B['doc-app:openCt']||'')&&/lcTabBind48\(r\); lc799Retry48\(r\.ct\)/.test(B['doc-app:renderCt']||'')&&/lc799Html48\(r\)\+lcReadHtml48\(r\)/.test(B['doc-app:renderCt']||''),'계약을 열 때 · L/C タブ = 다시 반영 부름 · L/C タブ = 행 + 버튼');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=37&&/^v0\.49\.6\.(4[8-9]|[5-9]\d)$/.test(MJ.tool),'使い方 m37 이상 · tool v0.49.6.48 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=37&&/^v0\.49\.6\.(4[8-9]|[5-9]\d)$/.test(MJ.tool),'使い方 m37 이상 · tool v0.49.6.48 이상',[MJ.version,MJ.tool]);
   ok(/L\/C を読み取る/.test(JSON.stringify(MJ))&&/訂正電文を読めませんでした/.test(JSON.stringify(MJ)),'使い方 = 「L/C を読み取る」 · 訂正電文 다시 읽기 안내'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); const M0=git('a1c159a','manual/manual.json'); ok(!!M0&&JSON.stringify(R96F.manual(MJ))===JSON.stringify(JSON.parse(M0.toString())),'使い方 m37 바뀜 = 4-1 (題 · 2 行 · keys 4) · 6 章 「まだ読み取られていません」 문장 · 판 만 (r96f.manual 로 되돌리면 m36 과 같음)'); }
 
 console.log('(a) doc-core');

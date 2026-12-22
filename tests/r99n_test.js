@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=r
 const R=require('./r99n'), ENG=require('./engine');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','47be111:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99o').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.96 (R99O): R99O 바뀜 되돌림 (새 시험 = r99o_test.js) */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -34,7 +34,7 @@ if(!OLDCODE){
   if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ch=Object.keys(B).filter(k=>k in A&&A[k]!==B[k]), add=Object.keys(B).filter(k=>!(k in A)), gone=Object.keys(A).filter(k=>!(k in B));
     eq([ch,add,gone],[[],[],[]],'함수 바뀜 · 새 · 지움 0');
     const keys=Object.keys(A).filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
-  { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(M.version==='m72','使い方 m72 그대로 (화면 글 바뀜 0)'); }
+  { const M=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(require('./r99o').manual(M).version==='m72','使い方 m72 그대로 (화면 글 바뀜 0)'); }
 }
 
 console.log('(가) 고정 값 3 개');

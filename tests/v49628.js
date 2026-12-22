@@ -35,7 +35,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   eq(W.filter(k=>A[k]!==B[k]).sort(),['doc-app:lcReadNow','doc-app:spPut'],'쓰기 함수 ('+W.length+') 중 바뀜 = 지시서 허용 (spPut · lcReadNow) 만 · guardLc · guardOut · saveDo · dropSave 그대로');
   ok(B['doc-app:spPut'].replace("  if(save&&save.lc==='mt799') DOC.guardLc799(p, save); else DOC.guardOut(p, save);   /* v0.49.6.28 (R84A): 訂正電文 (MT799) の PDF = 古紙/LC/2026 の決まった名前 · 新規だけ */","  DOC.guardOut(p, save);")===A['doc-app:spPut'],'spPut 바뀜 = 문지기 고르는 1 줄뿐 (PUT · If-Match · conflictBehavior 그대로)'); }
 else ok(false,'adb24c6 을 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=22&&/^v0\.49\.6\.(2[8-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m22 이상 · tool v0.49.6.28 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=22&&/^v0\.49\.6\.(2[8-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m22 이상 · tool v0.49.6.28 이상',[MJ.version,MJ.tool]);
   ok(/訂正電文（MT799）/.test(JSON.stringify(MJ))&&/訂正電文あり — 原文を確認/.test(JSON.stringify(MJ)),'使い方 = 訂正電文 보관 · 노랑 안내'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 /* 가짜 값 — 계약 LRS-2699TS1 · L/C TST2699IL0001 · 受益者 (L/C 오타) TASTEAR CORPORATION → 정정 TESTEAR CORPORATION */

@@ -105,7 +105,7 @@ console.log('(d) Amend · M-50 없는 L/C = 옛 판과 같음');
   eq(JSON.stringify(DOC.blLedger96(LC,{}).units),JSON.stringify(D0.blLedger96(LC,{}).units),'B/L 원장 (blLedger96) = 이 가짜 L/C 의 B/L 항목은 Amend 밖 → 같음'); }
 
 console.log('(e) 使い方 m47');
-{ const M=require('./r96u').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m47'&&M.tool==='v0.49.6.58','manual.json m47 · tool v0.49.6.58',[M.version,M.tool]);
+{ const M=require('./r96u').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))); ok(M.version==='m47'&&M.tool==='v0.49.6.58','manual.json m47 · tool v0.49.6.58',[M.version,M.tool]);
   const s8=M.sections.find(x=>x.id==='8'), s83=M.sections.find(x=>x.id==='8-3');
   ok(s8&&/Amend（訂正電文の 46B · 47B）/.test(s8.md)&&/船積前の検査/.test(s8.md)&&!/まだ TOOL の行がありません/.test(s8.md),'8 장 = Amend 반영 · 47A 새 행 (옛 「まだ TOOL の行がありません」 없음)');
   ok(s83&&/NG = L\/C の字が書類に無い · 数字 · 綴りが違う時だけ/.test(s83.md)&&/OK にはしません/.test(s83.md),'8-3 장 = NG · 要目視 기준');

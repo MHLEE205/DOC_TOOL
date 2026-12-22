@@ -22,7 +22,7 @@ ok(/<title>LEENAI D-00 書類ツール v0\.49\.6\.57<\/title>/.test(HTML)&&(HTML
 ok(/✦ Powered by LEENAI Automation System/.test(HTML),'푸터 ✦');
 ok(!!OLD&&R.html(HTML)===OLD,'r96y 로 되돌리면 v0.49.6.56 (8bf3d86) 와 바이트 같음');
 ok(!HG.test(R.PAIRS.map(p=>p[0]).join('')),'바뀐 줄 한글 0 (주석 · 화면 글 = 일본어)');
-{ const M=require('./r96x').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m46'&&M.tool==='v0.49.6.57','manual.json m46 · tool v0.49.6.57');
+{ const M=require('./r96x').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))); ok(M.version==='m46'&&M.tool==='v0.49.6.57','manual.json m46 · tool v0.49.6.57');
   ok(!!OLDM&&JSON.stringify(R.manual(M))===JSON.stringify(JSON.parse(OLDM)),'使い方 m46 → m45 = 8bf3d86 manual.json 과 같음');
   const s=M.sections.find(x=>x.id==='5'); ok(!!s&&/✓ の根拠/.test(s.md)&&/この画面だけ/.test(s.md)&&!HG.test(JSON.stringify(s))&&s.keys.indexOf('根拠')>=0,'使い方 5 장 ✓ の根拠 (한글 0)'); }
 const A=OLD?fnMap(OLD):{}, B=fnMap(HTML);

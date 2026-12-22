@@ -34,7 +34,7 @@ if(OLD){ const changed=Object.keys(B).filter(k=>A[k]!==undefined&&A[k]!==B[k]).s
   const W=Object.keys(B).filter(k=>/(?:^|:)(?:siWrite\w*|siExecute|siPlan|siEditField|dvWrite\w*|spPut\w*|guard\w*|chainUpdate\w*|chainApply|mailDraft\w*|graphMail|lcReadNow\w*|autoSave\w*|saveDo|saveAfter\w*|blSave|blRecord|blChkSave|blChkRun|oblRun|fdRun|fdInsAi|blChkAtt|lgSave\w*|loadFolder|loadFoldersBatch|refreshFolder75|aclFetchCompass|aclCompareOne|blCompareOne|fdcRun|loadLcFiles|lcFilesReady80)$/.test(k));
   eq(W.filter(k=>A[k]!==B[k]),[],'쓰기 함수 ('+W.length+') · fdRun · blChkRun · ACL 照合 · B/L 照合 · FD チェック · aclFetchCompass · loadLcFiles · lcFilesReady80 바뀜 0'); }
 else ok(false,'2b73d3a 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=19&&/^v0\.49\.6\.(2[5-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m19 이상 · tool v0.49.6.25 이상',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=19&&/^v0\.49\.6\.(2[5-9]|[3-9]\d)$/.test(MJ.tool),'使い方 m19 이상 · tool v0.49.6.25 이상',[MJ.version,MJ.tool]);
   const s=MJ.sections.find(s=>s.id==='4-1'); ok(!!s&&/L\/C の保管所を読めませんでした/.test(s.md)&&/「L\/C 未着」ではありません/.test(s.md),'使い方 4-1 = 「L/C の保管所を読めませんでした」 1 줄'); ok(!HG.test(JSON.stringify(MJ)),'manual.json 한글 0'); }
 
 console.log('(a) doc-core');

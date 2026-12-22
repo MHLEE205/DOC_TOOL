@@ -40,7 +40,7 @@ if(OLD){ const A=hashes(MA), B=hashes(MB), changed=Object.keys(A).filter(k=>k in
   const sig=h=>(h.match(/const chainSig = [^\n]*/)||[''])[0];
   ok(sig(HTML).split(", String(r.want||'')]").join(']').split('   /* v0.49.6.77 (R96J2): want だけ変わっても保存 */').join('')===sig(OLD),'chainSig = want 1 칸만 더함'); }
 else ok(false,'7042bef 를 읽지 못함');
-{ const MJ=require('./r96j3').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(MJ);   /* v0.49.6.78 (R96J3): m63 → m62 */
+{ const MJ=require('./r96j3').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(MJ);   /* v0.49.6.78 (R96J3): m63 → m62 */
   ok(MJ.version==='m62'&&MJ.tool==='v0.49.6.77','使い方 m62 · tool v0.49.6.77',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf('「チェックの流れ」の行を押した時の 基準の文')>=0&&!HG.test(t),'使い方 3 장 1 줄 · 한글 0'); }
 

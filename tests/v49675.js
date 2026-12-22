@@ -51,7 +51,7 @@ if(OLD){ const A=hashes(MA), B=hashes(MB), changed=Object.keys(A).filter(k=>k in
   ok(MA['doc-app:errLog']===MB['doc-app:errLog']&&MA['doc-app:errMsg71']===MB['doc-app:errMsg71'],'errLog · errMsg71 글자 그대로 (부르는 곳만 더함)');
   ok(MA['doc-app:aclAutoDraftRun']===MB['doc-app:aclAutoDraftRun'],'aclAutoDraftRun 글자 그대로'); }
 else ok(false,'fbf75cb 를 읽지 못함');
-{ const MJ=require('./r96j1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(MJ);   /* v0.49.6.76 (R96J1): m61 → m60 */
+{ const MJ=require('./r96j1').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(MJ);   /* v0.49.6.76 (R96J1): m61 → m60 */
   ok(MJ.version==='m60'&&MJ.tool==='v0.49.6.75','使い方 m60 · tool v0.49.6.75',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf(V69.LC_NG)>=0&&t.indexOf(V.FD_NOSAVE)>=0&&!HG.test(t),'使い方 = 새 빨강 줄 문구 2 (3 장 · 8-4) · 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','fbf75cb:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(JSON.stringify(R.manual(MJ)),JSON.stringify(M0),'r96h1.manual (m60 → m59) = fbf75cb 의 manual.json'); } }

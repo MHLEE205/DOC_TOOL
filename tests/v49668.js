@@ -34,7 +34,7 @@ ok(!HG.test(JSON.stringify(DOC.V49668,(k,v)=>v instanceof RegExp?v.source:v)),'V
 ok(!/acl_bench で読むと照合できます/.test(HTML),'「acl_bench で読むと照合できます」 0 (직원에게 떠넘기는 안내 없앰)');
 ok(/return ai\?\{why:E\.SCAN_NOT_NACCS\+' — '\+DOC\.V49668\.NEED, ai, need:\{sha\}\}:\{why:DOC\.V49668\.NEED, need:\{sha\}\};/.test(HTML),'scanAiFor 판독 없음 = NEED + need (sha)');
 ok(/row\.out68\|\|\['重複','同じ内容','対象外'\]/.test(HTML),'saveRemember: 一覧にない対象外 = 기억 0');
-{ const M=require('./r96h').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);
+{ const M=require('./r96h').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(M);
   ok(M.version==='m56'&&M.tool==='v0.49.6.68','使い方 m56 · tool v0.49.6.68',{v:M.version,t:M.tool});
   ok(t.indexOf('AI で読み取る（約 5 分）')>=0&&t.indexOf('同じ ACL の写し')>=0&&t.indexOf('対象外（COMPASS の一覧に無い Invoice')>=0&&t.indexOf('保存済（その名前）')>=0,'使い方 5 · 9 장 = 새 줄'); ok(!HG.test(t),'使い方 한글 0'); }
 console.log('(a) aclScanMake · 문지기');

@@ -42,6 +42,6 @@ const PAIRS = [
 ];
 const html = h => { let s=require('./r99m').html(String(h));   /* v0.49.6.94 (R99M): R99M 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 = 이번 라운드 그대로 (m72) */
-const manual = m => m;
+const manual = m => require('./r99m').manual(m);   /* v0.49.6.96 (R99O): 뒤 라운드의 使い方 되돌림을 잇는다 (m73 → m72) */
 module.exports = {PAIRS, html, manual};
 if(require.main===module) require('./r99l_test');

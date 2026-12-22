@@ -44,12 +44,12 @@ if(OLD){ const H=M=>{ const o={}; Object.keys(M).forEach(k=>{ o[k]=crypto.create
   const s2=s=>stripC(s).split('\n').filter(l=>l.indexOf("res.error==='no_lc'")<0).join('\n');
   ok(s2(MB['doc-core:psState'])===stripC(MA['doc-core:psState'])&&s2(MB['doc-core:scState'])===stripC(MA['doc-core:scState']),'psState · scState = no_lc 1 줄만 더함'); }
 else ok(false,'55ae0ee 를 읽지 못함');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), t=JSON.stringify(MJ);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(MJ);
   ok(MJ.version==='m64'&&MJ.tool==='v0.49.6.81'||MJ.version==='m65'&&MJ.tool==='v0.49.6.84'||MJ.version==='m66'&&MJ.tool==='v0.49.6.85'||MJ.version==='m67'&&MJ.tool==='v0.49.6.86'||MJ.version==='m68'&&MJ.tool==='v0.49.6.87'||MJ.version==='m69'&&MJ.tool==='v0.49.6.88'||MJ.version==='m70'&&MJ.tool==='v0.49.6.89'||MJ.version==='m71'&&MJ.tool==='v0.49.6.90'||MJ.version==='m72'&&MJ.tool==='v0.49.6.91','使い方 m64 · tool v0.49.6.81 (v0.49.6.84 = m65)',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf('L/C 未読取 n 契約')>=0&&t.indexOf('未確認 — L/C 未読取')>=0&&!HG.test(t),'使い方 4-1 = 새 문장 · 한글 0');
   const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','55ae0ee:manual/manual.json'],{maxBuffer:1<<26}).toString());
   eq(R.manual(MJ),M0,'r96l1.manual (m64 → m63) = 55ae0ee 의 manual.json'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49681\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[1-9]|9[012345])'\]/.test(t),'run_all = v49681 · check.js 판 0.49.6.81'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49681\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[1-9]|9[0123456])'\]/.test(t),'run_all = v49681 · check.js 판 0.49.6.81'); }
 
 console.log('(a) lcUr96 · lcUrLine96');
 const V=DOC.V49681;

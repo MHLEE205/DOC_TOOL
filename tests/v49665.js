@@ -34,7 +34,7 @@ ok(!!OLD&&R.html(HTML)===OLD,'r96s 로 되돌리면 v0.49.6.64 (3637081) 와 바
   ['sent65Of','sent65Html','v65OpenBtn','v65OpenBind','fdAuto65','fdcAiGet65','fdcAiSet65'].forEach(n=>ok(!/spPut|graphMail|dvWrite|chainUpdate|oblRun|aiPost/.test(B['doc-app:'+n]),n+' = SharePoint · COMPASS · 메일 · AI 쓰기 0'));
   ok(/spPut\(DOC\.V21\.COST_DIR\+/.test(B['doc-app:fdcAiCost65'])&&(B['doc-app:fdcAiCost65'].match(/spPut\(/g)||[]).length===1,'fdcAiCost65 = ai_cost 1 곳만 (保険証 · TO BANK 와 같은 곳)'); }
 ok(!HG.test(JSON.stringify(D.V49665)),'화면 글자 (V49665) 한글 0');
-{ const M=require('./r96g').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);   /* v0.49.6.66: m54 → m53 */
+{ const M=require('./r96g').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(M);   /* v0.49.6.66: m54 → m53 */
   ok(M.version==='m53'&&M.tool==='v0.49.6.65','使い方 m53 · tool v0.49.6.65',{v:M.version,t:M.tool});
   ok(/送付済みの Invoice を開いて確かめる/.test(t)&&/FD を開くと AI が自動で読む/.test(t)&&/送付済みも表示/.test(t)&&/送付後の再確認/.test(t),'使い方 = 2-3 送付済み · 8-4 自動 AI');
   ok(!HG.test(t),'使い方 한글 0'); ok(!/自動では動きません · 押した時だけ）/.test(t),'使い方 8 「FD チェック = 押した時だけ」 文 없앰');

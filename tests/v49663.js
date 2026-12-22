@@ -106,7 +106,7 @@ console.log('(f) 이 꼴 없는 L/C = 옛 판과 같음');
   eq(JSON.stringify(D.lcDocs50(T)),JSON.stringify(D0.lcDocs50(T)),'必要書類リスト 같음'); }
 
 console.log('(g) 使い方 m51');
-{ const man=require('./r96x2').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(man.version==='m51'&&man.tool==='v0.49.6.63','使い方 m51 · tool v0.49.6.63',[man.version,man.tool]);
+{ const man=require('./r96x2').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))); ok(man.version==='m51'&&man.tool==='v0.49.6.63','使い方 m51 · tool v0.49.6.63',[man.version,man.tool]);
   const t=JSON.stringify(man); ok(/EXCEPT FOR TELEX RELEASED OR SURRENDERED/.test(t)&&/B\/L の形で決めます/.test(t)&&/PLUS 3 COPIES/.test(t)&&/ALL SHIPPING DOCUMENTS EXCEPT BL/.test(t),'8 장 EXCEPT 1 줄 · 8-1 PLUS 3 COPIES 예');
   ok(!HG.test(t)&&!/#\d{2,3}|M-\d{2}|N\d{3}/.test(t.replace(/#\d{1,2}\b/g,'')),'한글 0 · 결정 번호 0');
   ok(R.manual(man).version==='m50','r96r.manual = m50 (dc1a9e3)'); }

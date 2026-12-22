@@ -40,10 +40,10 @@ if(OLD){ const A=hashes(MA), B=hashes(MB), changed=Object.keys(A).filter(k=>k in
   const s3=s=>s.replace("if(ng.e!==DOC.V49670.IMG0) readNg75(","readNg75(").replace(/   \/\* v0\.49\.6\.79 \(R96J4[^\n]*?\*\//,'');
   ok(s3(MB['doc-app:siDeadlineApply'])===MA['doc-app:siDeadlineApply'],'siDeadlineApply = readNg75 앞 조건 1 개만'); }
 else ok(false,'1561d12 를 읽지 못함');
-{ const MJ=require('./r96l1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))   /* v0.49.6.81 (R96L1): m64 → m63 */;
+{ const MJ=require('./r96l1').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))))   /* v0.49.6.81 (R96L1): m64 → m63 */;
   const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','1561d12:manual/manual.json'],{maxBuffer:1<<26}).toString());
   ok(MJ.version==='m63'&&MJ.tool==='v0.49.6.78'&&JSON.stringify(MJ)===JSON.stringify(M0),'使い方 바뀜 0 (m63 · 화면 문구 바뀜 0)'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49679\.js',/.test(t)&&/\[html,'0\.49\.6\.(79|80|81|82|83|84|85|86|87|88|89|9[012345])'\]/.test(t),'run_all = v49679 · check.js 판 0.49.6.79 (v0.49.6.80 = v49680)'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49679\.js',/.test(t)&&/\[html,'0\.49\.6\.(79|80|81|82|83|84|85|86|87|88|89|9[0123456])'\]/.test(t),'run_all = v49679 · check.js 판 0.49.6.79 (v0.49.6.80 = v49680)'); }
 
 console.log('(a) reqNoteCheck — L/C 본문만');
 const HEAD='﻿【LC 판독 결과 — 0 복원 후 · 전문 】\nLC 번호: TESTLC00001\n\n'+'='.repeat(60)+'\n';

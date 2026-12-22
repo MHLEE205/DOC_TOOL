@@ -52,7 +52,7 @@ if(OLD){ const A=hashes(OLD), B=hashes(HTML), changed=Object.keys(A).filter(k=>k
     ok(b2===a,'fdInsAi = 저장본 읽기 실패 · 저장 실패 2 곳만 (AI 판독 · 저장 경로 같음)'); }
   { const t=MB['doc-app:insRender']; ok(t.indexOf("if(blChkAutoOn()&&!X.chained&&!X.reqErr&&!X.dropErr){")>=0&&t.split('chainUpdate(').length===2,'insRender = chainUpdate 부르는 조건에 dropErr (R92 reqErr 꼴)'); }
   ok(MA['doc-app:chainUpdate']===MB['doc-app:chainUpdate'],'chainUpdate 몸통 글자 그대로'); }
-{ const M=require('./r96e1').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), t=JSON.stringify(M);
+{ const M=require('./r96e1').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')))), t=JSON.stringify(M);
   ok(M.version==='m57'&&M.tool==='v0.49.6.69','使い方 m57 · tool v0.49.6.69',{v:M.version,t:M.tool});
   ok([V.LC_NG, V.LEARN_NG, V.FD_AI_NG, V.SAVE_NG, 'フォルダを読めない'].every(x=>t.indexOf(x)>=0),'使い方 = 새 빨강 줄 문구 (2 · 4 · 8-4 · 9 장)'); ok(!HG.test(t),'使い方 한글 0'); }
 

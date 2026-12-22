@@ -136,7 +136,7 @@ const app=HTML.match(/<script id="doc-app">([\s\S]*?)<\/script>/)||HTML.match(/<
   ok(/blAiPath49\(P\.bytes, ask, txt\)/.test(ai)&&/if\(hit\) rec\.ai\.cached/.test(ai)&&/schema:'blcheck_ai\/1'/.test(ai),'스캔 = 저장한 판독 있으면 AI 0 · 없으면 2 번 읽고 저장 (spPut · 새 파일만)');
   ok(/DOC\.OUT_ROOT\+DOC\.V49649\.AI_DIR\+f\.slice\(0,16\)\+'_'\+q\.slice\(0,12\)\+'\.json'/.test(B[Object.keys(B).find(k=>/:blAiPath49$/.test(k))]||''),'저장 곳 = doc_tool/blcheck_ai/{sha16}_{sha12}.json (문지기 guardOut 그대로)');
   const put=B[Object.keys(B).find(k=>/:blAiPut49$/.test(k))]||''; ok(/indexOf\(DOC\.OUT_ROOT\+DOC\.V49649\.AI_DIR\)!==0\) return false/.test(put)&&(put.match(/spPut\(/g)||[]).length===1&&!/spPut\(/.test(ai),'AI 판독 저장 = blAiPut49 한 곳 (blcheck_ai/ 밖 = 안 씀 · blChkAi 는 읽기만)'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); ok(+String(MJ.version).slice(1)>=38&&/^v0\.49\.6\.(49|[5-9]\d)$/.test(MJ.tool),'使い方 m38 · tool v0.49.6.49',[MJ.version,MJ.tool]);
+{ const MJ=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(+String(MJ.version).slice(1)>=38&&/^v0\.49\.6\.(49|[5-9]\d)$/.test(MJ.tool),'使い方 m38 · tool v0.49.6.49',[MJ.version,MJ.tool]);
   ok(/Notify 欄の外/.test(JSON.stringify(MJ))&&/要件原帳|L\/C 原文/.test(JSON.stringify(MJ)),'使い方 = B/L チェック 原帳 · 「Notify 欄の外」'); }
 console.log((fail?'❌':'✅')+' v0.49.6.49 '+pass+' PASS · '+fail+' FAIL');
 process.exit(fail?1:0);
