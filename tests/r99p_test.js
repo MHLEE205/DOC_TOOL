@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=r
 const R=require('./r99p');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','08c646e:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8'), NEW=fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99q').html(fs.readFileSync(HFILE,'utf8')), NEW=require('./r99q').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.98 (R99Q): R99Q 바뀜 되돌림 (새 시험 = r99q_test.js) */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -39,10 +39,10 @@ if(!OLDCODE){
     const P=B['doc-app:pre99O']+B['doc-app:ship99OOf']+B['doc-app:rp99P']+B['doc-core:re99P'];
     ok(!/graphMail|sendMail|mail30Create|spPut|graphFetch|stateWrite|mailDraftLog|dvWrite|\.block\s*=/.test(P),'pre99O · ship99OOf · rp99P · re99P = 보내기 · 쓰기 · 막기 0 (읽기 = ship99Load · mailSalesRow · loadAclEngine · blCarrierName 만)'); }
   else ok(false,'git 08c646e 를 읽지 못함');
-  { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), s=J(M); ok(M.version==='m74'&&M.tool==='v0.49.6.97','使い方 m74 · tool v0.49.6.97',{v:M.version,t:M.tool});
+  { const M=JSON.parse(require('./r99q').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=J(M); ok(M.version==='m74'&&M.tool==='v0.49.6.97','使い方 m74 · tool v0.49.6.97',{v:M.version,t:M.tool});
     ok(s.indexOf('船会社の SCAC だけ同じとみる')>=0&&s.indexOf('返信で送る販売先は 件名に Invoice 番号がある返信も')>=0,'使い方 9-3 = SCAC · 返信 2 곳'); ok(!HG.test(s),'使い方 한글 0');
     if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','08c646e:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99p.manual = m73 (08c646e) 그대로'); } }
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99p\.js',/.test(t)&&/\[html,'0\.49\.6\.97'\]/.test(t),'run_all = r99p · check.js 판 0.49.6.97'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99p\.js',/.test(t)&&/\[html,'0\.49\.6\.9[78]'\]/.test(t),'run_all = r99p · check.js 판 0.49.6.97'); }
 }
 
 const DOC=core(HTML), DOC0=OLD?core(OLD):null;
