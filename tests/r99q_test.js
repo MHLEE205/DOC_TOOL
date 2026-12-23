@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99q');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','da751b7:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8'), NEW=fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99r').html(fs.readFileSync(HFILE,'utf8')), NEW=require('./r99r').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.99 (R99R): R99R 바뀜 되돌림 (새 시험 = r99r_test.js) */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -34,7 +34,7 @@ if(!OLDCODE){
     ['doc-core:amendOps58','doc-core:amendApply58','doc-core:amendRows58','doc-core:blLedger96','doc-core:blChk96','doc-core:siBl96Apply','doc-core:aclLed49','doc-core:ledRun49','doc-core:fdLed51','doc-core:fdcLed51','doc-core:blkRunSi','doc-core:blkList','doc-core:lcSections','doc-core:lcSecParts64'].forEach(k=>ok(A[k]&&A[k]===B[k],k+' 글자 그대로'));
     const P=B['doc-core:amd99Q']+B['doc-core:amdLed99Q']+B['doc-core:amdChk99Q'];
     ok(!/graphMail|sendMail|mail30Create|spPut|graphFetch|stateWrite|dvWrite|siWrite|chainUpdate|fetch\(|\.block\s*=/.test(P),'amd99Q · amdLed99Q · amdChk99Q = 보내기 · 쓰기 · 막기 0'); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99r').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.99 (R99R): m76 → m75 */
   ok(MJ.version==='m75'&&MJ.tool==='v0.49.6.98','使い方 m75 (tool v0.49.6.98)', {v:MJ.version, t:MJ.tool});
   ok(J(MJ).indexOf('Amend をツールが読めない時')>=0&&J(MJ).indexOf('Amend で変わった行 — 目で確認')>=0,'使い方 = 「Amend をツールが読めない時 … △ 目で確認」 1 줄');
   ok(R.manual(MJ).version==='m74','r99q.manual = m74 로 되돌림');
