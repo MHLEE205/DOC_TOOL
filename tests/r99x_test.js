@@ -50,7 +50,7 @@ if(!OLDCODE){
   { const s=(MJ.sections||[]).find(x=>x.id==='8-3')||{}; ok(/未確認 — L\/C の要件（45A · 46A · 47A）を読み取れませんでした/.test(s.md||'')&&/もう一度依頼しても同じです/.test(s.md||''),'使い方 8-3 에 no_reqs 1 줄'); }
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m78','r99x.manual = m78 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99x\.js',/.test(t)&&/\[html,'0\.49\.6\.(102|103)'\]/.test(t),'run_all = r99x · check.js 판 0.49.6.102'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99x\.js',/.test(t)&&/\[html,'0\.49\.6\.(102|103|104)'\]/.test(t),'run_all = r99x · check.js 판 0.49.6.102'); }
   ok(typeof D.V99X==='object'&&D.V99X.NO_REQS.indexOf('{h}: 未確認 — ')===0&&!HG.test(J(D.V99X))&&D.V99X.NO_REQS.indexOf(AGAIN)<0,'V99X 글 · 한글 0 · 「もう一度依頼してください」 0');
 }
 

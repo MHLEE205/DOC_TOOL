@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99z'), ENG=require('./engine');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','af3f12a:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, NEW=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:NEW;
+const OLDCODE=!!process.env.OLDCODE, NEW=require('./r99za').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:NEW;   /* v0.49.6.104 (R99ZA): R99ZA 바뀜 먼저 되돌림 */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -43,14 +43,14 @@ if(!OLDCODE){
     { const a=A['doc-app:blCheckIv0'].split('\n'), b=Bm['doc-app:blCheckIv0'].split('\n'), add=b.filter(l=>a.indexOf(l)<0);
       ok(a.every(l=>b.indexOf(l)>=0)&&add.length===1&&/DOC\.blk44B99Z\(o\.res, lcText, L44\.length\?B\.deliveryOf\(L44\)/.test(add[0])&&/B\.fdMatch/.test(add[0]),'blCheckIv0 = 옛 줄 전부 그대로 + 44B 1 줄 (엔진 deliveryOf · fdMatch)', add); }
     ok(!/spPut|graphFetch|graphMail|dvWrite|siWrite|chainUpdate|fetch\(|localStorage/.test(Bm['doc-core:blk44B99Z']),'blk44B99Z = 쓰기 0'); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99za').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.104 (R99ZA): m81 → m80 */
   ok(MJ.version==='m80'&&MJ.tool==='v0.49.6.103','使い方 m80 (tool v0.49.6.103)', {v:MJ.version, t:MJ.tool});
   { const s6=(MJ.sections||[]).find(x=>/^6\./.test(x.title||'')||x.id==='6')||{}, s8=(MJ.sections||[]).find(x=>/^8\./.test(x.title||'')||x.id==='8')||{}; const all=J(MJ);
     ok(/Place of Delivery \(L\/C 44B\)/.test(all)&&/44B 最終仕向地がない（Place of Delivery 空欄）/.test(all),'使い方 6 장 = 44B 1 줄');
     ok(/H\.S CODE NO\. :/.test(all)&&/HS がない/.test(all),'使い方 8 장 = HS 읽기 1 줄'); }
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m79','r99z.manual = m79 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99z\.js',/.test(t)&&/\[html,'0\.49\.6\.103'\]/.test(t),'run_all = r99z · check.js 판 0.49.6.103'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99z\.js',/.test(t)&&/\[html,'0\.49\.6\.(103|104)'\]/.test(t),'run_all = r99z · check.js 판 0.49.6.103'); }
   ok(typeof D.V99Z==='object'&&!HG.test(J(Object.assign({},D.V99Z,{HS_RE:String(D.V99Z.HS_RE)}))),'V99Z 글 · 한글 0');
   ok(String(D.V99Z.HS_RE).indexOf('CODE\\s*NO')>=0&&String(D.V99Z.HS_RE).indexOf('CODE\\s*NO')<String(D.V99Z.HS_RE).indexOf('|CODE|'),'HS_RE = 긴 머리 (CODE NO.) 를 CODE 보다 앞');
 }

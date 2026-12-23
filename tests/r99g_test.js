@@ -103,7 +103,7 @@ else ok(false,'git a4f1a45 를 읽지 못함');
   ok(s.indexOf('署名を目で確認')>=0&&s.indexOf('認証を目で確認')>=0,'使い方 8 = 署名 · 原本 · 認証 한 줄');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','a4f1a45:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99g.manual = m68 (a4f1a45) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99g\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[89]|9[0-9]|100|101|102|103)'\]/.test(t),'run_all = r99g · check.js 판 0.49.6.88'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99g\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[89]|9[0-9]|100|101|102|103|104)'\]/.test(t),'run_all = r99g · check.js 판 0.49.6.88'); }
 const DOC=core(HTML);
 ok(!HG.test(JSON.stringify(DOC.V99G,(k,v)=>v instanceof RegExp?v.source:v)),'화면 글 (V99G) 한글 0 (RR 칸 이름 = \\u 로만)');
 suite(DOC,{ok, eq}); await draftSuite(HTML,{ok, eq});

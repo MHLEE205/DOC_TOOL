@@ -49,7 +49,7 @@ else ok(false,'55ae0ee 를 읽지 못함');
   ok(t.indexOf('L/C 未読取 n 契約')>=0&&t.indexOf('未確認 — L/C 未読取')>=0&&!HG.test(t),'使い方 4-1 = 새 문장 · 한글 0');
   const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','55ae0ee:manual/manual.json'],{maxBuffer:1<<26}).toString());
   eq(R.manual(MJ),M0,'r96l1.manual (m64 → m63) = 55ae0ee 의 manual.json'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49681\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[1-9]|9[0-9]|100|101|102|103)'\]/.test(t),'run_all = v49681 · check.js 판 0.49.6.81'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49681\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[1-9]|9[0-9]|100|101|102|103|104)'\]/.test(t),'run_all = v49681 · check.js 판 0.49.6.81'); }
 
 console.log('(a) lcUr96 · lcUrLine96');
 const V=DOC.V49681;
