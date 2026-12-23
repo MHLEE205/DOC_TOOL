@@ -39,7 +39,7 @@ if(!OLDCODE){
   { const M=JSON.parse(require('./r99p').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=J(M); ok(M.version==='m73'&&M.tool==='v0.49.6.96','使い方 m73 · tool v0.49.6.96',{v:M.version,t:M.tool});
     ok(s.indexOf('「船積書類送付」')>=0&&s.indexOf('送付済 日付')>=0&&s.indexOf('送付の確認ができません')>=0&&s.indexOf('送る前の確認')>=0,'使い方 9-3 = 送付済 · 送る前の確認 2 줄'); ok(!HG.test(s),'使い方 한글 0');
     if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','3d7727a:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99o.manual = m72 (3d7727a) 그대로'); } }
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99o\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[6-9]|100)'\]/.test(t),'run_all = r99o · check.js 판 0.49.6.96'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99o\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[6-9]|100|101)'\]/.test(t),'run_all = r99o · check.js 판 0.49.6.96'); }
 }
 
 const DOC=core(HTML), has=typeof DOC.shipRow99O==='function'&&typeof DOC.fdNewer99O==='function';

@@ -78,6 +78,6 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99m 로 되돌리면 v0.49.6.93 (8911a23) 와 �
 else ok(false,'git 8911a23 을 읽지 못함');
 suite(core(HTML),{ok,eq});
 if(process.env.OLDCODE&&OLD){ let f=0,p=0; const T={ok:(c,m)=>{ if(c) p++; else { f++; console.log('  옛 판 FAIL',m); } }, eq:(a,b,m)=>{ if(JSON.stringify(a)===JSON.stringify(b)) p++; else { f++; console.log('  옛 판 FAIL',m); } }}; try{ suite(core(OLD),T); }catch(e){ f++; console.log('  옛 판 예외',e.message); } console.log('옛 판 (8911a23) 으로 새 시험: FAIL '+f+' · PASS '+p); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99m\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[4-9]|100)'\]/.test(t),'run_all = r99m · check.js 판 0.49.6.94'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99m\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[4-9]|100|101)'\]/.test(t),'run_all = r99m · check.js 판 0.49.6.94'); }
 { const M=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 그대로 m72 (실제 L/C 이 꼴 0 · 6 장 OR 줄 그대로)',{v:M.version,t:M.tool}); }
 console.log((fail?'❌':'✅')+' r99m: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;

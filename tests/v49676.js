@@ -87,7 +87,7 @@ console.log('(c) 요점 · 같은 원인 전부');
   ok(MJ.version==='m61'&&MJ.tool==='v0.49.6.76','使い方 m61 · tool v0.49.6.76',{v:MJ.version,t:MJ.tool});
   ok(t.indexOf(V.SRC_V)>=0&&t.indexOf(V69.LC_NG)>=0&&!HG.test(t),'使い方 4-1 = 「L/C 原文」 줄 문구 · 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','c8726ff:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(JSON.stringify(R.manual(MJ)),JSON.stringify(M0),'r96j1.manual (m61 → m60) = c8726ff 의 manual.json'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49676\.js',/.test(t)&&/\[html,'0\.49\.6\.(7[6789]|8[0-9]|9[0-9]|100)'\]/.test(t),'run_all = v49676 · check.js 판 0.49.6.76 (v0.49.6.77 = v49677 · v0.49.6.78 = v49678)'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49676\.js',/.test(t)&&/\[html,'0\.49\.6\.(7[6789]|8[0-9]|9[0-9]|100|101)'\]/.test(t),'run_all = v49676 · check.js 판 0.49.6.76 (v0.49.6.77 = v49677 · v0.49.6.78 = v49678)'); }
 
 console.log((fail?'❌ FAIL '+fail:'✅ ALL PASS')+' ('+pass+' / '+(pass+fail)+')');
 process.exitCode=fail?1:0;

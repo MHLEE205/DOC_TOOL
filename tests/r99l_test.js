@@ -80,7 +80,7 @@ if(OLD){ ok(R.html(HTML)===OLD,'r99l 로 되돌리면 v0.49.6.92 (3003e4f) 와 �
   { const c=s=>(s.match(/FD_SEARCH:\{[^}]*\}/)||[''])[0]; ok(c(OLD)!==''&&c(OLD)===c(HTML),'FD_SEARCH 상한 (conc 2 · max 40 · 6 시간) 그대로'); } }
 else ok(false,'git 3003e4f 을 읽지 못함');
 await suite(HTML,{ok,eq});
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99l\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[3-9]|100)'\]/.test(t),'run_all = r99l · check.js 판 0.49.6.93'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99l\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[3-9]|100|101)'\]/.test(t),'run_all = r99l · check.js 판 0.49.6.93'); }
 { const M=JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))); ok(M.version==='m72'&&M.tool==='v0.49.6.91','使い方 그대로 m72 (관리자 기능 · 직원 화면 바뀜 0)',{v:M.version,t:M.tool}); }
 console.log((fail?'❌':'✅')+' r99l: PASS '+pass+' · FAIL '+fail); if(fail) process.exitCode=1;
 })();

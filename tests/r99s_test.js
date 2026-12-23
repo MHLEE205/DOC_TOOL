@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99s');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','a0ad1b4:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, NEW=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:NEW;
+const OLDCODE=!!process.env.OLDCODE, NEW=require('./r99u').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:NEW;   /* v0.49.6.101 (R99U): R99U 바뀜 되돌림 (새 시험 = r99u_test.js) */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -68,11 +68,11 @@ if(!OLDCODE){
     ['doc-core:led49','doc-core:ledChk49','doc-core:amd99Q','doc-core:amdChk99Q','doc-core:amendOps58','doc-core:amendApply58','doc-core:amendRows58','doc-core:aclLed49','doc-core:ledRun49','doc-core:blkRunSi','doc-core:blkList','doc-core:aiUnits51','doc-core:hayChk51','doc-core:siState38','doc-core:siOver64','doc-core:lcSections'].forEach(k=>ok(A[k]&&A[k]===B[k],k+' 글자 그대로'));
     const P=['amdMark99S','amdSiChk99S','amdSi99S','amdFd99S'].map(n=>B['doc-core:'+n]).join('');
     ok(!/graphMail|sendMail|mail30Create|spPut|graphFetch|stateWrite|dvWrite|siWrite|chainUpdate|fetch\(|\.block\s*=|o\[[a-z]+\]\s*=/.test(P),'새 함수 = 보내기 · 쓰기 · 막기 · S/I 값 넣기 0'); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99u').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.101 (R99U): m78 → m77 */
   ok(MJ.version==='m77'&&MJ.tool==='v0.49.6.100','使い方 m77 (tool v0.49.6.100)', {v:MJ.version, t:MJ.tool});
   ok(J(MJ).indexOf('そのような Amend の行は S/I の推薦にも入れません')>=0&&!HG.test(J(MJ)),'使い方 4-1 = 「S/I の推薦にも入れません」 1 줄 · 한글 0');
   ok(R.manual(MJ).version==='m76','r99s.manual = m76 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99s\.js',/.test(t)&&/\[html,'0\.49\.6\.100'\]/.test(t),'run_all = r99s · check.js 판 0.49.6.100'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99s\.js',/.test(t)&&/\[html,'0\.49\.6\.(100|101)'\]/.test(t),'run_all = r99s · check.js 판 0.49.6.100'); }
   if(D0){ ALL.forEach(([nm,raw])=>{ [false,true].forEach(ag=>eq(J(D.led49(raw,{lcNo:LCNO, agent:ag})), J(D0.led49(raw,{lcNo:LCNO, agent:ag})), 'led49 = R99Q 와 같음 ('+nm+(ag?' · agent':'')+')'));
       eq(J([D.amd99Q(raw,'46A'),D.amd99Q(raw,'47A')]), J([D0.amd99Q(raw,'46A'),D0.amd99Q(raw,'47A')]), 'amd99Q = R99Q 와 같음 ('+nm+')');
       const U=D.led49(raw,{lcNo:LCNO}); ['11/TST-AAAA','22/TST-BBBB'].forEach(n=>eq(J(U.map(u=>D.ledChk49(u,{all:BLT(n), ntf:null}))), J(D0.led49(raw,{lcNo:LCNO}).map(u=>D0.ledChk49(u,{all:BLT(n), ntf:null}))), 'ledChk49 = R99Q 와 같음 ('+nm+' · '+n+')'));
