@@ -84,7 +84,7 @@ else ok(false,'git 19959df 를 읽지 못함');
   ok(s.indexOf('S/I 照合（COMPASS の S/I の品名など）にも 同じ △')>=0&&s.indexOf('FD の Invoice · P/L の字に番号はあるのに')>=0&&s.indexOf('D-03 の Invoice · Packing List に番号はあるのに')>=0,'使い方 6 (原本 · S/I) · 8 (FD) · 8-2 (生成直後) 한 줄씩');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','19959df:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99h.manual = m69 (19959df) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99h\.js',/.test(t)&&/\[html,'0\.49\.6\.(89|9[0-9]|100|101|102|103|104|105)'\]/.test(t),'run_all = r99h · check.js 판 0.49.6.89'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99h\.js',/.test(t)&&(V=>V.ge(V.runAll(t),'0.49.6.89'))(require('./ver')),'run_all = r99h · check.js 판 0.49.6.89'); }
 const DOC=core(HTML);
 ok(!HG.test(JSON.stringify(DOC.V99H,(k,v)=>v instanceof RegExp?v.source:v)),'화면 글 (V99H) 한글 0');
 suite(DOC,{ok, eq});

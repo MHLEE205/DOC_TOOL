@@ -14,7 +14,7 @@ const X0=o=>Object.assign({iv:'NAA2699-01', country:'VIETNAM', term:'CIF', pay:'
 const go=(x,now)=>{ x=X0(Object.assign({},x,{now})); const S=DOC.todoSignals(x), r=DOC.todoRow(x,S,now,null); if(r){ r.group=DOC.todoGroup(r,now); r.when=DOC.whenLabel(r,now); } return {S,r}; };
 (async()=>{
 console.log('버전');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:2[456789]|(?:3[0-9]|40|41|42|43|44|45|46|47|48|49)(?:\.\d+){0,2})<\/title>/.test(HTML)&&/version:'0\.(?:2[456789]|(?:3[0-9]|40|41|42|43|44|45|46|47|48|49)(?:\.\d+){0,2})'/.test(HTML)&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.24 · 푸터');
+ok((V=>V.ge(V.title(HTML),'0.24'))(require('./ver'))&&(V=>V.ge(V.cfg(HTML),'0.24'))(require('./ver'))&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.24 · 푸터');
 ok(/const ACL_ENGINE = \{commit:'(cedc44849b025aef88f78de71552ae7c65cf391f|249317df8aaa5b48b63b75c59570168a57f9a923|fa726b1801d6d030e11718b49c40e9ea367c01cd|f403abf8a913e6bf0a036cefe4e795536d0503d4|5d60da2d3ea5a4e982a4a29309f2992b8734d1d1|d91ed69d67901842f5fff43d1c25774791f6051c|cf5dd313d1728706ca55b6168b0231c00b5cf4c6|a09478da02ab522a8be4ddbea3ba66e20ee5765e|d96a4edf6adad711af9c9505bf616f93774b6b05|b4ae718c74a6669dfe0af9378f0d699f44fc9d9b|6b59dabb40a424da8d1166a8fb7ad5333d5e3ee9)'.*ver:'0\.(?:2[1-9]|3[01])'\}/.test(HTML),'엔진 = CONTRACT_SEND cedc448 (acl v0.21) · v0.27 = 249317d (acl v0.22)');
 
 console.log('N15 Deposit 依頼 기한 = 通関依頼済 + 1 영업일');

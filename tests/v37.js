@@ -7,7 +7,7 @@ const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/s
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:3[789]|40|41|42|43|44|45|46|47|48|49)(?:\.\d+){0,2}<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:3[789]|40|41|42|43|44|45|46|47|48|49)(?:\.\d+){0,2}'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.37 · 푸터');
+ok((V=>V.ge(V.title(HTML),'0.37'))(require('./ver'))&&(V=>(HTML.match(/version:'[\d.]+'/g)||[]).filter(x=>V.ge(x.slice(9,-1),'0.37')).length===1)(require('./ver'))&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.37 · 푸터');
 
 /* 가짜 L/C (통지서 인쇄 모양) */
 const LC=o=>[' DOCUMENTARY CREDIT NUMBER     :20  TESTLC0001',' APPLICANT                     :50',' SAMPLE BUYER CO., LTD.',' 1 TEST ROAD, SAMPLE DISTRICT','  SAMPLE CITY, VIETNAM',' DRAFTS AT ...                 :42C',
@@ -60,7 +60,7 @@ if(old){ const H48=require('./r48').html(HTML);   /* v0.49.6.8 (R48): siWrite0 �
   ['MAIL30','ACL_MAIL','MAIL19'].forEach(k=>{ /* v0.40: 括弧単位でその表だけ (v31 · v32 と同じ) */ const obj=S=>{ const i=S.indexOf('const '+k+' = {'); if(i<0) return ''; let d=0; for(let p=S.indexOf('{',i);p<S.length;p++){ if(S[p]==='{') d++; else if(S[p]==='}'&&!--d) return S.slice(i,p+1); } return ''; }; const x=obj(require('./r96v').html(HTML)), y=obj(old);   /* v0.49.6.60 (R96V): MAIL19.DEPO 添付 (DOC DRAFT 이름) 만 되돌려 비교 */ ok(x&&x===y,'문구 '+k+' 같음'); }); }
 
 console.log('a1 엔진 v0.13 (커밋 고정 · sha256)');
-const m=HTML.match(/const A1_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'0\.1[3456789]'\}/); ok(!!m,'A1_ENGINE = v0.13 이상 (v0.38 = v0.14 · v0.49.6.80 = v0.16 · v0.49.6.82 = v0.17 · v0.49.6.83 = v0.18 · v0.49.6.105 = v0.19) · 40 자리 커밋 · sha256');
+const m=HTML.match(/const A1_ENGINE = \{commit:'([0-9a-f]{40})', sha256:'([0-9a-f]{64})', ver:'([\d.]+)'\}/); ok(!!m&&require('./ver').ge(m[3],'0.13'),'A1_ENGINE = v0.13 이상 (v0.38 = v0.14 · v0.49.6.80 = v0.16 · v0.49.6.82 = v0.17 · v0.49.6.83 = v0.18 · v0.49.6.105 = v0.19) · 40 자리 커밋 · sha256');
 let ENG=null; const repo=process.env.ACL_REPO||path.join(__dirname,'../../CONTRACT_SEND');
 if(m){ try{ ENG=cp.execFileSync('git',['-C',repo,'show',m[1]+':a1_bench.html'],{maxBuffer:1<<27}); }catch(e){} }
 if(ENG){ ok(crypto.createHash('sha256').update(ENG).digest('hex')===m[2],'sha256 = 커밋의 a1_bench.html'); const T=ENG.toString('utf8');

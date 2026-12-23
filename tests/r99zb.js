@@ -16,7 +16,7 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.104', date:'2026-12-23',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r99ze').html(String(h));   /* v0.49.6.106 (R99ZE): R99ZE 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 const manual = m => m;   /* 使い方 바뀜 0 (m81 그대로) */
 module.exports = {PAIRS, html, manual};
 if(require.main===module) require('./r99zb_test');

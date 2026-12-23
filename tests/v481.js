@@ -9,7 +9,7 @@ const X=require('./fake');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 
 console.log('버전 · 푸터');
-ok(/<title>LEENAI D-00 書類ツール v0\.(?:48\.[1-9]\d*|49(?:\.\d+){1,2})<\/title>/.test(HTML)&&(HTML.match(/version:'0\.(?:48\.[1-9]\d*|49(?:\.\d+){1,2})'/g)||[]).length===1&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.1 이상 (title · CFG 1 곳) · 푸터 (v0.48.2 = v482.js)');
+ok((V=>V.ge(V.title(HTML),'0.48.1'))(require('./ver'))&&(V=>(HTML.match(/version:'[\d.]+'/g)||[]).filter(x=>V.ge(x.slice(9,-1),'0.48.1')).length===1)(require('./ver'))&&/✦ Powered by LEENAI Automation System/.test(HTML),'버전 0.48.1 이상 (title · CFG 1 곳) · 푸터 (v0.48.2 = v482.js)');
 
 console.log('쓰기 함수 문자 대조 (v0.48 06cabc6 ↔ v0.48.1)');
 let old=''; try{ old=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','06cabc6:index.html'],{maxBuffer:1<<26}).toString(); }catch(e){}

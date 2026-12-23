@@ -7,7 +7,7 @@
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto'),vm=require('vm'),acorn=require('acorn');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','8d3e6f6:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99ze').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.106 (R99ZE): R99ZE 바뀜 먼저 되돌림 */
 const R=require('./r99zb');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -28,7 +28,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.
   const keys=ka.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
 { const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq(R.manual(M),M,'使い方 바뀜 0 (r99zb.manual = 그대로)');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','8d3e6f6:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(M,M0,'manual.json = 8d3e6f6 과 같음 (화면 문구 바뀜 0)'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99zb\.js',/.test(t)&&/\[html,'0\.49\.6\.105'\]/.test(t),'run_all = r99zb · check.js 판 0.49.6.105'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99zb\.js',/.test(t)&&(V=>V.ge(V.runAll(t),'0.49.6.105'))(require('./ver')),'run_all = r99zb · check.js 판 0.49.6.105'); }
 
 console.log('(a) 엔진 고정 A1_ENGINE = a1_bench v0.19');
 const pin=k=>{ const m=HTML.match(new RegExp('const '+k+' = \\{commit:\'([0-9a-f]{40})\', sha256:\'([0-9a-f]{64})\', ver:\'([\\d.]+)\'\\}')); return m?{commit:m[1],sha256:m[2],ver:m[3]}:null; };

@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.105']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.106']],
+  ['r99ze.js','v0.49.6.106 — R99ZE (ミツナリ M-241 · #52): 版だけ (title · CFG) · 試験の 「〜以降の版」 を数で比べる (tests/ver.js · v49647 の D-03 版 4.23 以降 = 4.30 · 4.31 も通る · 前の試験の 0.49.6.(…) の並べ書き → 数) · 関数 0 · 書き込み関数 0 · 使い方 m81 のまま (画面の字 0)'],
   ['r99zb.js','v0.49.6.105 — R99ZB (ミツナリ M-235 · #52): S/I 推薦エンジン a1_bench v0.19 固定 (CONTRACT_SEND 0e3826b · L/C の HS の見出し = HS_PRE · lcHsList と同じ範囲 (H.S CODE NO. · HS CODE NUMBER · H.S. CODE:) · 前の規則で読めた L/C = v0.18 と同じ答え) · 書き込み関数 0 · 使い方 m81 のまま (画面の字 0)'],
   ['r99za.js','v0.49.6.104 — R99ZA (ミツナリ M-231 · REQ-60 M-230 はエンジン側): L/C の欄 = SWIFT Viewer の印刷 「Port of Discharge/Airport of :44F: 値」 も読む (前の形の L/C の欄 = バイト同じ) · L/C 本文の HS = 「H.S CODE NO. :」 「HS CODE NUMBER」 も読む (lcHsList · HS_PRE と同じ見出し · 桁そのまま) · 書き込み関数 0 · 使い方 m81'],
   ['r99z.js','v0.49.6.103 — R99Z (直接の依頼 REQ-59 · ミツナリ M-225 · M-226): FD チェック HS の番号 = 「H.S CODE NO. :」 「HS CODE NUMBER」 も読む (HS_PRE と同じ見出し · 桁の照合そのまま) · 折れた 「CODE NO.」 · 主 B/L チェック L/C 44B ↔ Place of Delivery 欄 (空欄 · 違う = ✗ · Maersk = 相違の表示だけ · 読めない = ？ · 44B なし = 行なし) · 書き込み関数 0'],

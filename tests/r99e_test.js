@@ -86,7 +86,7 @@ else ok(false,'git 543fe0b 를 읽지 못함');
   ok(s.indexOf('L/C の OR の n 番目と一致')>=0&&s.indexOf('書類間で番号が違います（S/I = 2 番目 · B/L = 1 番目）— 目で確認')>=0,'使い方 6 = OR の番号の一行');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','543fe0b:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99e.manual = m66 (543fe0b) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99e\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[6789]|9[0-9]|100|101|102|103|104|105)'\]/.test(t),'run_all = r99e · check.js 판 0.49.6.86'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99e\.js',/.test(t)&&(V=>V.ge(V.runAll(t),'0.49.6.86'))(require('./ver')),'run_all = r99e · check.js 판 0.49.6.86'); }
 const DOC=core(HTML), D0=OLD?core(OLD):null;
 ok(!HG.test(JSON.stringify(DOC.V99E)),'화면 글 (V99E) 한글 0');
 suite(DOC,{ok, eq});

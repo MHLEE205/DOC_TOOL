@@ -28,7 +28,9 @@ ok(!HG.test(fnSrc(HTML,'pickIvSi'))&&!HG.test(R.PAIRS.map(p=>p[0]).join('\n')),'
 
 console.log('(a) pickIvSi = D-03 d03aPickIvSi');
 const D03F=path.join(__dirname,'../../Shipping_Document/index.html'), D03=fs.existsSync(D03F)?fs.readFileSync(D03F,'utf8'):'';
-ok(/version:'4\.2[3-9]'/.test(D03),'D-03 v4.23 뒤 (같은 PC 의 레포)',D03.match(/version:'[\d.]+'/));
+{ const V=require('./ver'), dv=(D03.match(/version:'([\d.]+)'/)||[])[1];   /* v0.49.6.106 (R99ZE · M-241): 판 「이상」 = 숫자 비교 (4.2[3-9] 정규식이 4.30 을 못 받던 것) */
+  ok(V.ge(dv,'4.23'),'D-03 v4.23 뒤 (같은 PC 의 레포)',D03.match(/version:'[\d.]+'/));
+  eq(['4.23','4.29','4.30','4.31','4.100','4.22','3.99','5.0','4.2','x'].map(v=>V.ge(v,'4.23')),[true,true,true,true,true,false,false,true,false,false],'판 비교 표 (4.23 · 4.29 · 4.30 · 4.31 · 4.100 · 5.0 = ok · 4.22 · 3.99 · 4.2 · 글 = 아님)'); }
 const d03=(()=>{ if(!D03) return null; const pick=n=>{ const m=D03.match(new RegExp('const '+n+'=[^\\n]*')); return m?m[0]:''; };
   return new Function(pick('D03A_INT')+'\n'+pick('D03A_BANK')+'\n'+fnSrc(D03,'d03aNorm')+'\n'+fnSrc(D03,'d03aCompany')+'\n'+fnSrc(D03,'d03aHasXx')+'\n'+fnSrc(D03,'d03aPickIvSi')+'\nreturn d03aPickIvSi;')(); })();
 const si=(no,ntf,cons,po)=>({crcf9_sino:no, crcf9_notify_party:ntf||'EXAMPLE PAPER CO., LTD.', crcf9_consignee:cons||'TO THE ORDER OF EXAMPLE TEST BANK', crcf9_po_vo:po||'PO-TEST-001'});

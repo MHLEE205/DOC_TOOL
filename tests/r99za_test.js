@@ -59,7 +59,7 @@ if(!OLDCODE){
   ok(/SWIFT Viewer の印刷の L\/C/.test(J(MJ))&&/H\.S CODE NO\. :/.test(J(MJ)),'使い方 6 장 = Viewer 꼴 · L/C HS 1 줄');
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m80','r99za.manual = m80 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99za\.js',/.test(t)&&/\[html,'0\.49\.6\.10[45]'\]/.test(t),'run_all = r99za · check.js 판 0.49.6.104'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99za\.js',/.test(t)&&(V=>V.ge(V.runAll(t),'0.49.6.104'))(require('./ver')),'run_all = r99za · check.js 판 0.49.6.104'); }
   ok(typeof D.V99ZA==='object'&&!HG.test(J(Object.keys(D.V99ZA).map(k=>String(D.V99ZA[k])))),'V99ZA 글 · 한글 0');
 }
 

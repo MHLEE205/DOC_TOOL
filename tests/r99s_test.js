@@ -72,7 +72,7 @@ if(!OLDCODE){
   ok(MJ.version==='m77'&&MJ.tool==='v0.49.6.100','使い方 m77 (tool v0.49.6.100)', {v:MJ.version, t:MJ.tool});
   ok(J(MJ).indexOf('そのような Amend の行は S/I の推薦にも入れません')>=0&&!HG.test(J(MJ)),'使い方 4-1 = 「S/I の推薦にも入れません」 1 줄 · 한글 0');
   ok(R.manual(MJ).version==='m76','r99s.manual = m76 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99s\.js',/.test(t)&&/\[html,'0\.49\.6\.(100|101|102|103|104|105)'\]/.test(t),'run_all = r99s · check.js 판 0.49.6.100'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99s\.js',/.test(t)&&(V=>V.ge(V.runAll(t),'0.49.6.100'))(require('./ver')),'run_all = r99s · check.js 판 0.49.6.100'); }
   if(D0){ ALL.forEach(([nm,raw])=>{ [false,true].forEach(ag=>eq(J(D.led49(raw,{lcNo:LCNO, agent:ag})), J(D0.led49(raw,{lcNo:LCNO, agent:ag})), 'led49 = R99Q 와 같음 ('+nm+(ag?' · agent':'')+')'));
       eq(J([D.amd99Q(raw,'46A'),D.amd99Q(raw,'47A')]), J([D0.amd99Q(raw,'46A'),D0.amd99Q(raw,'47A')]), 'amd99Q = R99Q 와 같음 ('+nm+')');
       const U=D.led49(raw,{lcNo:LCNO}); ['11/TST-AAAA','22/TST-BBBB'].forEach(n=>eq(J(U.map(u=>D.ledChk49(u,{all:BLT(n), ntf:null}))), J(D0.led49(raw,{lcNo:LCNO}).map(u=>D0.ledChk49(u,{all:BLT(n), ntf:null}))), 'ledChk49 = R99Q 와 같음 ('+nm+' · '+n+')'));
