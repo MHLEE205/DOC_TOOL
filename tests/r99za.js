@@ -28,7 +28,7 @@ const PAIRS = [
   "  return {/* v0.49.6.103 */ V99Z,"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r99zb').html(String(h));   /* v0.49.6.105 (R99ZB): R99ZB 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m81 (tool v0.49.6.104) → m80 (v0.49.6.103 cf95183 의 manual.json 그대로) */
 const manual = m => { const cp=require('child_process'), path=require('path'), raw=()=>cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','cf95183:manual/manual.json'],{maxBuffer:1<<26}).toString();
   if(typeof m==='string'){ let v=''; try{ v=JSON.parse(m).version; }catch(e){} return v==='m81'?raw():m; }   /* 옛 시험이 글 그대로 읽을 때 */

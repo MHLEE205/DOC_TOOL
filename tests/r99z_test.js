@@ -50,7 +50,7 @@ if(!OLDCODE){
     ok(/H\.S CODE NO\. :/.test(all)&&/HS がない/.test(all),'使い方 8 장 = HS 읽기 1 줄'); }
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m79','r99z.manual = m79 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99z\.js',/.test(t)&&/\[html,'0\.49\.6\.(103|104)'\]/.test(t),'run_all = r99z · check.js 판 0.49.6.103'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99z\.js',/.test(t)&&/\[html,'0\.49\.6\.(103|104|105)'\]/.test(t),'run_all = r99z · check.js 판 0.49.6.103'); }
   ok(typeof D.V99Z==='object'&&!HG.test(J(Object.assign({},D.V99Z,{HS_RE:String(D.V99Z.HS_RE)}))),'V99Z 글 · 한글 0');
   ok(String(D.V99Z.HS_RE).indexOf('CODE\\s*NO')>=0&&String(D.V99Z.HS_RE).indexOf('CODE\\s*NO')<String(D.V99Z.HS_RE).indexOf('|CODE|'),'HS_RE = 긴 머리 (CODE NO.) 를 CODE 보다 앞');
 }

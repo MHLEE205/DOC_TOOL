@@ -49,7 +49,7 @@ if(!OLDCODE){
   ok(MJ.version==='m78'&&MJ.tool==='v0.49.6.101','使い方 m78 (tool v0.49.6.101 · 바꿀 문장 없음 = 판 숫자만)', {v:MJ.version, t:MJ.tool});
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m77','r99u.manual = m77 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99u\.js',/.test(t)&&/\[html,'0\.49\.6\.(101|102|103|104)'\]/.test(t),'run_all = r99u · check.js 판 0.49.6.101'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99u\.js',/.test(t)&&/\[html,'0\.49\.6\.(101|102|103|104|105)'\]/.test(t),'run_all = r99u · check.js 판 0.49.6.101'); }
   ok(typeof D.V99U==='object'&&D.V99U.WB==='ACL 原文 Way Bill 欄 = 1 · 原本 1 → SWB'&&!HG.test(J(D.V99U)),'V99U 글 · 한글 0');
 }
 

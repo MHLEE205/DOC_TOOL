@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99za');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','cf95183:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, NEW=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:NEW;
+const OLDCODE=!!process.env.OLDCODE, NEW=require('./r99zb').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:NEW;   /* v0.49.6.105 (R99ZB): R99ZB 바뀜 먼저 되돌림 */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -55,11 +55,11 @@ if(!OLDCODE){
     ['doc-core:lcSecParts64','doc-core:lcPodCands37','doc-core:siHs38','doc-core:hsStrict','doc-core:hsFmt','doc-core:fdcCross','doc-core:blk44B99Z','doc-core:amendOps58','doc-core:amendApply58'].forEach(k=>ok(A[k]&&A[k]===Bm[k],k+' 글자 그대로'));
     ok(!/spPut|graphFetch|graphMail|dvWrite|siWrite|chainUpdate|fetch\(|localStorage/.test(Bm['doc-core:lcView99ZA']),'lcView99ZA = 쓰기 0'); }
   const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
-  ok(MJ.version==='m81'&&MJ.tool==='v0.49.6.104','使い方 m81 (tool v0.49.6.104)', {v:MJ.version, t:MJ.tool});
+  ok(MJ.version==='m81'&&MJ.tool==='v0.49.6.104','使い方 m81 (tool v0.49.6.104|49.6.105)', {v:MJ.version, t:MJ.tool});
   ok(/SWIFT Viewer の印刷の L\/C/.test(J(MJ))&&/H\.S CODE NO\. :/.test(J(MJ)),'使い方 6 장 = Viewer 꼴 · L/C HS 1 줄');
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m80','r99za.manual = m80 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99za\.js',/.test(t)&&/\[html,'0\.49\.6\.104'\]/.test(t),'run_all = r99za · check.js 판 0.49.6.104'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99za\.js',/.test(t)&&/\[html,'0\.49\.6\.10[45]'\]/.test(t),'run_all = r99za · check.js 판 0.49.6.104'); }
   ok(typeof D.V99ZA==='object'&&!HG.test(J(Object.keys(D.V99ZA).map(k=>String(D.V99ZA[k])))),'V99ZA 글 · 한글 0');
 }
 
