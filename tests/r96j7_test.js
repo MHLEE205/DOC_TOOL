@@ -32,7 +32,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.
   ok(s.indexOf('本文 の空白は書いたとおりに下書きへ入ります')>=0,'使い方 9 章에 한 줄 (本文 の空白は書いたとおりに下書きへ入ります)');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','9171250:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r96j7.manual = m64 (9171250) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r96j7\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[456789]|9[0-9]|100|101|102)'\]/.test(t),'run_all = r96j7 · check.js 판 0.49.6.84'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r96j7\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[456789]|9[0-9]|100|101|102|103)'\]/.test(t),'run_all = r96j7 · check.js 판 0.49.6.84'); }
 
 const DOC=core(HTML), D0=OLD?core(OLD):null;
 /* HTML 렌더 규칙 (white-space: normal) 흉내 — <br> = 줄 · 태그 뺌 · 줄마다 반각 공백 · 탭 줄은 1 개로 접고 줄 머리 · 끝은 지움 · &nbsp; = 공백 (안 접힘) */

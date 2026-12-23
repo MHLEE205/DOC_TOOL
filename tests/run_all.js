@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.102']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.103']],
+  ['r99z.js','v0.49.6.103 — R99Z (直接の依頼 REQ-59 · ミツナリ M-225 · M-226): FD チェック HS の番号 = 「H.S CODE NO. :」 「HS CODE NUMBER」 も読む (HS_PRE と同じ見出し · 桁の照合そのまま) · 折れた 「CODE NO.」 · 主 B/L チェック L/C 44B ↔ Place of Delivery 欄 (空欄 · 違う = ✗ · Maersk = 相違の表示だけ · 読めない = ？ · 44B なし = 行なし) · 書き込み関数 0'],
   ['r99x.js','v0.49.6.102 — R99X (ミツナリ M-223 · M-221): ミツナリ確認 · S/I 確認 の L/C の要件 0 (エンジン no_reqs) = 赤 「未確認 — L/C の要件（45A · 46A · 47A）を読み取れませんでした — L/C 原文と書類を目で確認（もう一度依頼しても同じです）」 · no_lc · ほかのエラー · 判定 · 下書き前 = 今までどおり · 書き込み関数 0'],
   ['r99u.js','v0.49.6.101 — R99U (REQ-58 · ミツナリ M-216): ACL (NACCS) の 「Way Bill」 欄 = 1 · 原本 1 → B/L の形 SWB (acl_bench WB_TYPES 1·1) · 欄の名前の字だけでは読まない · 照合の行に 「ACL 原文 Way Bill 欄 = 1」 · Way Bill 空 · 原本 3 · 組合せが合わない = 今までどおり · 書き込み関数 0'],
   ['r99s.js','v0.49.6.100 — R99S (ミツナリ M-212 · M-210): 読めない Amend (46B · 47B) の /DELETE/ · /ADD/ の行 = S/I 推薦に入れない (欄は 不明 「Amend で変わった行 — 目で確認」) · S/I 生成直後 △ · FD の B/L だけでない単位 (IV · PL · 証明 · ALL DOCUMENTS) △ · 読めた Amend · Amend なし = 今までどおり · 書き込み関数 0'],

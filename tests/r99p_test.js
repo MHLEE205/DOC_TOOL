@@ -42,7 +42,7 @@ if(!OLDCODE){
   { const M=JSON.parse(require('./r99q').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), s=J(M); ok(M.version==='m74'&&M.tool==='v0.49.6.97','使い方 m74 · tool v0.49.6.97',{v:M.version,t:M.tool});
     ok(s.indexOf('船会社の SCAC だけ同じとみる')>=0&&s.indexOf('返信で送る販売先は 件名に Invoice 番号がある返信も')>=0,'使い方 9-3 = SCAC · 返信 2 곳'); ok(!HG.test(s),'使い方 한글 0');
     if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','08c646e:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99p.manual = m73 (08c646e) 그대로'); } }
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99p\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[7-9]|100|101|102)'\]/.test(t),'run_all = r99p · check.js 판 0.49.6.97'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99p\.js',/.test(t)&&/\[html,'0\.49\.6\.(9[7-9]|100|101|102|103)'\]/.test(t),'run_all = r99p · check.js 판 0.49.6.97'); }
 }
 
 const DOC=core(HTML), DOC0=OLD?core(OLD):null;

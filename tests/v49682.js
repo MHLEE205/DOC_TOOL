@@ -31,7 +31,7 @@ if(OLD){ const H=M=>{ const o={}; Object.keys(M).forEach(k=>{ o[k]=crypto.create
   ok(wf.length>=25&&wf.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로 ('+wf.length+')',wf.filter(k=>A[k]!==B[k]));
   ['doc-core:lcBody55','doc-core:lcSpan','doc-core:reqNoteCheck','doc-app:siLineApply71','doc-app:siLcCtx','doc-app:lcTextOf','doc-core:blkRunSi'].forEach(k=>ok(A[k]&&A[k]===B[k],k+' 글자 그대로')); }
 { const MJ=require('./r96j7').manual(JSON.parse(require('./r99o').manual(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))));   /* v0.49.6.84 (R96J7): m65 → m64 */ eq([MJ.version,MJ.tool],['m64','v0.49.6.81'],'使い方 바뀜 0 (m64 · 화면 문구 바뀜 0)'); eq(R.manual(MJ),MJ,'r96j5.manual = 그대로'); }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49682\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[2-9]|9[0-9]|100|101|102)'\]/.test(t),'run_all = v49682 · check.js 판 0.49.6.82'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['v49682\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[2-9]|9[0-9]|100|101|102|103)'\]/.test(t),'run_all = v49682 · check.js 판 0.49.6.82'); }
 
 console.log('(a) siLines71 = L/C 본문만');
 const HEAD='\ufeff【LC 판독 결과 — 0 복원 후 · HEX→# 정규화 0곳 · 전문 700(1/1)】\nLC 번호: TESTLC00001 / 발행은행 키: BIC:TESTBKXX (700:INPUT HEADER)\n:20: DOCUMENTARY CREDIT NUMBER = TESTLC00001\n:47A: ADDITIONAL CONDITIONS = HEAD ONLY RESTATED CLAUSE EXAMPLE\n\n'+'='.repeat(60)+'\n';

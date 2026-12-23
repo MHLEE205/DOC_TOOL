@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99x');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','5386284:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, NEW=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:NEW;
+const OLDCODE=!!process.env.OLDCODE, NEW=require('./r99z').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:NEW;
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -45,12 +45,12 @@ if(!OLDCODE){
     [['doc-core:psState'],['doc-core:scState']].forEach(([k])=>{ const a=A[k].split('\n'), b=B[k].split('\n'), add=b.filter(l=>a.indexOf(l)<0);
       ok(a.every(l=>b.indexOf(l)>=0)&&add.length===1&&/res\.error==='no_reqs'&&!\(res\.items\|\|\[\]\)\.length\) return \{st:'err', line:V99X\.NO_REQS/.test(add[0]),k+' = 옛 줄 전부 글자 그대로 + no_reqs 1 줄', add);
       const i=b.findIndex(l=>/res\.error==='no_lc'/.test(l)); ok(i>=0&&/no_reqs/.test(b[i+1]||''),k+' no_reqs 줄 = no_lc 줄 바로 뒤'); }); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99z').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.103 (R99Z): m80 → m79 */
   ok(MJ.version==='m79'&&MJ.tool==='v0.49.6.102','使い方 m79 (tool v0.49.6.102)', {v:MJ.version, t:MJ.tool});
   { const s=(MJ.sections||[]).find(x=>x.id==='8-3')||{}; ok(/未確認 — L\/C の要件（45A · 46A · 47A）を読み取れませんでした/.test(s.md||'')&&/もう一度依頼しても同じです/.test(s.md||''),'使い方 8-3 에 no_reqs 1 줄'); }
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m78','r99x.manual = m78 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99x\.js',/.test(t)&&/\[html,'0\.49\.6\.102'\]/.test(t),'run_all = r99x · check.js 판 0.49.6.102'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99x\.js',/.test(t)&&/\[html,'0\.49\.6\.(102|103)'\]/.test(t),'run_all = r99x · check.js 판 0.49.6.102'); }
   ok(typeof D.V99X==='object'&&D.V99X.NO_REQS.indexOf('{h}: 未確認 — ')===0&&!HG.test(J(D.V99X))&&D.V99X.NO_REQS.indexOf(AGAIN)<0,'V99X 글 · 한글 0 · 「もう一度依頼してください」 0');
 }
 

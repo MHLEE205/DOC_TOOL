@@ -35,7 +35,7 @@ if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ch=Object.keys(A).filter(k=>B[k]!==u
   ok(s.indexOf('船積書類送付（販売先ごとの形）')>=0&&s.indexOf('PHOTO リンクは今まで通り 自分で貼ってください')>=0,'使い方 9-3 船積書類送付 (販売先ごとの形)');
   ok(!HG.test(s),'使い方 한글 0');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','4317c60:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(R.manual(M),M0,'r99a1.manual = m65 (4317c60) 그대로'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99a1\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[56789]|9[0-9]|100|101|102)'\]/.test(t),'run_all = r99a1 · check.js 판 0.49.6.85'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99a1\.js',/.test(t)&&/\[html,'0\.49\.6\.(8[56789]|9[0-9]|100|101|102|103)'\]/.test(t),'run_all = r99a1 · check.js 판 0.49.6.85'); }
 
 const DOC=core(HTML), D0=OLD?core(OLD):null, V=DOC.V99A;
 const F=(iv,names)=>names.map((n,i)=>({id:iv+'-'+i, name:n, size:1000, lastModified:'2026-12-1'+(i%9)+'T00:00:00Z'}));
