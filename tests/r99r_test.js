@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99r');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','2d6a5c7:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, NEW=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:NEW;
+const OLDCODE=!!process.env.OLDCODE, NEW=require('./r99s').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:NEW;   /* v0.49.6.100 (R99S): R99S 바뀜 되돌림 (새 시험 = r99s_test.js) */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -32,12 +32,12 @@ if(!OLDCODE){
     ['doc-app:rr99Check','doc-app:rr99Bl','doc-core:rr99G','doc-core:rrShipDate99G','doc-core:blOb99G','doc-app:mailDraftModal','doc-app:pre99O','doc-app:ship99Pick','doc-app:mail30Auto','doc-app:mailDraftLog','doc-app:mail30Create'].forEach(k=>ok(A[k]&&A[k]===B[k],k+' 글자 그대로'));
     const P=B['doc-core:eye99R']+B['doc-app:eye99RHtml']+B['doc-app:eye99RBind'];
     ok(!/graphMail|sendMail|mail30Create|spPut|graphFetch|stateWrite|dvWrite|siWrite|chainUpdate|fetch\(|localStorage|\.block\s*=/.test(P),'eye99R · eye99RHtml · eye99RBind = 보내기 · 쓰기 · 저장 · 막기 바꿈 0 (누른 것은 화면 안에서만)'); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99s').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.100 (R99S): m77 → m76 */
   ok(MJ.version==='m76'&&MJ.tool==='v0.49.6.99','使い方 m76 (tool v0.49.6.99)', {v:MJ.version, t:MJ.tool});
   ok(J(MJ).indexOf('目で確認しました（RR と B/L の日付を見比べました）」を押すまで')>=0,'使い方 = 「目で確認しました」 を押すまで 下書き 단추 1 줄');
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m75','r99r.manual = m75 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99r\.js',/.test(t)&&/\[html,'0\.49\.6\.99'\]/.test(t),'run_all = r99r · check.js 판 0.49.6.99'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99r\.js',/.test(t)&&/\[html,'0\.49\.6\.(99|100)'\]/.test(t),'run_all = r99r · check.js 판 0.49.6.99'); }
 }
 
 /* (가) eye99R */
