@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const R=require('./r99u');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','9ce74d1:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, NEW=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:NEW;
+const OLDCODE=!!process.env.OLDCODE, NEW=require('./r99x').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:NEW;   /* v0.49.6.102 (R99X): R99X 바뀜 되돌림 (새 시험 = r99x_test.js) */
 let pass=0,fail=0; const J=JSON.stringify; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':J(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(J(a)===J(b),m,{got:a,want:b});
 const HG=/[ᄀ-ᇿ㄰-㆏가-힯]/;
@@ -45,11 +45,11 @@ if(!OLDCODE){
     const P=B['doc-core:aclWb99U']+B['doc-core:aclWbNote99U'];
     ok(!/spPut|graphFetch|graphMail|dvWrite|siWrite|chainUpdate|fetch\(|localStorage|verdict|kinds|status/.test(P),'새 함수 = 쓰기 · 판정 (status · verdict · kinds) 바꿈 0 (detail 1 줄만)');
     ok(!/WAY\\s\*BILL|Way\s*Bill\//i.test(B['doc-core:aclBlKind'].replace(/\/\*[\s\S]*?\*\//g,'').replace(/SEA\\s\*-\?\\s\*WAY\\s\*BILL|NON\[- \]NEGOTIABLE\\s\+WAY\\s\*BILL/g,'')),'aclBlKind 에 「Way Bill」 글자 규칙 새로 0 (欄の値만)'); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99x').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.102 (R99X): m79 → m78 */
   ok(MJ.version==='m78'&&MJ.tool==='v0.49.6.101','使い方 m78 (tool v0.49.6.101 · 바꿀 문장 없음 = 판 숫자만)', {v:MJ.version, t:MJ.tool});
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m77','r99u.manual = m77 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99u\.js',/.test(t)&&/\[html,'0\.49\.6\.101'\]/.test(t),'run_all = r99u · check.js 판 0.49.6.101'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99u\.js',/.test(t)&&/\[html,'0\.49\.6\.(101|102)'\]/.test(t),'run_all = r99u · check.js 판 0.49.6.101'); }
   ok(typeof D.V99U==='object'&&D.V99U.WB==='ACL 原文 Way Bill 欄 = 1 · 原本 1 → SWB'&&!HG.test(J(D.V99U)),'V99U 글 · 한글 0');
 }
 

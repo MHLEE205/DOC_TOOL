@@ -37,7 +37,7 @@ if(!OLDCODE){
   ok(J(MJ).indexOf('目で確認しました（RR と B/L の日付を見比べました）」を押すまで')>=0,'使い方 = 「目で確認しました」 を押すまで 下書き 단추 1 줄');
   ok(!HG.test(J(MJ)),'使い方 한글 0');
   ok(R.manual(MJ).version==='m75','r99r.manual = m75 로 되돌림');
-  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99r\.js',/.test(t)&&/\[html,'0\.49\.6\.(99|100|101)'\]/.test(t),'run_all = r99r · check.js 판 0.49.6.99'); }
+  { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99r\.js',/.test(t)&&/\[html,'0\.49\.6\.(99|100|101|102)'\]/.test(t),'run_all = r99r · check.js 판 0.49.6.99'); }
 }
 
 /* (가) eye99R */
