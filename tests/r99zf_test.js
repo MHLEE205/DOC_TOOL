@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('2237fe9','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zg').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.108 (R99ZG): R99ZG 바뀜 먼저 되돌림 */
 const R=require('./r99zf'), V=require('./ver');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -37,7 +37,7 @@ ok(R.PAIRS.every(([n])=>!HG.test(n)),'바뀐 줄 한글 0');
   ['blChkAi','blChkRun','fdcRun'].forEach(n=>{ const k=Object.keys(A).find(x=>x.split(':')[1]===n); if(k) ok(A[k]===B[k],n+' 글자 그대로 (AI · FD 판정 바뀜 0)'); });
   ok(!/spPut|graphFetch|graphMail|fetch\(|localStorage|aiPost/.test(B['doc-core:blkRunSi']),'blkRunSi = 쓰기 · 네트워크 · AI 0'); }
 eq(D.V99ZF&&D.V99ZF.SI_AGENT,WHY,'V99ZF.SI_AGENT = 지시서 문구');
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zg').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m82'&&MJ.tool==='v0.49.6.107','使い方 m82 (tool v0.49.6.107)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf('B/L チェックの S/I の行では、S/I に代理店が無いのが普通なので ✗ にせず')>=0&&J.indexOf(WHY)>=0,'使い方 6 장 = S/I 줄 要目視 1 문장');
   ok(!HG.test(J),'使い方 한글 0'); eq(R.manual(MJ).version,'m81','r99zf.manual = m81 로 되돌림'); }
