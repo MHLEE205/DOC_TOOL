@@ -7,7 +7,7 @@
 const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=require('acorn');
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 let OLD=''; try{ OLD=cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','7245d8d:index.html'],{maxBuffer:1<<28}).toString(); }catch(e){}
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zf').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.107 (R99ZF): R99ZF 바뀜 먼저 되돌림 */
 const R=require('./r99ze'), V=require('./ver');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -25,9 +25,9 @@ ok(R.PAIRS.every(([n])=>!HG.test(n)),'바뀐 줄 한글 0');
 if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.keys(B).sort();
   ok(JSON.stringify(ka)===JSON.stringify(kb)&&ka.every(k=>A[k]===B[k]),'함수 바뀜 0 (전부 글자 그대로 · '+ka.length+')');
   const keys=ka.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq(R.manual(M),M,'使い方 바뀜 0 (r99ze.manual = 그대로)');
+{ const M=require('./r99zf').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.107 (R99ZF): m82 → m81 */ eq(R.manual(M),M,'使い方 바뀜 0 (r99ze.manual = 그대로)');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','7245d8d:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(M,M0,'manual.json = 7245d8d 과 같음 (화면 문구 바뀜 0)'); } }
-{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99ze\.js',/.test(t)&&V.runAll(t)==='0.49.6.106','run_all = r99ze · check.js 판 0.49.6.106'); }
+{ const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99ze\.js',/.test(t)&&V.ge(V.runAll(t),'0.49.6.106'),'run_all = r99ze · check.js 판 0.49.6.106 이상'); }
 
 console.log('(a) ver.js 판 비교 = 숫자');
 eq(['4.23','4.29','4.30','4.31','4.100','4.22','3.99'].map(v=>V.ge(v,'4.23')),[true,true,true,true,true,false,false],'D-03 4.23 이상 표');

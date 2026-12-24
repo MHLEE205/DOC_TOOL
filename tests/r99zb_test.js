@@ -26,7 +26,7 @@ ok(R.PAIRS.every(([n])=>!HG.test(n.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/
 if(OLD){ const A=fnMap(OLD), B=fnMap(HTML), ka=Object.keys(A).sort(), kb=Object.keys(B).sort();
   ok(JSON.stringify(ka)===JSON.stringify(kb)&&ka.every(k=>A[k]===B[k]),'함수 바뀜 0 (전부 글자 그대로 · '+ka.length+')');
   const keys=ka.filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length); }
-{ const M=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')); eq(R.manual(M),M,'使い方 바뀜 0 (r99zb.manual = 그대로)');
+{ const M=require('./r99zf').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.107 (R99ZF): m82 → m81 */ eq(R.manual(M),M,'使い方 바뀜 0 (r99zb.manual = 그대로)');
   if(OLD){ const M0=JSON.parse(cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','8d3e6f6:manual/manual.json'],{maxBuffer:1<<26}).toString()); eq(M,M0,'manual.json = 8d3e6f6 과 같음 (화면 문구 바뀜 0)'); } }
 { const t=fs.readFileSync(path.join(__dirname,'run_all.js'),'utf8'); ok(/\['r99zb\.js',/.test(t)&&(V=>V.ge(V.runAll(t),'0.49.6.105'))(require('./ver')),'run_all = r99zb · check.js 판 0.49.6.105'); }
 

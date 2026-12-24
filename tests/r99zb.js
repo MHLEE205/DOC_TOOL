@@ -17,6 +17,6 @@ const PAIRS = [
  ]
 ];
 const html = h => { let s=require('./r99ze').html(String(h));   /* v0.49.6.106 (R99ZE): R99ZE 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
-const manual = m => m;   /* 使い方 바뀜 0 (m81 그대로) */
+const manual = m => require('./r99ze').manual(m);   /* 使い方 바뀜 0 (m81 그대로) · v0.49.6.107 (R99ZF): m82 → m81 먼저 */
 module.exports = {PAIRS, html, manual};
 if(require.main===module) require('./r99zb_test');

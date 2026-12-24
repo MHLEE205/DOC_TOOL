@@ -54,7 +54,7 @@ if(!OLDCODE){
     ok(wf.length>=20&&wf.every(k=>A[k]===Bm[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로 ('+wf.length+')');
     ['doc-core:lcSecParts64','doc-core:lcPodCands37','doc-core:siHs38','doc-core:hsStrict','doc-core:hsFmt','doc-core:fdcCross','doc-core:blk44B99Z','doc-core:amendOps58','doc-core:amendApply58'].forEach(k=>ok(A[k]&&A[k]===Bm[k],k+' 글자 그대로'));
     ok(!/spPut|graphFetch|graphMail|dvWrite|siWrite|chainUpdate|fetch\(|localStorage/.test(Bm['doc-core:lcView99ZA']),'lcView99ZA = 쓰기 0'); }
-  const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'));
+  const MJ=require('./r99zb').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')));   /* v0.49.6.107 (R99ZF): m82 → m81 */
   ok(MJ.version==='m81'&&MJ.tool==='v0.49.6.104','使い方 m81 (tool v0.49.6.104|49.6.105)', {v:MJ.version, t:MJ.tool});
   ok(/SWIFT Viewer の印刷の L\/C/.test(J(MJ))&&/H\.S CODE NO\. :/.test(J(MJ)),'使い方 6 장 = Viewer 꼴 · L/C HS 1 줄');
   ok(!HG.test(J(MJ)),'使い方 한글 0');

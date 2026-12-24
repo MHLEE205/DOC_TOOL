@@ -12,7 +12,7 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.105', date:'2026-12-23',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
-const manual = m => m;   /* 使い方 바뀜 0 (m81 그대로) */
+const html = h => { let s=require('./r99zf').html(String(h));   /* v0.49.6.107 (R99ZF): R99ZF 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const manual = m => require('./r99zf').manual(m);   /* 使い方 바뀜 0 (m81 그대로) · v0.49.6.107 (R99ZF): m82 → m81 먼저 */
 module.exports = {PAIRS, html, manual};
 if(require.main===module) require('./r99ze_test');
