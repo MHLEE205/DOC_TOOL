@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('cbe2718','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zh').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.109 (R99ZH): R99ZH 바뀜 먼저 되돌림 */
 const R=require('./r99zg'), V=require('./ver');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -34,7 +34,7 @@ ok(R.PAIRS.every(([n])=>!HG.test(n)),'바뀐 줄 한글 0');
   ['blChkAi','blChkRun','blChkTbl','blChkPanel','fdcRun'].forEach(n=>{ const k=Object.keys(A).find(x=>x.split(':')[1]===n); ok(!!k&&A[k]===B[k],n+' 글자 그대로 (표 · 머리 글 · 저장 길 · FD 바뀜 0)'); });
   const b=B['doc-core:blkRunSi']; ok(!/spPut|graphFetch|graphMail|fetch\(|localStorage|aiPost/.test(b),'blkRunSi = 쓰기 · 네트워크 · AI 0');
   ok(A['doc-core:blkRunSi']===b.replace('r.rv99ZF||r.lcChk','r.rv99ZF').replace(' · v0.49.6.108 (R99ZG · M-245): L/C 原文を確認 (lcChk) の「？」行も 要目視 (B/L の blkRun と同じく ✓ に数えない)',''),'blkRunSi 바뀜 = 要目視 셈 한 곳만'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zh').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m83'&&MJ.tool==='v0.49.6.108','使い方 m83 (tool v0.49.6.108)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf('S/I の行の「？ L/C 原文を確認 …」の行も ✓ には数えず「要目視 n」に入ります。')>=0,'使い方 6 장 = lcChk 줄 要目視 1 문장');
   ok(J.indexOf('黄色の 1 行「COMPASS に未入力: … — 船積み後 COMPASS に入ってから作り直してください」')>=0&&J.indexOf('D-03 v4.32')>=0,'使い方 8-2 = D-03 COMPASS 未入力 노랑 1 문장 (D-03 v4.32)');
