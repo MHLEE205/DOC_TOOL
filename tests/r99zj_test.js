@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('a8c06ea','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zk').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.112 (R99ZK): R99ZK 바뀜 먼저 되돌림 */
 const R=require('./r99zj');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -40,7 +40,7 @@ ok(HTML.indexOf("VO_NG:'"+VO_NG+"'")>=0&&HTML.indexOf("G_UNK:'"+G_UNK+"'")>=0,'�
   ['insRender','insTabAfter','gcRun','fdcRun','fdLed51','fdcLed51','insLcExcluded','insDrop','insNoNum99ZI','gcPhrase'].forEach(n=>{ const k=Object.keys(A).find(x=>x.split(':')[1]===n); ok(k&&A[k]===B[k],n+' 글자 그대로'); });
   ['po99ZJ','voAt99ZJ','insPo99ZI','genCheck','fdcDocReq','insPlan'].forEach(n=>ok(B['doc-core:'+n]&&!/spPut|graphFetch|graphMail|fetch\(|localStorage|aiPost|dvWrite/.test(B['doc-core:'+n]),n+' = 쓰기 · 네트워크 · AI 0'));
   ok(B['doc-core:insPo99ZI']&&B['doc-core:insPo99ZI'].replace("function insPo99ZI(rows, lcNo, rawJ, more, k){ const RE=k==='vo'?V99ZJ.VO:V99ZI.PO, need=","function insPo99ZI(rows, lcNo, rawJ, more){ const need=").replace("(RE.test(up(String(r.quote||'')))||k!=='vo'&&/^all_docs","(V99ZI.PO.test(up(String(r.quote||'')))||/^all_docs")===A['doc-core:insPo99ZI'],'insPo99ZI = k (vo) 만 더함 (PO 는 옛 판 그대로)'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zk').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m86'&&MJ.tool==='v0.49.6.111','使い方 m86 (tool v0.49.6.111)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf(VO_NG)>=0&&J.indexOf('VO NUMBER 番号')>=0&&J.indexOf('L/C 47A が全書類に PO 番号を求めています — Invoice に PO')>=0&&J.indexOf(G_UNK)>=0,'使い方 7 保険 VO 줄 · 8-2 生成直後 PO 줄');
   ok(!HG.test(J),'使い方 한글 0');
