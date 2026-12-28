@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('254d565','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zm').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.114 (R99ZM): R99ZM 바뀜 먼저 되돌림 */
 const R=require('./r99zl');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -44,7 +44,7 @@ ok(R.PAIRS.every(([n])=>!HG.test(n)),'바뀐 줄 한글 0');
   ok(/po99ZJ\(x\.req/.test(B['doc-core:led99ZL']||'')&&/poAt99ZK\(P\)/.test(B['doc-core:led99ZL']||'')&&/insPo99ZI\(/.test(B['doc-core:led99ZL']||''),'led99ZL = po99ZJ · insPo99ZI · poAt99ZK 를 부름 (복사 0)');
   const l=B['doc-core:led49']||'', l0=A['doc-core:led49']||''; ok(l.replace(/\n    if\(c\.po99\) led99ZL\(U, raw, a47, c\);[^\n]*/,'')===l0,'led49 = ctx.po99 일 때 1 줄 더함만');
   const b=B['doc-core:blkList']||'', b0=A['doc-core:blkList']||''; ok(b.replace(/, po99:true, req:L\.doc_requirements\|\|null, lcPo:typeof L\.po==='string'\?L\.po:'', blForm:blFormOf\(L\)\}\),[^\n]*?mk=/,'}), mk=').replace(", u.unk99?{lcChk:true, why:u.unk99}:{}))); }   /* v0.49.6.113 (R99ZL): 決められない PO · VO = 要目視 */",'))); }')===b0,'blkList = led49 ctx 4 칸 · 要目視 표시 1 칸 더함만'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zm').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m88'&&MJ.tool==='v0.49.6.113','使い方 m88 (tool v0.49.6.113)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf('B/L チェックの「L/C 要件原帳」にも「PURCHASE ORDER」の行が出ます')>=0&&J.indexOf(F_UNK)>=0,'使い方 6 장 PO · VO 줄');
   ok(!HG.test(J),'使い方 한글 0');
