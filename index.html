@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEENAI D-00 書類ツール v0.49.6.115</title>
+<title>LEENAI D-00 書類ツール v0.49.6.116</title>
 <link id="leenaiFavicon" rel="icon">
 <link rel="stylesheet" href="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.css">
 <script src="https://mhlee205.github.io/LEENAI_COMMON/v1/leenai-common.js"></script>
@@ -4684,12 +4684,13 @@ const DOC = (()=>{
   function blkCount(res){ if(!res) return res; const need=res.items.filter(r=>r.ok!==null), ng=need.filter(r=>r.ok===false&&!r.minor), mi=need.filter(r=>r.ok===false&&r.minor); return Object.assign(res,{n:need.length, ok:need.length-ng.length-mi.length, ng:ng.length, minor:mi.length}); }
   /* J6: B/L の字から 形 (토르_42 f4b の判定 · 船社の約款 「MUST BE SURRENDERED」 · 「IN THE CASE OF A SEA WAYBILL」 は形ではない) */
   function blTextKind(text, D0){ const t=bkU(text).replace(/\s+/g,' '); if(!t||t.length<200) return {k:null, why:'文字なし'};   /* v0.49.6.66 (R96G · D-69): D0 = 欄の位置のある B/L の字 (blkDoc) · ない = 字の行 (blkDocText) */
-    const t1=t.replace(/(?:WHERE ISSUED AS|IN THE CASE OF|IF THIS IS) A (?:SEA )?WAYBILL|OR (?:A )?SEA WAYBILL|WAYBILL OR BILL OF LADING|BILL OF LADING OR (?:SEA )?WAYBILL/g,' '), t2=t1.replace(/(?:BE|BEEN|IS|ARE|BEING|WAS)\s+SURRENDERED|SURRENDERED\s+(?:DULY|IN EXCHANGE|TO THE CARRIER|UP)|SURRENDER(?:ED)?\s+OF\s+(?:ONE|THE|AN?)\b|UPON SURRENDER|AGAINST SURRENDER|ON SURRENDER|THE SURRENDER/g,' ');
+    const bz=box99ZN(t), t1=bz.t.replace(/(?:WHERE ISSUED AS|IN THE CASE OF|IF THIS IS) A (?:SEA )?WAYBILL|OR (?:A )?SEA WAYBILL|WAYBILL OR BILL OF LADING|BILL OF LADING OR (?:SEA )?WAYBILL/g,' '), t2=t1.replace(/(?:BE|BEEN|IS|ARE|BEING|WAS)\s+SURRENDERED|SURRENDERED\s+(?:DULY|IN EXCHANGE|TO THE CARRIER|UP)|SURRENDER(?:ED)?\s+OF\s+(?:ONE|THE|AN?)\b|UPON SURRENDER|AGAINST SURRENDER|ON SURRENDER|THE SURRENDER/g,' ');
     const surr=/\bSURRENDERED\b|TELEX ?RELEASE|SURRENDER(?:ED)? B\/?L/.test(t2), swb=/SEA ?WAYBILL|NON[- ]NEGOTIABLE WAYBILL|\bSWB\b/.test(t2), W={ONE:1,TWO:2,THREE:3,ZERO:0,NIL:0};
     const m=t.match(/[\[(]\s*(\d|ONE|TWO|THREE|ZERO)\s*[\])]\s*ORIGINAL BILLS?\(?S?\)? OF\b/)||   /* v0.49.6.66 (R96G · D-69): 「[3] ORIGINAL BILLS(S) OF」 + 次の行 「LADING …」 (同じ欄で行が分かれる) も */t.match(/(?:NO\.?|NUMBER|NUMBERS) OF (?:THE )?ORIGINALS?(?: B\(?S?\)?\/L| BILLS? OF LADING)?\s*[:\-]?\s*(\(?\d\)?|ONE|TWO|THREE|ZERO|NIL)\b/)||t.match(/ORIGINAL B\(?S?\)?\/L\s*[:\-]?\s*(\d|ONE|TWO|THREE|ZERO)\b/);
     const bx=blkOrigBox66(D0||blkDocText(text));   /* v0.49.6.66 (R96G · D-69): 欄の総通数が先 · 欄がない = 1 行の読み */
     if(bx&&(bx.diff||(bx.swb&&bx.n!=null))) return {k:null, n:null, v:bx.v, why:(bx.diff?V49666.DIFF:V49666.BOTH).replace('{v}',bx.v)};
     const n=bx&&bx.n!=null?bx.n:bx&&bx.swb?0:m?(W[m[1]]!=null?W[m[1]]:+m[1].replace(/\D/g,'')):null;
+    if(bz.n&&!surr&&!swb&&!V99ZN.MARK_RE.test(bz.t)) return {k:null, n, why:V99ZN.BL_WHY};   /* v0.49.6.116 (R99ZO · M-279 · #52): チェック欄 (欄の名前 + 空の □) の字は 形の字として読まない (box99ZN で消す · ACL aclBlKind と同じ) · 印の字 · 文の字で決まらない = 決めない (原本の数でも決めない · ✓ 0 · ✗ 0) */
     if(surr&&n>0) return {k:null, n, why:'原本 '+n+' と SURRENDERED の両方'}; if(surr) return {k:'SURRENDERED', n}; if(swb&&!(n>0)) return {k:'SWB', n}; if(n===0) return {k:'SWB', n, why:'原本 0'}; if(n>0) return {k:'OBL', n}; return {k:null, n, why:'原本の数が空欄'}; }
   function blkForm(res, f, act){ if(!res||!res.items||!f||!f.allow||!f.allow.length||!act||String(f.status||'').indexOf('確定')!==0) return res;
     const ok=f.allow.indexOf(act)>=0, lc=f.allow.map(a=>V42.FORM_JA[a]||a).join(' / '), a=V42.FORM_JA[act]||act;
@@ -4753,14 +4754,15 @@ const DOC = (()=>{
   /* ══ v0.49.6.115 (R99ZN · ミツナリ M-273 · REQ-72 · #103 · #20 · #52 · #47): D/R のチェック欄 — 「WAYB/L □ RECEIVED B/L □ SURRENDERED B/L □」 (欄の名前 + 空の □ の字) は どの D/R にも印字 · 印は図形 (文字で読めない = エンジン DR_JA.offNote と同じ)
      欄の名前 + 空の □ の句は 形の字として読まない (消してから決める) · ☒ ■ ✓ 「X」 など 印の字が付いた句 = 消さない (その形) · 消して形が決まらない = 'CHECKBOX' → aclFormItem = 要目視 (READ_CHECK · OK 0 · ✗ 0) · 原本の数で決まる = 今までどおり (OBL · SWB) + 行に 「チェック欄の印は図形」 1 行 (表示だけ) ══ */
   const V99ZN = {BOX:'CHECKBOX', BOX_RE:/(^|[^A-Z0-9])((?:SEA\s*-?\s*)?WAY\s*-?\s*(?:BILL|B\/?L)|RECEIVED\s+(?:FOR\s+SHIPMENT\s+)?B\/?L|SHIPPED\s+(?:ON\s+BOARD\s+)?B\/?L|ORIGINAL\s+B\/?L|NEGOTIABLE\s+B\/?L|SURRENDER(?:ED)?\s+B\/?L|TELEX\s*RELEASE[D]?(?:\s+B\/?L)?)\s*[□☐](?=\s|$)/g,
-    WHY:'B/L の形 — 印は図形（文字で読めない）— ACL を開いて確認', ACT:'（チェック欄の印 = 図形）', KIND:'読取確認要:B/L の形', NOTE:'チェック欄の印は図形（文字で読めない）— 形は原本の数などで決めました · ACL を開いて確認'};
+    WHY:'B/L の形 — 印は図形（文字で読めない）— ACL を開いて確認', ACT:'（チェック欄の印 = 図形）', KIND:'読取確認要:B/L の形', BL_WHY:'B/L の形 — 印は図形（文字で読めない）— B/L を開いて確認', MARK_RE:/(?:RECEIVED\s+(?:FOR\s+SHIPMENT\s+)?|SHIPPED\s+(?:ON\s+BOARD\s+)?|ORIGINAL\s+|NEGOTIABLE\s+)B\/?L\s*(?:[☒☑■✓✔]|X(?=\s|$))/, NOTE:'チェック欄の印は図形（文字で読めない）— 形は 印の字 · 文の字で決めました · ACL を開いて確認'};   /* v0.49.6.116 (R99ZO · M-278): 原本の数で決める道は無くした */
   /* 字 (bkU · 空白 1 つ) → {t: チェック欄の句 (欄の名前 + 空の □) を消した字, n: 消した数} */
   function box99ZN(t){ let n=0; const o=String(t==null?'':t).replace(V99ZN.BOX_RE,(m,a)=>{ n++; return a+' '; }); return {t:o, n}; }
-  /* 照合の B/L の形の行 (aclFormItem の後) — チェック欄の句があり 形を原本の数などで決めた時だけ detail に 1 行 (表示だけ · 判定は aclFormItem のまま) */
+  /* 照合の B/L の形の行 (aclFormItem の後) — チェック欄の句があり 形を 印の字 · 文の字で決めた時だけ (v0.49.6.116 R99ZO: 原本の数では決めない) detail に 1 行 (表示だけ · 判定は aclFormItem のまま) */
   function aclBoxNote99ZN(r, text, act){ if(!r||!r.items||!act||act===V99ZN.BOX||!box99ZN(bkU(text).replace(/\s+/g,' ')).n) return r; const it=r.items.find(i=>i.key==='blform'); if(it&&String(it.detail||'').indexOf(V99ZN.NOTE)<0) it.detail=(it.detail?it.detail+' · ':'')+V99ZN.NOTE; return r; }
   function aclBlKind(text, fields){ const bx=box99ZN(bkU(text).replace(/\s+/g,' ')), t=bx.t, t2=t.replace(/(?:BE|BEEN|IS|ARE|BEING|WAS)\s+SURRENDERED|SURRENDERED\s+(?:DULY|IN EXCHANGE|TO THE CARRIER|UP)|UPON SURRENDER|AGAINST SURRENDER|ON SURRENDER|THE SURRENDER|SURRENDER OF/g,' ');
     if(/\bSURRENDERED?\b|TELEX\s*RELEASE|\bT\/R\b|SURRENDER(?:ED)?\s+B\/?L/.test(t2)) return 'SURRENDERED';
     if(/SEA\s*-?\s*WAY\s*BILL|NON[- ]NEGOTIABLE\s+WAY\s*BILL|\bSWB\b/.test(t)) return 'SWB';
+    if(bx.n&&!V99ZN.MARK_RE.test(t)) return V99ZN.BOX;   /* v0.49.6.116 (R99ZO · M-278 · #20): チェック欄の句があり 印の字 (OBL の欄 ☒ など · MARK_RE) · 文の字で形が決まらない = 原本の数で決めない (Surrendered も原本を発行してから回収 = 原本の数で形は決まらない) → 要目視 */
     const o=fields&&(fields.originals||fields.bl_originals), s=o==null?'':String(typeof o==='object'?(o.value!=null?o.value:o.text||''):o), n=(s.match(/\d+/)||[])[0];
     if(n!=null&&+n===1&&s.trim()==='1'&&aclWb99U(fields)) return 'SWB';   /* v0.49.6.101 (R99U · REQ-58 · M-216): NACCS の 「Way Bill」 欄 (チェック欄) に 1 · 原本 1 = SWB (acl_bench WB_TYPES 「1|1」) · 欄の名前 「Way Bill」 の字だけでは読まない (OBL の ACL にもある) */
     if(n!=null) return +n>0?'OBL':'SWB'; if(/THREE|TWO|ONE|FULL/.test(bkU(s))) return 'OBL'; return bx.n?V99ZN.BOX:''; }   /* v0.49.6.115 (R99ZN · M-273): チェック欄の句だけ = 決めない (要目視) */
@@ -11997,7 +11999,7 @@ async function fixOpen(){ const F=DOC.V491M; modal('<div class="dt-h">'+esc(F.FI
 LEENAI.addHeaderButton({label:'AI相談', title:DOC.V48.TIP, onClick:()=>askOpen({scope:'global', card:{}})});   // v0.48 (R2)
 
 const CFG = {
-  sys:'D-00', name:'書類ツール', version:'0.49.6.115', date:'2026-12-28',
+  sys:'D-00', name:'書類ツール', version:'0.49.6.116', date:'2026-12-28',
   desc:'書類担当の今日の仕事と、ACL・B/L Draft・S/I の確認をまとめたツールです（試験運用中）',   // v0.17 (D1)
   graphScopes:['Sites.ReadWrite.All'],   // 書き込みは D-00/doc_tool/ の下 (履歴 · S/I 控え) · v0.11 D-00/checkpoint_reports/ (見落とし報告 · 確認済み — 新規だけ) — DOC.guardOut
   redirectUri:'https://mhlee205.github.io/DOC_TOOL/',

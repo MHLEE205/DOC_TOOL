@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.115']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.116']],
+  ['r99zo.js','v0.49.6.116 — R99ZO (REQ-72 · ミツナリ M-278 · M-279 · #20 · #52): チェック欄 (欄の名前 + 空の □) のある D/R = 原本の数があっても 形を決めず 要目視 (✓ 0 · ✗ 0) · B/L の字の形 (blTextKind) も チェック欄の句を消してから · 印の字 (☒ ■ ✓ X) · 文の中の SURRENDERED / TELEX RELEASE / SEA WAYBILL = 前のまま'],
   ['r99zn.js','v0.49.6.115 — R99ZN (REQ-72 · ミツナリ M-273 · #103 · #20 · #52): D/R のチェック欄 (欄の名前 + 空の □ 「WAYB/L □ RECEIVED B/L □ SURRENDERED B/L □」) を B/L の形の字として読まない · 原本の数で決める (行に 「チェック欄の印は図形」) · 決まらない = 要目視 「B/L の形 — 印は図形（文字で読めない）— ACL を開いて確認」 · 印の字が付いた欄 · NACCS · 文の中の SURRENDERED = 前のまま'],
   ['r99zm.js','v0.49.6.114 — R99ZM (REQ-72 · ミツナリ M-271 · #120 · #52): 文字の位置で読めない D/R (B/L Instructions 様式 · 他の欄の見出しの字 · 同じ字 2 つ · コンテナ表 0 · 弱い印 2 つ) = 相違 を出さず 乙仲様式と同じ 「AI で読み取る」 (押した時だけ · 読取対象外) · 読める D/R · NACCS · スキャン = 前のまま'],
   ['r99zl.js','v0.49.6.113 — R99ZL (ミツナリ M-266 · M-265 · #95 · #52): 47A 「全書類」 の PO · VO — B/L チェックの要件原帳 (led49) にも L/C 原文の字の PO · VO の行 (B/L に無い = ✗ · 決められない = 要目視 1 行) · ACL · FD の原帳は前のまま'],
