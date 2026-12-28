@@ -36,9 +36,9 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.113', date:'2026-12-28',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r99zn').html(String(h));   /* v0.49.6.115 (R99ZN): R99ZN 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m89 (tool v0.49.6.114) → m88 (v0.49.6.113 e84f3da 의 manual.json 그대로) */
-const manual = m => { const cp=require('child_process'), path=require('path'), raw=()=>cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','e84f3da:manual/manual.json'],{maxBuffer:1<<26}).toString();
+const manual = m0 => { const m=require('./r99zn').manual(m0);   /* v0.49.6.115 (R99ZN): m90 → m89 먼저 */ const cp=require('child_process'), path=require('path'), raw=()=>cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','e84f3da:manual/manual.json'],{maxBuffer:1<<26}).toString();
   if(typeof m==='string'){ let v=''; try{ v=JSON.parse(m).version; }catch(e){} return v==='m89'?raw():m; }   /* 옛 시험이 글 그대로 읽을 때 */
   if(!m||m.version!=='m89') return m; return JSON.parse(raw()); };
 module.exports = {PAIRS, html, manual};

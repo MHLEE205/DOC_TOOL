@@ -11,7 +11,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('e84f3da','index.html');
-const OLDCODE=!!process.env.OLDCODE, CUR=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:CUR;
+const OLDCODE=!!process.env.OLDCODE, CUR=require('./r99zn').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:CUR;   /* v0.49.6.115 (R99ZN): R99ZN 바뀜 먼저 되돌림 */
 const R=require('./r99zm');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -45,7 +45,7 @@ ok(R.PAIRS.every(([n])=>!HG.test(n)),'바뀐 줄 한글 0');
   ok(b1.replace("f0=aclFmt99ZM(E, pages).format;","f0=E.classifyFormat(pages).format;").replace("   /* v0.49.6.114 (R99ZM): 読めない D/R = 参考にしない */","")===b0,'blCompareOne (ACL 참고) = 様式 1 곳만');
   const f=B['doc-app:aclFmt99ZM']||'', g=B['doc-core:drRead99ZM']||'';
   ok(!!f&&!!g&&!/spPut|graphFetch|graphMail|fetch\(|localStorage|askPut|aiPost|dvWrite/.test(f+g),'aclFmt99ZM · drRead99ZM = 쓰기 · 네트워크 · AI 0 (AI 는 버튼을 누를 때만 · 앞과 같음)'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zn').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m89'&&MJ.tool==='v0.49.6.114','使い方 m89 (tool v0.49.6.114)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf('欄を字の位置で読めない時')>=0&&J.indexOf(WHY0)>=0&&J.indexOf('欄の見出しの語（NOTIFY PARTY など）だけ違う')>=0,'使い方 5 장 (D/R → AI で読み取る) · 8-3 (欄の見出し = 要目視) 줄');
   ok(!HG.test(J),'使い方 한글 0');
