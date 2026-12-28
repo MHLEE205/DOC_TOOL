@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('f84aa89','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zj').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.111 (R99ZJ): R99ZJ 바뀜 먼저 되돌림 */
 const R=require('./r99zi');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -39,7 +39,7 @@ ok(HTML.indexOf("PO_NG:'"+PO_NG+"'")>=0,'빨강 문구 = 지시서 그대로');
   const tab=Object.keys(B).find(k=>/:insTabAfter$/.test(k)), tabO=Object.keys(A).find(k=>/:insTabAfter$/.test(k));
   ok(B[tab].replace(" lcPo:cp.lc&&typeof cp.lc.po==='string'?cp.lc.po:'',",'')===A[tabO],'insTabAfter = ctx 에 판독 po (lcPo) 1 칸 더함만');
   const rn=Object.keys(B).find(k=>/:insRender$/.test(k)); ok(/nolc\?'':P\.numNg99ZI/.test(B[rn]),'insRender = 빨강 줄에 numNg99ZI'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zj').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m85'&&MJ.tool==='v0.49.6.110','使い方 m85 (tool v0.49.6.110)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf(PO_NG)>=0&&J.indexOf('PURCHASE ORDER 番号')>=0&&J.indexOf('住所だけの行')>=0,'使い方 7 保険 = PO 줄 · 빨강 · 주소 줄 문장');
   ok(!HG.test(J),'使い方 한글 0');
