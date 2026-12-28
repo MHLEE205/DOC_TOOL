@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('3e88d58','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zl').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.113 (R99ZL): R99ZL 바뀜 먼저 되돌림 */
 const R=require('./r99zk');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -43,7 +43,7 @@ ok(HTML.indexOf("VO_UNK:'"+VO_UNK+"'")>=0&&HTML.indexOf("F_UNK:'"+F_UNK+"'")>=0,
   const sp=x=>(x.match(/await spPut\([^\n]*/g)||[]).join('\n'); ok(sp(g)&&sp(g)===sp(g0),'gcRun 의 spPut 줄 글자 그대로');
   ok(g.replace(/\n    let lcRaw=''[^\n]*/,'').replace(', depo, lcRaw});',', depo});')===g0,'gcRun = 읽기 1 줄 + ctx 1 칸 더함만');
   const f=B['doc-app:fdcRun']||'', f0=A['doc-app:fdcRun']||''; ok(f.replace(" req, lcPo:lc&&typeof lc.po==='string'?lc.po:'',",'')===f0,'fdcRun = fdLed51 ctx 에 req · lcPo 2 칸 더함만'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zl').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m87'&&MJ.tool==='v0.49.6.112','使い方 m87 (tool v0.49.6.112)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf(VO_UNK)>=0&&J.indexOf(F_UNK)>=0&&J.indexOf('要件原帳の 47A「全書類」の行が PO 番号を求める時')>=0&&J.indexOf('L/C 47A が全書類に VO 番号を求める時も')>=0,'使い方 8 장 · 8-2 VO · PO 줄');
   ok(!HG.test(J),'使い方 한글 0');

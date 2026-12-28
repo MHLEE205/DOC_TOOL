@@ -1,7 +1,8 @@
 /* DOC_TOOL 시험 전부 — node run_all.js [html]. 마지막 줄 ✅ ALL PASS 면 통과. 네트워크 없음 · 가짜 데이터만 */
 const cp=require('child_process'),path=require('path');
 const html=process.argv[2]||path.join(__dirname,'../index.html');
-const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.112']],
+const T=[['check.js','#8 기본 점검 (문법 · version · 공통 파일 · confirm/alert · 보안 grep · 푸터 · 쓰기 경로 문지기)',[html,'0.49.6.113']],
+  ['r99zl.js','v0.49.6.113 — R99ZL (ミツナリ M-266 · M-265 · #95 · #52): 47A 「全書類」 の PO · VO — B/L チェックの要件原帳 (led49) にも L/C 原文の字の PO · VO の行 (B/L に無い = ✗ · 決められない = 要目視 1 行) · ACL · FD の原帳は前のまま'],
   ['r99zk.js','v0.49.6.112 — R99ZK (ミツナリ M-260 · M-261 · M-262 · #95 · #52): 47A 「全書類」 の PO — FD 確認の要件原帳 (fdLed51) にも L/C 原文の字の PO の鍵 (決められない = 要目視 1 行) · VO の値が L/C 原文に無い = 生成直後 · FD 確認 要目視 1 行 · 生成直後の PO · VO の原文 = L/C 原文 (読めない = 条項のまま)'],
   ['r99zj.js','v0.49.6.111 — R99ZJ (ミツナリ M-256 · M-257 · M-258 · M-259 · #95 · #52): 47A 「全書類」 の PO 番号 — 生成直後 (IV · PL) · FD 確認 (要件の表の AI 行) も L/C 原文の字の PO (insPo99ZI) で比べる · 決められない = 要目視 · 保険 Goods VO NUMBER = PO と同じ規則 (見つからない = 赤) · Goods に入った 47A の行 = 詳細の 「入れていません」 から外す · 変わった関数 genCheck · fdcDocReq · insPlan · insPo99ZI · 書き込み関数 0 · 使い方 m86'],
   ['r99zi.js','v0.49.6.110 — R99ZI (REQ-71 · ミツナリ M-254 · M-255 · #95 · #52): 保険 Goods — 47A 等が PO 番号を求め COMPASS の PO が無い = L/C 原文に字のままある番号で 「PURCHASE ORDER 値」 1 行 · 見つからない = 赤 1 行 (✗) · 番号の値でない行 (住所 · 郵便番号だけ) = Goods に入れない (詳細へ) · 生成直後 = 求める L/C 番号 · PO が無い ✗ · 変わった関数 insPlan · insRender · insTabAfter · 書き込み関数 0 · 使い方 m85'],
