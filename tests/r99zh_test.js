@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('46a23c5','index.html');
-const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:fs.readFileSync(HFILE,'utf8');
+const OLDCODE=!!process.env.OLDCODE, HTML=OLDCODE?OLD:require('./r99zi').html(fs.readFileSync(HFILE,'utf8'));   /* v0.49.6.110 (R99ZI): R99ZI 바뀜 먼저 되돌림 */
 const R=require('./r99zh'), V=require('./ver');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
@@ -34,7 +34,7 @@ ok(HTML.indexOf("UNK:'"+UNK+"'")>=0,'△ 문구 = 지시서 그대로');
   const keys=Object.keys(A).filter(k=>{ const n=k.split(':')[1]; return WRITE_FNS.indexOf(n)>=0||/^guard/.test(n); }); ok(keys.length>=20&&keys.every(k=>A[k]===B[k]),'쓰기 함수 (WRITE_FNS · guard*) 글자 그대로',keys.length);
   ['gcPhrase','gcIvParse','gcPlParse','gcCertFor','gcCertBody','gcCertTitle','gcHs99H','imgCheckBad','genCheckPath'].forEach(n=>ok(A['doc-core:'+n]&&A['doc-core:'+n]===B['doc-core:'+n],n+' 글자 그대로 (비교 · 판정 바뀜 0)'));
   const b=B['doc-core:genCheck']; ok(!/spPut|graphFetch|graphMail|fetch\(|localStorage|aiPost/.test(b),'genCheck = 쓰기 · 네트워크 · AI 0'); }
-{ const MJ=JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8')), J=JSON.stringify(MJ);
+{ const MJ=require('./r99zi').manual(JSON.parse(fs.readFileSync(path.join(__dirname,'../manual/manual.json'),'utf8'))), J=JSON.stringify(MJ);
   ok(MJ.version==='m84'&&MJ.tool==='v0.49.6.109','使い方 m84 (tool v0.49.6.109)',{v:MJ.version,t:MJ.tool});
   ok(J.indexOf('45A が「COMMODITY: …」で始まる L/C も')>=0&&J.indexOf(UNK)>=0,'使い方 8-2 = COMMODITY 품명 · △ 1 문장');
   ok(J.indexOf('L/C 45A の文が Invoice にありません')>=0&&J.indexOf('D-03 v4.33')>=0,'使い方 8-2 = D-03 v4.33 Invoice 45A 노랑 1 문장');
