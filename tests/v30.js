@@ -7,6 +7,7 @@ const HFILE=process.argv[2]||path.join(__dirname,'../index.html'), HTML=fs.readF
 const DOC=new Function('module',HTML.match(/<script id="doc-core">([\s\S]*?)<\/script>/)[1]+';return DOC;')(undefined);
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,900));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
+/* R99ZP (미츠나리 M-281): E3 의 ETD 칸 기대 = 화면과 같은 함수 DOC.ptDateS(iso, 오늘) (같은 해 MM/DD · 다른 해 YYYY/MM/DD) — 옛 fmtMD (M/DD) 는 1 ~ 9 월 · 해 바뀜에 깨짐 */
 const at=DOC.at, V=DOC.V30, T=X.todayIso(), D=n=>X.addDays(T,n)+'T00:00:00Z';
 (async()=>{
 console.log('버전 · 푸터');
@@ -82,8 +83,8 @@ const w=await X.page(W,{first:true, ls:{doc_tool_who:'all'}}); const d=w.documen
 await X.until(()=>ev('TODO.mailSt')==='ok'||ev('TODO.mailSt')==='error',20000).catch(()=>{}); await X.until(()=>/読み込み完了/.test(ev('S.doneMsg')||''),20000).catch(()=>{}); await X.sleep(400); ev('render()'); await X.sleep(100);
 const tr=id=>d.querySelector('#dtTable tr.v8-r[data-id="'+id+'"]');
 const e31=tr('NAA2611-31'), e32=tr('NAA2611-32');
-ok(e31&&new RegExp(DOC.fmtMD(X.addDays(T,13)).replace('/','\/')).test(e31.querySelector('[data-c=etd]').textContent)&&!e31.querySelector('.v30-plan'),'E3 표 ETD = 늦은 쪽 (v0.47 V5: 옆 「B/L MM/DD」 = 안 보임)',e31&&e31.querySelector('[data-c=etd]').innerHTML);
-ok(e32&&e32.querySelector('[data-c=etd]').textContent.indexOf(DOC.fmtMD(X.addDays(T,3)))===0&&!e32.querySelector('.v30-plan'),'E3 B/L date 가 뒤 = B/L date 표시 (v0.47 V5: 「計画 MM/DD」 = 안 보임)',e32&&e32.querySelector('[data-c=etd]').innerHTML);
+ok(e31&&e31.querySelector('[data-c=etd]').textContent.indexOf(DOC.ptDateS(X.addDays(T,13),T))===0&&!e31.querySelector('.v30-plan'),'E3 표 ETD = 늦은 쪽 (v0.47 V5: 옆 「B/L MM/DD」 = 안 보임)',e31&&e31.querySelector('[data-c=etd]').innerHTML);
+ok(e32&&e32.querySelector('[data-c=etd]').textContent.indexOf(DOC.ptDateS(X.addDays(T,3),T))===0&&!e32.querySelector('.v30-plan'),'E3 B/L date 가 뒤 = B/L date 표시 (v0.47 V5: 「計画 MM/DD」 = 안 보임)',e32&&e32.querySelector('[data-c=etd]').innerHTML);
 const ks=ev('V8.last.filter(o=>o.kind==="iv").map(o=>o.key.etd)'); ok(ks.every((e,i)=>i===0||!ks[i-1]||e>=ks[i-1]),'정렬 = 고른 ETD 오름차순',ks);
 { const cb=d.body.cloneNode(true); cb.querySelectorAll('script,style').forEach(e=>e.remove()); ok(!/14:30/.test(cb.textContent),'화면에 14:30 마감 문구 없음'); }
 const wr=W.req.filter(u=>!/^GET /.test(u)&&/^(?:PUT|POST|PATCH|DELETE) /.test(u)); eq((W.writes||[]).filter(x=>!/\/doc_tool\/(?:state|cp_trial_log|ai_cost)\//.test(decodeURIComponent(x.url))).length,0,'화면 = 쓰기 0 (메일 · COMPASS · PORTAL)'); ok(!(W.mailWrites||[]).length,'메일 下書き 0');

@@ -32,7 +32,7 @@ const PAIRS = [
   "  sys:'D-00', name:'書類ツール', version:'0.49.6.115', date:'2026-12-28',"
  ]
 ];
-const html = h => { let s=String(h); PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
+const html = h => { let s=require('./r99zp').html(String(h));   /* v0.49.6.117 (R99ZP): R99ZP 바뀜 먼저 되돌림 */ PAIRS.slice().reverse().forEach(([n,o])=>{ s=s.split(n).join(o); }); return s; };
 /* 使い方 m91 (tool v0.49.6.116) → m90 (v0.49.6.115 bd0ec4a9 의 manual.json 그대로) */
 const manual = m => { const cp=require('child_process'), path=require('path'), raw=()=>cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show','bd0ec4a9:manual/manual.json'],{maxBuffer:1<<26}).toString();
   if(typeof m==='string'){ let v=''; try{ v=JSON.parse(m).version; }catch(e){} return v==='m91'?raw():m; }   /* 옛 시험이 글 그대로 읽을 때 */

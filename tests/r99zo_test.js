@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),acorn=re
 const HFILE=process.argv[2]||path.join(__dirname,'../index.html');
 const git=(c,f)=>{ try{ return cp.execFileSync('git',['-C',path.join(__dirname,'..'),'show',c+':'+f],{maxBuffer:1<<28}).toString(); }catch(e){ return ''; } };
 const OLD=git('bd0ec4a9','index.html');
-const OLDCODE=!!process.env.OLDCODE, CUR=fs.readFileSync(HFILE,'utf8'), HTML=OLDCODE?OLD:CUR;
+const OLDCODE=!!process.env.OLDCODE, CUR=require('./r99zp').html(fs.readFileSync(HFILE,'utf8')), HTML=OLDCODE?OLD:CUR;   /* v0.49.6.117 (R99ZP): R99ZP 바뀜 (판) 먼저 되돌림 */
 const R=require('./r99zo');
 let pass=0,fail=0; const ok=(c,m,info)=>{ if(c){pass++;} else {fail++;console.log('FAIL',m,info===undefined?'':JSON.stringify(info).slice(0,700));} };
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m,{got:a,want:b});
